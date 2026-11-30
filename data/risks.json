@@ -1,0 +1,114 @@
+{
+ "items": [
+  {
+   "id": "Q7",
+   "type": "Decision",
+   "item": "Shared team mailbox for API registrations and User-Agent contact",
+   "blocks": "MCP-0.1",
+   "owner": "Programme manager",
+   "needed_by": "2026-12-05",
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "Q8",
+   "type": "Decision",
+   "item": "Sign-off on Cloudflare Pages + Render Free instead of Vercel",
+   "blocks": "FE-4.1, BE-4.1",
+   "owner": "Programme manager",
+   "needed_by": "2026-12-12",
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "Q10",
+   "type": "Decision",
+   "item": "LLM route and pinned model (free Gemini tier is public-data-only)",
+   "blocks": "BE-3.1, BE-3.2, all of S3",
+   "owner": "Architecture lead",
+   "needed_by": "2027-01-15",
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "Q9",
+   "type": "Decision",
+   "item": "InfoSec approval of cloud vendors and allowed data classes",
+   "blocks": "BE-4.3; any non-public data",
+   "owner": "IT / CISO",
+   "needed_by": "2027-02-05",
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "IDP",
+   "type": "Decision",
+   "item": "Identity provider for OIDC login",
+   "blocks": "FE-6.1, BE-6.3",
+   "owner": "IT",
+   "needed_by": "2027-03-15",
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R1",
+   "type": "Risk",
+   "item": "Freshers underestimate tasks; stages slip (mitigation: weekly re-plan, cut scope not quality)",
+   "blocks": "All stages",
+   "owner": "Gopikasri + Dharshini",
+   "needed_by": null,
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R2",
+   "type": "Risk",
+   "item": "Frontend waits for endpoints (mitigation: MSW mock API, FE-2.3)",
+   "blocks": "FE-2.x, FE-3.x",
+   "owner": "Ruthravarshan",
+   "needed_by": null,
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R3",
+   "type": "Risk",
+   "item": "Corporate proxy blocks PubMed / Postgres ports (mitigation: CA bundle; run jobs in GitHub Actions)",
+   "blocks": "S0-S2",
+   "owner": "Dharshini",
+   "needed_by": null,
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R4",
+   "type": "Risk",
+   "item": "NCBI rate limit 429 (mitigation: API key, rate limiter, cache)",
+   "blocks": "MCP-2.x",
+   "owner": "Gopikasri",
+   "needed_by": null,
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R5",
+   "type": "Risk",
+   "item": "LLM invents citations (mitigation: citation lock BE-3.4 + golden eval MCP-4.1)",
+   "blocks": "S3-S4",
+   "owner": "Dharshini",
+   "needed_by": null,
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R6",
+   "type": "Risk",
+   "item": "One person away for a week (mitigation: cross-repo work, PR test notes)",
+   "blocks": "Any",
+   "owner": "All",
+   "needed_by": null,
+   "status": "Open",
+   "notes": ""
+  }
+ ]
+}

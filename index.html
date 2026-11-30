@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIP project tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   a clear team status board, quiet and exact
+IDEA    the stand-up whiteboard: who has what, what is stuck, what is late
+PICTURE progress by person and stage up top; board and table one click away
+COLOUR  white or deep slate, near-black ink, one accent the team can change
+TYPE    IBM Plex Sans; Plex Mono for task IDs only
+*/
+:root{color-scheme:light dark;--accent:#0b6e78;--acc-ink:#fff;
+--bg:light-dark(#fff,#0f1418);--bg2:light-dark(#f6f7f8,#151c21);--bg3:light-dark(#eceff1,#1d262c);
+--ink:light-dark(#14181c,#e7ecef);--ink2:light-dark(#4a535b,#a9b4bc);--ink3:light-dark(#6f7881,#83909a);
+--line:light-dark(#dfe3e6,#2a343b);--line2:light-dark(#c9cfd4,#3a464e);
+--acc-soft:color-mix(in srgb,var(--accent) 11%,var(--bg));--acc-mid:color-mix(in srgb,var(--accent) 30%,var(--bg));--acc-text:color-mix(in srgb,var(--accent) 78%,var(--ink));
+--ok:light-dark(#1d7a46,#4cc38a);--warn:light-dark(#a35d00,#e0a54a);--bad:light-dark(#b42318,#f07a6e);--info:light-dark(#2558b5,#7aa7f0);
+--sans:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1320px;margin:0 auto;padding:10px max(2vw,14px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600;font-size:16px}
+.brand small{font-weight:400;color:var(--ink3)}
+.nav{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.nav a{padding:7px 14px;border-radius:7px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:14.5px}
+.nav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.sp{flex:1}
+.mode{font-size:12.5px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.mode i{width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.mode.live i{background:var(--ok)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--bg);font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink);text-decoration:none}
+.btn:hover{background:var(--bg2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--acc-ink)}
+.btn.ghost{border-color:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.iconbtn{width:38px;height:38px;display:inline-grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;color:var(--ink2)}
+main{max-width:1320px;margin:0 auto;padding:22px max(2vw,14px) 80px}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:18px;margin:0 0 10px;font-weight:600}
+.lede{color:var(--ink2);margin:6px 0 18px;max-width:75ch}
+.banner{border:1px solid var(--line);border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg));border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.kpis div{padding:14px 16px;border-right:1px solid var(--line)}
+.kpis div:last-child{border-right:0}
+.kpis b{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--ink2)}
+.kpis .bad b{color:var(--bad)}.kpis .warn b{color:var(--warn)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.prog{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.prog .tr{height:14px;border-radius:7px;background:var(--bg3);overflow:hidden;display:flex}
+.prog .tr i{display:block;height:100%}
+.prog .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px;white-space:nowrap}
+.prog button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list li:last-child{border-bottom:0}
+.list .when{margin-left:auto;color:var(--ink3);font-size:12.5px;white-space:nowrap}
+.id{font:600 12.5px var(--mono);color:var(--acc-text);white-space:nowrap}
+a.id,button.id{all:unset;cursor:pointer;font:600 12.5px var(--mono);color:var(--acc-text);white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.ns{background:var(--bg3);color:var(--ink2)}
+.st.ip{background:color-mix(in srgb,var(--info) 14%,var(--bg));color:var(--info)}
+.st.bl{background:color-mix(in srgb,var(--bad) 13%,var(--bg));color:var(--bad)}
+.st.dn{background:color-mix(in srgb,var(--ok) 14%,var(--bg));color:var(--ok)}
+.od{font-size:12px;font-weight:600;color:var(--bad)}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:11.5px;font-weight:600;color:#fff;flex:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+select,input[type=search],input[type=text],input[type=date],input[type=number],textarea{background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:7px 11px;min-height:38px;font-size:15px}
+textarea{width:100%;min-height:80px;resize:vertical}
+.board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.colm{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:300px;display:flex;flex-direction:column;gap:8px}
+.colm.drop{border-color:var(--accent);background:var(--acc-soft)}
+.colm h3{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 4px;font-size:14px;font-weight:600}
+.colm h3 span{color:var(--ink3);font-weight:500}
+.tc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;gap:6px}
+.tc:hover{border-color:var(--accent)}
+.tc[draggable=true]{cursor:grab}
+.tc .t{font-size:14px;line-height:1.35}
+.tc .m{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink3)}
+.tc .m .sp{flex:1}
+.bar{height:4px;border-radius:2px;background:var(--bg3);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--bg2);font-size:12.5px;color:var(--ink2);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+th[aria-sort=ascending]::after{content:" ↑"}th[aria-sort=descending]::after{content:" ↓"}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--bg2)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td select{min-height:32px;padding:3px 6px;font-size:13.5px}
+.nowrap{white-space:nowrap}
+.muted{color:var(--ink3)}
+.small{font-size:13px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(560px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgb(0 0 0/.18);z-index:60;transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer header div{flex:1}
+.drawer .body{overflow:auto;padding:16px 18px 40px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields label{display:grid;gap:4px;font-size:12.5px;color:var(--ink2);font-weight:500}
+.fields .full{grid-column:1/-1}
+.fields select,.fields input{width:100%}
+.range{display:flex;gap:10px;align-items:center}
+.range input{flex:1;accent-color:var(--accent)}
+.thread{list-style:none;padding:0;margin:12px 0 0}
+.thread li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.thread .who{font-size:13px;font-weight:600}
+.thread .who span{font-weight:400;color:var(--ink3);margin-left:6px}
+.thread .tx{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.thread .sys .tx{color:var(--ink2);font-size:13px}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.3);z-index:50;display:none}.scrim.open{display:block}
+.pop{position:absolute;right:max(2vw,14px);top:58px;width:280px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgb(0 0 0/.18);padding:14px;display:none;z-index:70}
+.pop.open{display:block}
+.pop h5{margin:0 0 8px;font-size:13px;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;padding:3px;background:var(--bg2);gap:2px;margin-bottom:12px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;color:var(--ink2);font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line2);cursor:pointer}
+.sw button[aria-pressed=true]{outline:2px solid var(--ink)}
+.sw input{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:90;background:rgb(0 0 0/.35);padding:16px}
+.modal.open{display:grid}
+.modal .box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.modal pre{font:12px/1.5 var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:300px;overflow:auto;white-space:pre}
+.empty{text-align:center;padding:50px 20px;color:var(--ink2)}
+.hide{display:none!important}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+@media(max-width:600px){.prog{grid-template-columns:96px minmax(0,1fr) 70px}.fields{grid-template-columns:1fr}.kpis div{border-right:0;border-bottom:1px solid var(--line)}.brand small{display:none}table{font-size:13px}.hide-sm{display:none}}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="var(--accent)"/><path d="M8 13.5l3.2 3.2L18 9.5" stroke="var(--acc-ink)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>CIP tracker <small>· Clinical Intelligence Platform</small></div>
+  <nav class="nav" aria-label="Views"><a href="#overview" data-v="overview">Overview</a><a href="#board" data-v="board">Board</a><a href="#table" data-v="table">Tasks</a></nav>
+  <span class="sp"></span>
+  <span class="mode" id="mode"><i></i><span>Connecting…</span></span>
+  <button class="btn" id="addBtn">+ Task</button>
+  <button class="btn" id="expBtn">Export</button>
+  <button class="iconbtn" id="apprBtn" aria-label="Appearance" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+  <div class="pop" id="pop"><h5>Theme</h5><div class="seg" id="themeSeg"><button data-t="system">System</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div><h5>Accent colour</h5><div class="sw" id="sw"></div></div>
+</div></header>
+
+<main>
+  <div id="banner"></div>
+
+  <section id="v-overview" class="view">
+    <h1 id="headline">Loading the plan…</h1>
+    <p class="lede" id="sub">Status, owners and comments for every CIP task. Changes save for the whole team.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="cols">
+      <div class="card"><h2>Progress by person</h2><div class="legend"><span><i style="background:var(--ok)"></i>Done</span><span><i style="background:var(--info)"></i>In progress</span><span><i style="background:var(--bad)"></i>Blocked</span></div><div id="byPerson"></div>
+        <h2 style="margin-top:20px">Progress by stage</h2><div id="byStage"></div></div>
+      <div class="card"><h2>Needs attention</h2><ul class="list" id="attn"></ul>
+        <h2 style="margin-top:20px">Recent activity</h2><ul class="list" id="activity"></ul></div>
+    </div>
+  </section>
+
+  <section id="v-board" class="view hide">
+    <div class="toolbar" id="fb"></div>
+    <div class="board" id="board"></div>
+    <p class="small muted">Drag a card to another column to change its status, or open it to edit.</p>
+  </section>
+
+  <section id="v-table" class="view hide">
+    <div class="toolbar" id="ft"></div>
+    <div class="tw"><table id="tbl"><thead><tr>
+      <th data-k="id">ID</th><th data-k="task">Task</th><th data-k="owner">Owner</th><th data-k="stage" class="hide-sm">Stage</th><th data-k="status">Status</th><th data-k="pct" class="n">%</th><th data-k="points" class="n hide-sm">Pts</th><th data-k="end" class="hide-sm">Due</th><th data-k="nc" class="n hide-sm">Comments</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="small muted" id="count"></p>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Task details" aria-hidden="true">
+  <header><div id="dh"></div><button class="iconbtn" id="dclose" aria-label="Close">✕</button></header>
+  <div class="body" id="db"></div>
+</aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const PEOPLE = ['Ruthravarshan','Gopikasri','Dharshini'];
+const PCOL = {Ruthravarshan:'#0b6e78',Gopikasri:'#2255c4',Dharshini:'#9a5b00'};
+const STATUSES = ['Not started','In progress','Blocked','Done'];
+const SCLS = {'Not started':'ns','In progress':'ip','Blocked':'bl','Done':'dn'};
+const REPOS = ['Frontend','Backend','MCP','Docs','Ops'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k){ try { return localStorage.getItem('ciptr.' + k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('ciptr.' + k, v); } catch(e){} } };
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const fmt = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '—';
+const ago = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m/60); if (h < 24) return h + ' h ago'; const d = Math.round(h/24); return d < 30 ? d + ' d ago' : new Date(iso).toLocaleDateString('en-GB'); };
+const initials = n => (n || '?').split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+const avatar = n => `<span class="av" style="background:${PCOL[n] || '#6f7881'}" title="${esc(n)}">${esc(initials(n))}</span>`;
+let toastT; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
+
+/* appearance */
+const ACC = ['#0b6e78','#2255c4','#4f46b8','#1f7a4a','#475569','#a3324a','#9a5b00'];
+const lum = h => { const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255].map(v => { v/=255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }).reduce((a,v,i) => a + v*[.2126,.7152,.0722][i], 0); };
+function applyAcc(c){ if (!/^#[0-9a-f]{6}$/i.test(c||'')) return; document.documentElement.style.setProperty('--accent', c); document.documentElement.style.setProperty('--acc-ink', lum(c) > .4 ? '#111' : '#fff'); }
+function applyTheme(t){ if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+applyAcc(ls.get('accent')); if (ls.get('theme')) applyTheme(ls.get('theme'));
+$('sw').innerHTML = ACC.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Accent ${c}"></button>`).join('') + '<input type="color" id="cc" aria-label="Custom accent">';
+const syncAp = () => { const c = (ls.get('accent') || ACC[0]).toLowerCase(), t = ls.get('theme') || 'system'; $('sw').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); $('cc').value = c; $('themeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); };
+$('sw').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ls.set('accent', b.dataset.c); applyAcc(b.dataset.c); syncAp(); }));
+$('cc').addEventListener('input', e => { ls.set('accent', e.target.value); applyAcc(e.target.value); syncAp(); });
+$('themeSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ls.set('theme', b.dataset.t); applyTheme(b.dataset.t); syncAp(); }));
+$('apprBtn').addEventListener('click', e => { e.stopPropagation(); $('pop').classList.toggle('open'); });
+document.addEventListener('click', e => { if (!$('pop').contains(e.target) && e.target !== $('apprBtn')) $('pop').classList.remove('open'); });
+syncAp();
+
+/* state */
+let TASKS = new Map(), COMMENTS = [], STAGES = [], canWrite = true, live = false, me = null, myName = ls.get('me') || '', names = {};
+let db = null, userCap = null;
+const pts = a => a.reduce((s,t) => s + (+t.points || 0), 0);
+const comp = t => t.status === 'Done' ? 1 : (t.status === 'In progress' || t.status === 'Blocked') ? Math.min(1, (+t.pct || 0) / 100) : 0;
+const earned = a => a.reduce((s,t) => s + (+t.points || 0) * comp(t), 0);
+const overdue = t => t.status !== 'Done' && t.end && t.end < today();
+const all = () => [...TASKS.values()].sort((a,b) => (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id));
+const nameOf = c => c.by ? (names[c.by] || 'Someone') : (c.by_name || 'Someone');
+
+/* write queue: one write at a time per document */
+const q = {};
+function queued(key, fn){ q[key] = (q[key] || Promise.resolve()).then(fn).catch(e => { if (e && e.code === 'invalid_argument') { canWrite = false; render(); toast('You can view this tracker but not change it.'); } else toast('Could not save: ' + (e && e.message || 'error')); }); return q[key]; }
+
+async function saveTask(id, patch, note){
+  const t = TASKS.get(id); if (!t) return;
+  const next = {...t, ...patch, updated_at: new Date().toISOString()};
+  if (live) next.updated_by = me || null; else next.updated_by_name = myName || null;
+  TASKS.set(id, next); render(); if (openId === id) openTask(id, true);
+  if (live) await queued('t/' + id, () => db.collection('tasks').doc(id).set(stripMeta(next)));
+  else localSave();
+  if (note) addComment(id, note, 'status');
+}
+const stripMeta = t => { const o = {...t}; delete o.nc; return o; };
+async function addComment(task, text, kind){
+  const c = {task, text, kind: kind || 'comment', at: new Date().toISOString()};
+  if (live) { c.by = me || null; try { await db.collection('comments').add(c); } catch(e){ toast('Comment not saved'); } }
+  else { c.by_name = myName || 'Me'; COMMENTS.unshift(c); localSave(); render(); if (openId === task) openTask(task, true); }
+}
+async function createTask(t){
+  t.order = Math.max(0, ...all().map(x => x.order || 0)) + 1; t.created_at = new Date().toISOString();
+  TASKS.set(t.id, t); render();
+  if (live) await queued('t/' + t.id, () => db.collection('tasks').doc(t.id).set(t)); else localSave();
+  addComment(t.id, 'Task created', 'status');
+}
+async function deleteTask(id){
+  TASKS.delete(id); closeDrawer(); render();
+  if (live) await queued('t/' + id, () => db.collection('tasks').doc(id).delete()); else localSave();
+}
+
+/* local mode: baseline from data/*.json + browser storage */
+function localSave(){ ls.set('tasks', JSON.stringify(all())); ls.set('comments', JSON.stringify(COMMENTS.slice(0, 500))); }
+async function startLocal(){
+  live = false; setMode(false);
+  let saved = null; try { saved = JSON.parse(ls.get('tasks') || 'null'); COMMENTS = JSON.parse(ls.get('comments') || '[]'); } catch(e){}
+  try { const s = await fetch('data/stages.json').then(r => r.json()); STAGES = s.stages || []; } catch(e){}
+  if (saved && saved.length) { saved.forEach(t => TASKS.set(t.id, t)); }
+  else {
+    try { const d = await fetch('data/tasks.json').then(r => r.json()); d.tasks.forEach((t,i) => TASKS.set(t.id, {...t, order:i})); }
+    catch(e){ $('banner').innerHTML = `<div class="banner">Could not read <code>data/tasks.json</code>. Open this page through a local web server (VS Code Live Server, or <code>python -m http.server</code> in the repo folder), not as a file.</div>`; }
+  }
+  $('banner').innerHTML += `<div class="banner">Local mode: changes are kept in this browser only. Use <b>Export</b> to copy <code>tasks.json</code> back into the repo, or use the shared online tracker so the whole team sees updates.</div>`;
+  if (!myName) askName();
+  render();
+}
+
+/* live mode: shared database */
+async function startLive(){
+  live = true; setMode(true);
+  try { me = await userCap?.id?.() || null; } catch(e){}
+  try { const w = await userCap?.can?.('data.write'); if (w === false) canWrite = false; } catch(e){}
+  let first = false;
+  const timer = setTimeout(() => { if (!first) $('banner').innerHTML = '<div class="banner">The shared data cannot be reached yet. It will appear when the connection returns.</div>'; }, 10000);
+  db.collection('tasks').onSnapshot(snap => {
+    first = true; clearTimeout(timer); if (!snap.metadata.fromCache) $('banner').innerHTML = '';
+    TASKS = new Map(snap.docs.map(d => [d.id, {...d.data(), id: d.id}]));
+    render(); if (openId) openTask(openId, true);
+  }, e => { clearTimeout(timer); $('banner').innerHTML = '<div class="banner">The tracker data is not available in this view.</div>'; });
+  db.collection('comments').orderBy('at','desc').limit(400).onSnapshot(snap => {
+    COMMENTS = snap.docs.map(d => ({...d.data(), _id: d.id}));
+    resolveNames(); render(); if (openId) openTask(openId, true);
+  }, () => {});
+  db.doc('plan/stages').onSnapshot(s => { if (s.exists) { STAGES = s.data().items || []; render(); } }, () => {});
+}
+async function resolveNames(){
+  const ids = [...new Set(COMMENTS.map(c => c.by).concat([...TASKS.values()].map(t => t.updated_by)).filter(Boolean))].filter(id => !(id in names));
+  if (!ids.length || !userCap?.profiles) return;
+  try { const ps = await userCap.profiles(ids); ids.forEach(id => names[id] = (ps[id] && ps[id].name) || 'Someone'); render(); if (openId) openTask(openId, true); } catch(e){}
+}
+function setMode(l){ $('mode').className = 'mode' + (l ? ' live' : ''); $('mode').querySelector('span').textContent = l ? 'Shared · live' : 'Local · this browser'; }
+function askName(){
+  modal(`<h2>Who are you?</h2><p class="small muted">Used to sign your comments in local mode.</p><div class="toolbar">${PEOPLE.map(p => `<button class="btn" data-p="${p}">${avatar(p)} ${p}</button>`).join('')}</div><input type="text" id="otherName" placeholder="Someone else"> <button class="btn pri" id="nameOk">Continue</button>`);
+  $('mbox').querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { myName = b.dataset.p; ls.set('me', myName); closeModal(); }));
+  $('nameOk').addEventListener('click', () => { myName = $('otherName').value.trim() || 'Me'; ls.set('me', myName); closeModal(); });
+}
+
+/* filters */
+const F = { owner: ls.get('f.owner') || '', stage: '', status: '', repo: '', q: '', sort: 'id', dir: 1 };
+function filterBar(el){
+  el.innerHTML = `<select data-f="owner" aria-label="Owner"><option value="">Everyone</option>${PEOPLE.concat(['Unassigned']).map(p => `<option>${p}</option>`).join('')}</select>
+   <select data-f="stage" aria-label="Stage"><option value="">All stages</option>${stageIds().map(s => `<option value="${esc(s)}">${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select>
+   <select data-f="status" aria-label="Status"><option value="">Any status</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}<option value="overdue">Overdue</option></select>
+   <select data-f="repo" aria-label="Repo"><option value="">All repos</option>${REPOS.map(r => `<option>${r}</option>`).join('')}</select>
+   <input type="search" data-f="q" placeholder="Search ID, task, notes" aria-label="Search">
+   <button class="btn ghost" data-clear>Clear</button>`;
+  el.querySelectorAll('[data-f]').forEach(i => { i.value = F[i.dataset.f]; i.addEventListener('input', () => { F[i.dataset.f] = i.value; if (i.dataset.f === 'owner') ls.set('f.owner', i.value); render(); }); });
+  el.querySelector('[data-clear]').addEventListener('click', () => { Object.assign(F, {owner:'',stage:'',status:'',repo:'',q:''}); ls.set('f.owner',''); syncFilters(); render(); });
+}
+function syncFilters(){ document.querySelectorAll('[data-f]').forEach(i => i.value = F[i.dataset.f]); }
+const stageIds = () => STAGES.length ? STAGES.map(s => s.id) : [...new Set(all().map(t => t.stage))];
+const stageName = id => (STAGES.find(s => s.id === id) || {}).name || '';
+function filtered(){
+  const qq = F.q.toLowerCase();
+  return all().filter(t => (!F.owner || (F.owner === 'Unassigned' ? !t.owner : t.owner === F.owner)) && (!F.stage || t.stage === F.stage) && (!F.repo || t.repo === F.repo)
+    && (!F.status || (F.status === 'overdue' ? overdue(t) : t.status === F.status)) && (!qq || (t.id + ' ' + t.task + ' ' + (t.notes||'') + ' ' + (t.deliverable||'')).toLowerCase().includes(qq)));
+}
+
+/* render */
+let view = 'overview';
+function render(){
+  const T = all(), ncount = {}; COMMENTS.forEach(c => { if (c.kind !== 'status') ncount[c.task] = (ncount[c.task] || 0) + 1; }); T.forEach(t => t.nc = ncount[t.id] || 0);
+  $('addBtn').disabled = !canWrite;
+  if (view === 'overview') renderOverview(T);
+  if (view === 'board') renderBoard();
+  if (view === 'table') renderTable();
+}
+function renderOverview(T){
+  if (!T.length) { $('headline').textContent = 'No tasks yet'; $('kpis').innerHTML = ''; $('byPerson').innerHTML = $('byStage').innerHTML = $('attn').innerHTML = $('activity').innerHTML = '';
+    $('sub').innerHTML = live && canWrite ? 'The shared tracker is empty. <button class="btn pri" id="seed">Load the baseline plan</button>' : 'The plan has not been loaded yet.';
+    $('seed')?.addEventListener('click', seed); return; }
+  const P = pts(T), E = earned(T), pc = P ? Math.round(E / P * 100) : 0;
+  const done = T.filter(t => t.status === 'Done'), ip = T.filter(t => t.status === 'In progress'), bl = T.filter(t => t.status === 'Blocked'), od = T.filter(overdue);
+  const cur = (STAGES.find(s => s.end >= today()) || STAGES[STAGES.length-1] || {});
+  $('headline').textContent = `${pc}% of planned effort complete · ${bl.length} blocked · ${od.length} overdue`;
+  $('sub').textContent = cur.id ? `Current stage ${cur.id} · ${cur.name} (${fmt(cur.start)} – ${fmt(cur.end)}). Exit gate: ${cur.gate || ''}` : 'Status, owners and comments for every CIP task.';
+  $('kpis').innerHTML = `<div><b>${pc}%</b><span>${E.toFixed(1)} of ${P} points earned</span></div><div><b>${done.length}/${T.length}</b><span>tasks done</span></div><div><b>${ip.length}</b><span>in progress</span></div><div class="${bl.length?'bad':''}"><b>${bl.length}</b><span>blocked</span></div><div class="${od.length?'warn':''}"><b>${od.length}</b><span>overdue</span></div>`;
+  const row = (label, arr, click) => { const p = pts(arr) || 1; const seg = s => pts(arr.filter(t => t.status === s)) / p * 100; const e = earned(arr) / p * 100;
+    return `<div class="prog"><span>${click}</span><span class="tr"><i style="width:${seg('Done')}%;background:var(--ok)"></i><i style="width:${seg('In progress')}%;background:var(--info);opacity:.55"></i><i style="width:${seg('Blocked')}%;background:var(--bad);opacity:.6"></i></span><span class="v">${Math.round(e)}% · ${pts(arr)} pts</span></div>`; };
+  $('byPerson').innerHTML = PEOPLE.map(p => row(p, T.filter(t => t.owner === p), `<button data-own="${p}">${avatar(p)} ${p}</button>`)).join('');
+  $('byStage').innerHTML = stageIds().map(s => row(s, T.filter(t => t.stage === s), `<button data-stg="${esc(s)}">${esc(s)} · ${esc(stageName(s).split(' ').slice(0,2).join(' '))}</button>`)).join('');
+  document.querySelectorAll('[data-own]').forEach(b => b.addEventListener('click', () => { F.owner = b.dataset.own; ls.set('f.owner', F.owner); location.hash = 'table'; }));
+  document.querySelectorAll('[data-stg]').forEach(b => b.addEventListener('click', () => { F.stage = b.dataset.stg; location.hash = 'table'; }));
+  const att = bl.concat(od.filter(t => t.status !== 'Blocked'));
+  $('attn').innerHTML = att.length ? att.slice(0,12).map(t => `<li>${avatar(t.owner)}<div><button class="id" data-open="${esc(t.id)}">${esc(t.id)}</button> ${esc(t.task)}<div class="small muted">${t.status === 'Blocked' ? '<span class="st bl">Blocked</span>' : ''} ${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : ''}</div></div></li>`).join('') : '<li class="muted">Nothing blocked or overdue.</li>';
+  $('activity').innerHTML = COMMENTS.length ? COMMENTS.slice(0,10).map(c => `<li><div><b>${esc(nameOf(c))}</b> ${c.kind === 'status' ? '' : 'commented on'} <button class="id" data-open="${esc(c.task)}">${esc(c.task)}</button><div class="small ${c.kind === 'status' ? 'muted' : ''}">${esc(String(c.text).slice(0,140))}</div></div><span class="when">${ago(c.at)}</span></li>`).join('') : '<li class="muted">No activity yet. Open a task to change its status or add a comment.</li>';
+  bindOpen();
+}
+let boardInit = 0;
+function renderBoard(){
+  if (!boardInit && TASKS.size && STAGES.length) { boardInit = 1; if (!F.stage) F.stage = (STAGES.find(s => s.end >= today()) || STAGES[0]).id; $('fb').innerHTML = ''; }
+  if (!$('fb').childElementCount) filterBar($('fb'));
+  const T = filtered();
+  $('board').innerHTML = STATUSES.map(s => { const a = T.filter(t => t.status === s); return `<div class="colm" data-s="${s}"><h3>${s} <span>${a.length} · ${pts(a)} pts</span></h3>${a.map(card).join('') || '<div class="small muted" style="padding:6px">No tasks</div>'}</div>`; }).join('');
+  bindOpen();
+  if (!canWrite) return;
+  $('board').querySelectorAll('.tc').forEach(c => c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', c.dataset.open); }));
+  $('board').querySelectorAll('.colm').forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drop'); });
+    col.addEventListener('dragleave', () => col.classList.remove('drop'));
+    col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drop'); const id = e.dataTransfer.getData('text/plain'); setStatus(id, col.dataset.s); });
+  });
+}
+const card = t => `<div class="tc" data-open="${esc(t.id)}" draggable="${canWrite}" tabindex="0"><div class="m"><span class="id">${esc(t.id)}</span><span class="sp"></span>${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : `<span>${fmt(t.end)}</span>`}</div><div class="t">${esc(t.task)}</div>${t.status === 'In progress' || t.status === 'Blocked' ? `<div class="bar"><i style="width:${+t.pct||0}%"></i></div>` : ''}<div class="m">${avatar(t.owner)}<span>${esc(t.owner || 'Unassigned')}</span><span class="sp"></span><span>${t.points} pts</span>${t.nc ? `<span>${t.nc} comment${t.nc>1?"s":""}</span>` : ''}</div></div>`;
+function renderTable(){
+  if (!$('ft').childElementCount) filterBar($('ft'));
+  syncFilters();
+  const T = filtered().sort((a,b) => { const k = F.sort; let x = a[k], y = b[k]; if (k === 'points' || k === 'pct' || k === 'nc') { x = +x || 0; y = +y || 0; } else { x = String(x ?? ''); y = String(y ?? ''); } return (x > y ? 1 : x < y ? -1 : 0) * F.dir; });
+  $('tbl').querySelectorAll('th').forEach(th => th.setAttribute('aria-sort', th.dataset.k === F.sort ? (F.dir > 0 ? 'ascending' : 'descending') : 'none'));
+  $('tbl').querySelector('tbody').innerHTML = T.map(t => `<tr data-open="${esc(t.id)}"><td><span class="id">${esc(t.id)}</span></td><td>${esc(t.task)}</td><td class="nowrap">${avatar(t.owner)} <span class="hide-sm">${esc(t.owner || 'Unassigned')}</span></td><td class="hide-sm nowrap">${esc(t.stage)}</td>
+    <td>${canWrite ? `<select data-st="${esc(t.id)}" aria-label="Status of ${esc(t.id)}">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>` : `<span class="st ${SCLS[t.status]}">${esc(t.status)}</span>`}</td>
+    <td class="n">${t.status === 'Done' ? 100 : (+t.pct || 0)}</td><td class="n hide-sm">${t.points}</td><td class="hide-sm nowrap">${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : fmt(t.end)}</td><td class="n hide-sm">${t.nc || ''}</td></tr>`).join('') || `<tr><td colspan="9" class="empty">No tasks match these filters.</td></tr>`;
+  $('count').textContent = `${T.length} of ${TASKS.size} tasks · ${pts(T)} points`;
+  $('tbl').querySelectorAll('[data-st]').forEach(s => { s.addEventListener('click', e => e.stopPropagation()); s.addEventListener('change', () => setStatus(s.dataset.st, s.value)); });
+  bindOpen();
+}
+$('tbl').querySelectorAll('th').forEach(th => th.addEventListener('click', () => { if (F.sort === th.dataset.k) F.dir *= -1; else { F.sort = th.dataset.k; F.dir = 1; } renderTable(); }));
+function bindOpen(){ document.querySelectorAll('[data-open]').forEach(el => { if (el._b) return; el._b = 1; el.addEventListener('click', e => { if (e.target.closest('select')) return; openTask(el.dataset.open); }); el.addEventListener('keydown', e => { if (e.key === 'Enter' && el.tagName !== 'BUTTON') openTask(el.dataset.open); }); }); }
+function setStatus(id, s){
+  const t = TASKS.get(id); if (!t || t.status === s) return;
+  const patch = {status: s};
+  if (s === 'Done') { patch.pct = 100; patch.actual_end = t.actual_end || today(); }
+  if (s === 'Not started') patch.pct = 0;
+  saveTask(id, patch, `Status: ${t.status} → ${s}`);
+}
+
+/* drawer */
+let openId = null;
+function openTask(id, refresh){
+  const t = TASKS.get(id); if (!t) return;
+  openId = id;
+  const dis = canWrite ? '' : ' disabled';
+  const thread = COMMENTS.filter(c => c.task === id).slice().sort((a,b) => a.at < b.at ? -1 : 1);
+  const keepDraft = refresh ? ($('cmt')?.value || '') : '';
+  $('dh').innerHTML = `<div class="small muted">${esc(t.id)} · ${esc(t.stage)} ${esc(stageName(t.stage))} · ${esc(t.repo)}</div><h2 style="margin:4px 0 0;font-size:19px">${esc(t.task)}</h2>`;
+  $('db').innerHTML = `
+    <div class="fields">
+      <label>Status<select id="fStatus"${dis}>${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label>% complete<span class="range"><input type="range" id="fPct" min="0" max="100" step="5" value="${t.status === 'Done' ? 100 : (+t.pct || 0)}"${dis}><b id="pctV">${t.status === 'Done' ? 100 : (+t.pct || 0)}%</b></span></label>
+      <label>Owner<select id="fOwner"${dis}><option value="">Unassigned</option>${PEOPLE.map(p => `<option${p === t.owner ? ' selected' : ''}>${p}</option>`).join('')}${t.owner && !PEOPLE.includes(t.owner) ? `<option selected>${esc(t.owner)}</option>` : ''}</select></label>
+      <label>Reviewer<select id="fRev"${dis}><option value="">None</option>${PEOPLE.map(p => `<option${p === t.reviewer ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+      <label>Planned end<input type="date" id="fEnd" value="${esc(t.end || '')}"${dis}></label>
+      <label>Actual end<input type="date" id="fAct" value="${esc(t.actual_end || '')}"${dis}></label>
+      <label>Points<input type="number" id="fPts" min="0" max="20" value="${+t.points || 0}"${dis}></label>
+      <label>Depends on<input type="text" id="fDep" value="${esc(t.depends || '')}"${dis}></label>
+      <label class="full">Deliverable<input type="text" id="fDel" value="${esc(t.deliverable || '')}"${dis}></label>
+    </div>
+    <p class="small muted" style="margin:10px 0 0">Planned ${fmt(t.start)} – ${fmt(t.end)}${overdue(t) ? ' · <span class="od">overdue</span>' : ''}${t.updated_at ? ` · last change ${ago(t.updated_at)}${t.updated_by ? ' by ' + esc(names[t.updated_by] || 'someone') : t.updated_by_name ? ' by ' + esc(t.updated_by_name) : ''}` : ''}</p>
+    <h2 style="margin-top:22px">Comments and history</h2>
+    ${canWrite ? `<textarea id="cmt" placeholder="Add a comment: progress, a PR link, why it is blocked…">${esc(keepDraft)}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" id="cmtOk">Comment</button>${canWrite ? '<span style="flex:1"></span><button class="btn ghost" id="delT" style="color:var(--bad)">Delete task</button>' : ''}</div>` : ''}
+    <ul class="thread">${thread.length ? thread.map(c => `<li class="${c.kind === 'status' ? 'sys' : ''}">${avatar(nameOf(c))}<div><div class="who">${esc(nameOf(c))}<span>${ago(c.at)}</span></div><div class="tx">${esc(c.text)}</div></div></li>`).join('') : '<li style="display:block" class="muted small">No comments yet.</li>'}</ul>`;
+  if (!refresh) { $('drawer').classList.add('open'); $('scrim').classList.add('open'); $('drawer').setAttribute('aria-hidden','false'); $('dclose').focus(); }
+  if (!canWrite) return;
+  const on = (id2, ev, fn) => $(id2).addEventListener(ev, fn);
+  on('fStatus','change', e => setStatus(id, e.target.value));
+  on('fPct','input', e => $('pctV').textContent = e.target.value + '%');
+  on('fPct','change', e => { const v = +e.target.value; const p = {pct: v}; if (v > 0 && t.status === 'Not started') p.status = 'In progress'; saveTask(id, p); });
+  on('fOwner','change', e => saveTask(id, {owner: e.target.value}, `Owner: ${t.owner || 'Unassigned'} → ${e.target.value || 'Unassigned'}`));
+  on('fRev','change', e => saveTask(id, {reviewer: e.target.value}));
+  on('fEnd','change', e => saveTask(id, {end: e.target.value}, `Planned end moved to ${fmt(e.target.value)}`));
+  on('fAct','change', e => saveTask(id, {actual_end: e.target.value}));
+  on('fPts','change', e => saveTask(id, {points: Math.max(0, +e.target.value || 0)}));
+  on('fDep','change', e => saveTask(id, {depends: e.target.value.trim()}));
+  on('fDel','change', e => saveTask(id, {deliverable: e.target.value.trim()}));
+  on('cmtOk','click', () => { const v = $('cmt').value.trim(); if (!v) return; $('cmt').value = ''; addComment(id, v.slice(0, 4000)); });
+  on('delT','click', () => modal(`<h2>Delete ${esc(id)}?</h2><p>The task disappears for everyone. Its comments stay in the history.</p><div class="toolbar"><button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mYes" style="background:var(--bad);border-color:var(--bad)">Delete</button></div>`, () => { $('mNo').onclick = closeModal; $('mYes').onclick = () => { closeModal(); deleteTask(id); }; }));
+}
+function closeDrawer(){ openId = null; $('drawer').classList.remove('open'); $('scrim').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true'); }
+$('dclose').addEventListener('click', closeDrawer); $('scrim').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
+
+/* modal, add, export */
+function modal(html, after){ $('mbox').innerHTML = html; $('modal').classList.add('open'); after && after(); }
+function closeModal(){ $('modal').classList.remove('open'); }
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+$('addBtn').addEventListener('click', () => modal(`<h2>New task</h2><div class="fields" style="margin-top:12px">
+  <label>Task ID<input type="text" id="nId" placeholder="e.g. FE-2.4"></label>
+  <label>Stage<select id="nStage">${stageIds().map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
+  <label class="full">Task<input type="text" id="nTask"></label>
+  <label>Repo<select id="nRepo">${REPOS.map(r => `<option>${r}</option>`).join('')}</select></label>
+  <label>Owner<select id="nOwner"><option value="">Unassigned</option>${PEOPLE.map(p => `<option>${p}</option>`).join('')}</select></label>
+  <label>Points<input type="number" id="nPts" value="2" min="0" max="20"></label>
+  <label>Planned end<input type="date" id="nEnd"></label></div>
+  <p class="small" id="nErr" style="color:var(--bad)"></p><div class="toolbar"><button class="btn" id="nNo">Cancel</button><button class="btn pri" id="nOk">Add task</button></div>`, () => {
+  $('nNo').onclick = closeModal;
+  $('nOk').onclick = () => {
+    const id = $('nId').value.trim().replace(/\s+/g,'-'), task = $('nTask').value.trim();
+    if (!/^[A-Za-z0-9._-]{2,40}$/.test(id)) return $('nErr').textContent = 'Use letters, digits, dot, dash or underscore for the ID.';
+    if (TASKS.has(id)) return $('nErr').textContent = 'That ID already exists.';
+    if (!task) return $('nErr').textContent = 'Describe the task.';
+    const st = STAGES.find(s => s.id === $('nStage').value) || {};
+    createTask({id, task, stage: $('nStage').value, repo: $('nRepo').value, owner: $('nOwner').value, reviewer: '', points: +$('nPts').value || 0, start: st.start || today(), end: $('nEnd').value || st.end || '', status: 'Not started', pct: 0, depends: '', deliverable: '', notes: ''});
+    closeModal(); openTask(id);
+  };
+}));
+function toCSV(){ const cols = ['id','stage','task','repo','owner','reviewer','points','start','end','status','pct','actual_end','depends','deliverable']; const q2 = v => '"' + String(v ?? '').replace(/"/g,'""') + '"'; return cols.join(',') + '\n' + all().map(t => cols.map(c => q2(t[c])).join(',')).join('\n'); }
+function toJSON(){ return JSON.stringify({tasks: all().map(t => { const o = {...t}; ['nc','updated_by','order'].forEach(k => delete o[k]); return o; })}, null, 1); }
+$('expBtn').addEventListener('click', () => {
+  modal(`<h2>Export</h2><p class="small">Copy the current state to commit it to <code>cip-project-tracker/data/tasks.json</code>, or paste the CSV into Excel.</p><div class="toolbar"><button class="btn pri" id="cJ">Copy tasks.json</button><button class="btn" id="cC">Copy CSV</button>${live ? '' : '<a class="btn" id="dJ" download="tasks.json">Download tasks.json</a><button class="btn" id="rst">Reset to repo baseline</button>'}<button class="btn ghost" id="eNo">Close</button></div><pre id="eP"></pre>`, () => {
+    $('eP').textContent = toJSON().slice(0, 4000) + '\n…';
+    const cp = async (txt, b) => { try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch(e){ $('eP').textContent = txt; b.textContent = 'Select the text below'; } };
+    $('cJ').onclick = e => cp(toJSON(), e.target); $('cC').onclick = e => cp(toCSV(), e.target); $('eNo').onclick = closeModal;
+    if ($('dJ')) { $('dJ').href = URL.createObjectURL(new Blob([toJSON()], {type:'application/json'})); $('rst').onclick = () => { try { localStorage.removeItem('ciptr.tasks'); localStorage.removeItem('ciptr.comments'); } catch(e){} location.reload(); }; }
+  });
+});
+async function seed(){
+  try {
+    const d = await fetch('data/tasks.json').then(r => r.json()), s = await fetch('data/stages.json').then(r => r.json());
+    await db.doc('plan/stages').set({items: s.stages});
+    for (const [i,t] of d.tasks.entries()) await db.collection('tasks').doc(t.id).set({...t, order: i});
+    toast('Baseline loaded');
+  } catch(e){ toast('Could not load the baseline'); }
+}
+
+/* routing */
+function route(){ const h = location.hash.slice(1); view = ['overview','board','table'].includes(h) ? h : 'overview';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('hide', v.id !== 'v-' + view));
+  document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === view)); document.querySelectorAll('.nav a[aria-current]').forEach(a => a.setAttribute('aria-current','page'));
+  if (view !== 'overview') { $('fb').innerHTML = ''; $('ft').innerHTML = ''; } render(); }
+addEventListener('hashchange', route); route();
+
+/* start */
+startLocal();
+}
+</script>
+</body>
+</html>
