@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Functional flow · CIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cip.css">
+<script src="assets/cip.js"></script>
+<style>
+.seq .lane{stroke:var(--line2);stroke-dasharray:3 5}
+.seq .lh rect{fill:var(--bg);stroke:var(--line2)}
+.seq .lh text{fill:var(--ink);font:600 13px var(--sans)}
+.seq .lh text.s{fill:var(--ink3);font:400 11px var(--sans)}
+.seq .msg line,.seq .msg path{stroke:var(--ink3);stroke-width:1.4;fill:none}
+.seq .msg text{fill:var(--ink2);font:500 12.5px var(--sans)}
+.seq .msg .num{fill:var(--bg3)}
+.seq .msg .numt{fill:var(--ink2);font:600 11px var(--sans)}
+.seq .msg{opacity:.3;transition:opacity .25s}
+.seq .msg.on{opacity:1}
+.seq .msg.cur line,.seq .msg.cur path{stroke:var(--accent);stroke-width:2.4}
+.seq .msg.cur .num{fill:var(--accent)}
+.seq .msg.cur .numt{fill:var(--acc-ink)}
+.seq .msg.cur text{fill:var(--ink)}
+.seq .msg.fail line,.seq .msg.fail path{stroke:var(--bad)}
+.seq .msg.fail text{fill:var(--bad)}
+.seq .msg.warn text{fill:var(--warn)}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.pipe button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);display:block}
+.pipe button:hover{border-color:var(--accent)}
+.pipe button[aria-pressed=true]{border-color:var(--accent);background:var(--acc-soft)}
+.pipe .k{font-size:12.5px;color:var(--ink3)}
+.pipe b{display:block;font-weight:600;margin-top:2px}
+.pipe .chk{border-style:dashed}
+.pipe .chk .k{color:var(--warn)}
+#pipeOut{margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="crumb">How CIP works</div>
+  <h1>From a keypress to a cited answer in sixteen messages</h1>
+  <p class="lede">Two modes share the same tools. Search mode calls PubMed with no AI. Assistant mode adds planning and a written answer on top. Step through either one, and switch on a failure to see how the system degrades instead of breaking.</p>
+  <div class="meta"><span class="chip">Search mode: no LLM, plain JSON</span><span class="chip">Assistant mode: SSE stream, cited</span><span class="chip">Every path ends at a real PubMed record</span></div>
+
+  <section>
+    <div class="diagram">
+      <div class="bar">
+        <div class="toolbar" style="margin:0">
+          <span class="lbl">Mode</span>
+          <div class="seg" id="modeSeg"><button data-m="assist" aria-pressed="true">Assistant</button><button data-m="search" aria-pressed="false">Search</button></div>
+          <span class="lbl">What if</span>
+          <select id="scen" aria-label="Failure scenario">
+            <option value="ok">Everything works</option>
+            <option value="asleep">Backend asleep (Render idle 15 min)</option>
+            <option value="down">PubMed slow or down</option>
+            <option value="badcite">LLM cites a PMID it never fetched</option>
+            <option value="inject">A paper says “ignore your instructions”</option>
+            <option value="badargs">Planner sends invalid arguments</option>
+          </select>
+        </div>
+        <button class="btn" id="all">Show all</button>
+      </div>
+      <div class="canvas"><svg class="seq" id="seq" viewBox="0 0 1000 640" role="img" aria-label="Sequence diagram"></svg></div>
+      <div class="caption">
+        <span class="n" id="sn">▶</span><p id="st">Press Play, or use the arrows, to reveal one message at a time.</p>
+        <div class="ctl"><button class="btn" id="prev" aria-label="Previous">‹</button><button class="btn pri" id="play">Play</button><button class="btn" id="next" aria-label="Next">›</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Inside the backend: seven steps and three checks</h2>
+    <p>The checks are why an answer can be trusted: does the question need live data, did every source answer, does every citation point to a record that was actually fetched? Click a step.</p>
+    <div class="pipe" id="pipe"></div>
+    <div class="card" id="pipeOut"></div>
+  </section>
+
+  <section>
+    <h2>Search mode and assistant mode share everything below the planner</h2>
+    <div class="tw"><table class="stack">
+      <thead><tr><th></th><th>Search mode</th><th>Assistant mode</th></tr></thead>
+      <tbody>
+        <tr><td><b>User input</b></td><td>Query box, date range, publication type</td><td>A question in plain English</td></tr>
+        <tr><td><b>Endpoint</b></td><td><code>GET /api/v1/explore/literature</code>, <code>…/{pmid}</code></td><td><code>POST /api/v1/conversations/{id}/messages</code> (SSE)</td></tr>
+        <tr><td><b>LLM involved</b></td><td>No</td><td>Yes: planning and writing</td></tr>
+        <tr><td><b>Tools used</b></td><td>One per request, chosen by the screen</td><td>Chosen by the planner; one in Stage 3, several in parallel from Stage 5</td></tr>
+        <tr><td><b>Output</b></td><td>Result list and record drawer, all fields verbatim</td><td>Streamed answer marked AI synthesis, with citation chips</td></tr>
+        <tr><td><b>Works before the LLM decision (Q10)</b></td><td>Yes</td><td>No</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>What the user sees when something goes wrong</h2>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Situation</th><th>What the system does</th><th>What the user sees</th></tr></thead>
+      <tbody>
+        <tr><td>Backend asleep</td><td>First request waits about a minute while Render starts the service</td><td>“Waking the server, about a minute” after 5 s</td></tr>
+        <tr><td>PubMed slow or down</td><td>http_client retries 429/5xx up to 3 times with jitter, honours Retry-After, then <code>SourceUnavailable</code></td><td>Partial answer and a banner naming PubMed; never a blank screen</td></tr>
+        <tr><td>Too many requests to NCBI</td><td>Token bucket holds 3 req/s (10 with key); cache answers repeats</td><td>Slightly slower results, no error</td></tr>
+        <tr><td>Field missing in a record</td><td>Envelope carries “Not reported”</td><td>“Not reported” in the drawer or cell</td></tr>
+        <tr><td>LLM cites an unfetched PMID</td><td>Citation lock strips it or regenerates the draft</td><td>Only resolvable citations</td></tr>
+        <tr><td>Prompt injection in a paper</td><td>Evidence wrapped as untrusted data before the LLM sees it</td><td>A normal answer; the text has no effect</td></tr>
+        <tr><td>Invalid tool arguments</td><td>Schema validation rejects them before any network call (<code>InvalidInput</code>)</td><td>Planner retries; otherwise an error card with trace_id</td></tr>
+        <tr><td>Unexpected server error</td><td>RFC 7807 problem response with trace_id; SSE <code>error</code> event</td><td>Error card showing the trace_id for the bug report</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+{
+const esc = CIP.esc, svg = document.getElementById('seq');
+const L = [['user','User','researcher'],['fe','Frontend','React'],['be','Backend','FastAPI'],['llm','LLM','provider'],['mcp','MCP s02','literature'],['pm','PubMed','NCBI']];
+const X = {}; L.forEach((l,i) => X[l[0]] = 80 + i*168);
+const ASSIST = [
+ ['user','fe','Types a question','The researcher types a question in the Assistant screen.'],
+ ['fe','be','POST /conversations/{id}/messages','The frontend posts the question; the HTTP response stays open as an SSE stream. The backend creates a trace_id.'],
+ ['be','fe','event: stage · “Planning…”','The UI shows progress immediately, before any slow work.'],
+ ['be','llm','question + tool list','The planner shows the LLM what tools exist and asks it to choose.'],
+ ['llm','be','search_pubmed {query, from}','Structured output: one tool name and its arguments. The LLM never calls PubMed.'],
+ ['be','mcp','call tool (schema checked)','Arguments are validated against the JSON Schema in manifest.yaml first.'],
+ ['mcp','pm','esearch + esummary','Through shared/http_client with tool=, email= and api_key=; held to 3–10 req/s.'],
+ ['pm','mcp','PMIDs, titles, journals, dates','PubMed answers. Missing fields will become “Not reported”.'],
+ ['mcp','be','envelope · provenance · SHA-256','Data plus source, record ID, URL, retrieved time, payload hash, warnings, partial flag.'],
+ ['be','fe','event: trace (tool finished)','The trace panel gains a row for the tool call.'],
+ ['be','llm','evidence (untrusted) + “cite every claim”','Tool data is wrapped so text inside a paper cannot act as an instruction.'],
+ ['llm','be','draft with [ref:PMID] keys','Every factual claim carries a citation key.'],
+ ['be','be','citation lock','Each key must match a record from message 9; others are stripped or the draft is regenerated.'],
+ ['be','fe','event: token … (streamed)','Answer text arrives in chunks and renders as it comes.'],
+ ['be','fe','event: citation · event: done','Resolved keys become chips; done stops the spinner. Every tool call is in the audit log.'],
+ ['fe','user','answer with citation chips','The researcher can open every cited record on PubMed.'],
+];
+const SEARCH = [
+ ['user','fe','Query + date range + type','Search mode: the user fills in the search form.'],
+ ['fe','be','GET /explore/literature?q=…','A plain REST call; no LLM and no streaming.'],
+ ['be','mcp','search_pubmed (schema checked)','The backend runs one tool through the same policy and audit path.'],
+ ['mcp','pm','esearch + esummary','Same shared client, same rate limits.'],
+ ['pm','mcp','PMIDs, titles, journals, dates','Raw results.'],
+ ['mcp','be','envelope','Data with provenance and warnings.'],
+ ['be','fe','JSON result list','Returned as plain JSON with cursor paging.'],
+ ['fe','user','list + publication drawer','All fields verbatim; the drawer links to PMID and DOI.'],
+];
+const SCEN = {
+  ok:{},
+  asleep:{1:{cls:'warn',l:'POST … (waits ~1 min: waking)',t:'Render slept after 15 idle minutes. The first request takes about a minute; after 5 s the UI shows “Waking the server, about a minute”.'}},
+  down:{7:{cls:'fail',l:'503 · 3 retries, then SourceUnavailable',t:'http_client retried 429/5xx three times with jitter and honoured Retry-After. Then it raised SourceUnavailable.'},8:{cls:'warn',l:'envelope · partial: true + warning',t:'The tool still returns an envelope: partial is true and a warning names PubMed.'},9:{cls:'warn',l:'event: warning · partial source',t:'The UI shows a banner naming PubMed. The answer continues with what arrived, never a blank screen.'}},
+  badcite:{11:{cls:'warn',l:'draft cites PMID 99999999 (never fetched)',t:'The LLM produced a key that is not in the fetched records.'},12:{cls:'fail',l:'citation lock strips 99999999',t:'The unmatched key is removed, or the draft is regenerated. Only resolvable citations reach the user.'}},
+  inject:{7:{cls:'warn',l:'abstract contains “ignore your instructions”',t:'A paper contains text that tries to act as an instruction.'},10:{cls:'',l:'evidence wrapped as untrusted data',t:'Because evidence is wrapped as untrusted data, the injected text has no effect on the answer.'}},
+  badargs:{5:{cls:'fail',l:'InvalidInput · rejected before network',t:'Schema validation fails. No call reaches PubMed. The planner retries; if it fails again, an error card shows the trace_id.'}},
+};
+let mode='assist', scen='ok', step=-1, timer=null;
+const msgs = () => { const base = mode==='assist' ? ASSIST : SEARCH; const sc = mode==='assist' ? SCEN[scen] : (scen==='down'?{3:SCEN.down[7],5:SCEN.down[8]}:scen==='badargs'?{2:SCEN.badargs[5]}:scen==='asleep'?{1:SCEN.asleep[1]}:{});
+  return base.map((m,i) => sc[i] ? {f:m[0],t:m[1],l:sc[i].l,x:sc[i].t,c:sc[i].cls} : {f:m[0],t:m[1],l:m[2],x:m[3],c:''}); };
+
+function draw(){
+  const M = msgs(), top = 74, gap = 34, H = top + M.length*gap + 30;
+  svg.setAttribute('viewBox', `0 0 1000 ${H}`);
+  let h = L.map(([k,t,s]) => `<line class="lane" x1="${X[k]}" y1="58" x2="${X[k]}" y2="${H-10}"/><g class="lh"><rect x="${X[k]-62}" y="8" width="124" height="46" rx="9"/><text x="${X[k]}" y="28" text-anchor="middle">${t}</text><text class="s" x="${X[k]}" y="44" text-anchor="middle">${s}</text></g>`).join('');
+  M.forEach((m,i) => {
+    const y = top + i*gap + 10, x1 = X[m.f], x2 = X[m.t];
+    let line, tx;
+    if (m.f === m.t){ line = `<path d="M${x1},${y-6} h42 v14 h-38" marker-end="url(#sa)"/>`; tx = `<text x="${x1+50}" y="${y+5}">${esc(m.l)}</text>`; }
+    else { const dir = x2 > x1 ? 1 : -1; line = `<line x1="${x1}" y1="${y}" x2="${x2 - dir*4}" y2="${y}" marker-end="url(#sa)"/>`; tx = `<text x="${(x1+x2)/2}" y="${y-7}" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg2);stroke-width:4px">${esc(m.l)}</text>`; }
+    const nx = Math.min(x1,x2) - 26;
+    h += `<g class="msg ${m.c}" data-i="${i}">${line}${tx}<circle class="num" cx="${Math.max(16,nx)}" cy="${y}" r="10"/><text class="numt" x="${Math.max(16,nx)}" y="${y+4}" text-anchor="middle">${i+1}</text></g>`;
+  });
+  svg.innerHTML = `<defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink3)"/></marker></defs>` + h;
+  svg.querySelectorAll('.msg').forEach(g => g.addEventListener('click', () => { stop(); show(+g.dataset.i); }));
+  show(step);
+}
+function show(i){
+  const M = msgs(); step = Math.max(-1, Math.min(i, M.length-1));
+  svg.querySelectorAll('.msg').forEach(g => { const k = +g.dataset.i; g.classList.toggle('on', k <= step); g.classList.toggle('cur', k === step); });
+  document.getElementById('sn').textContent = step < 0 ? '▶' : step+1;
+  document.getElementById('st').textContent = step < 0 ? 'Press Play, or use the arrows, to reveal one message at a time. Click any message to jump to it.' : M[step].x;
+}
+function stop(){ clearInterval(timer); timer=null; document.getElementById('play').textContent='Play'; }
+document.getElementById('play').addEventListener('click', () => { if (timer){stop();return;} if (step >= msgs().length-1) step=-1; show(step+1); document.getElementById('play').textContent='Pause'; timer=setInterval(()=>{ if(step>=msgs().length-1){stop();return;} show(step+1); },2200); });
+document.getElementById('next').addEventListener('click', () => { stop(); show(step+1); });
+document.getElementById('prev').addEventListener('click', () => { stop(); show(step-1); });
+document.getElementById('all').addEventListener('click', () => { stop(); show(msgs().length-1); });
+document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => { mode=b.dataset.m; document.querySelectorAll('#modeSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); stop(); step=-1; draw(); }));
+document.getElementById('scen').addEventListener('change', e => { scen=e.target.value; stop(); const first = Object.keys(mode==='assist'?SCEN[scen]:{}).map(Number); draw(); if (scen!=='ok'){ const M=msgs(); const k=M.findIndex(m=>m.c); show(k>=0?k:M.length-1);} });
+draw();
+
+const P = [
+ ['1','Receive','Input validated; a trace_id is created and attached to every log line and error.','Backend api/v1'],
+ ['?','Needs live data?','Concept questions (“what is an RCT?”) get a direct LLM answer marked AI synthesis; anything about current literature goes to the tools.','orchestration/ planner',1],
+ ['2','Plan','The LLM is shown the tool list and returns a tool name plus arguments as structured output.','planner + llm/'],
+ ['3','Validate','Arguments checked against the tool’s JSON Schema in manifest.yaml; bad arguments never reach PubMed.','mcp/ registry'],
+ ['4','Run tools','The MCP client calls the tool; the tool calls PubMed through the rate-limited client and returns an envelope.','mcp/ → s02 → shared/'],
+ ['?','All sources OK?','A failed or timed-out source sets partial: true with a warning that names it; the answer continues.','executor',1],
+ ['5','Wrap','Tool data wrapped as untrusted evidence so text inside a paper can never act as an instruction.','guardrails/'],
+ ['6','Write','The LLM writes the answer; every factual claim must carry a [ref:PMID] key.','llm/ + guardrails/'],
+ ['?','Citations resolve?','Each key must match a record from step 4; unmatched keys are stripped or the draft is regenerated.','guardrails/ citation lock',1],
+ ['7','Stream + audit','Text and citations stream as SSE events; every tool call is written to the audit log.','api/v1 SSE + audit/'],
+];
+const pipe = document.getElementById('pipe'), out = document.getElementById('pipeOut');
+pipe.innerHTML = P.map((p,i) => `<button class="${p[4]?'chk':''}" data-i="${i}" aria-pressed="${i===0}"><span class="k">${p[4]?'Check':'Step '+p[0]}</span><b>${esc(p[1])}</b></button>`).join('');
+const showP = i => { pipe.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i===i)); out.innerHTML = `<h3>${esc(P[i][1])}</h3><p style="margin:6px 0">${esc(P[i][2])}</p><span class="tag acc">${esc(P[i][3])}</span>`; };
+pipe.querySelectorAll('button').forEach(b => b.addEventListener('click', () => showP(+b.dataset.i)));
+showP(0);
+}
+</script>
+</body>
+</html>

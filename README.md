@@ -1,79 +1,124 @@
-# cip-project-tracker
+# Clinical Intelligence Platform — Project Tracker
 
-Who owns which CIP task, its status, % complete and the team's comments, in one place.
+> **Single source of truth for CIP delivery, tasks, Excel sync, and documentation.**  
+> Maintained in GitHub (`data/*.json` ↔ `exports/CIP_Project_Tracker.xlsx` ↔ Web UI ↔ GitHub Issues ↔ Wiki) — no ADO or Jira required.
 
-| What | Where |
-|---|---|
-| **Live tracker (use this every day)** | https://cybermad7373.github.io/clinical-intelligence-project-tracker/ |
-| Team guide | https://cybermad7373.github.io/clinical-intelligence-project-tracker/docs/team-guide/ (local copy: `CIP/docs/team-guide/index.html`) |
-| Get started: PubMed v0.1 | https://cybermad7373.github.io/clinical-intelligence-project-tracker/docs/team-guide/get-started-pubmed.html |
-| Baseline plan | `data/tasks.json`, `data/stages.json`, `data/risks.json` |
-| Excel export | `exports/CIP_Project_Tracker.xlsx` |
+| Resource | Link |
+| :--- | :--- |
+| **Live Web Tracker UI** | [Open CIP Tracker (GitHub Pages)](https://cybermad7373.github.io/clinical-intelligence-project-tracker/) |
+| **Team Guide (Interactive Docs)** | [Open Team Guide](https://cybermad7373.github.io/clinical-intelligence-project-tracker/docs/team-guide/) |
+| **Excel Workbook (Two-Way Synced)** | [exports/CIP_Project_Tracker.xlsx](exports/CIP_Project_Tracker.xlsx) |
+| **Detailed Project Wiki** | [wiki/Home.md](wiki/Home.md) · [GitHub Wiki Tab](https://github.com/cybermad7373/clinical-intelligence-project-tracker/wiki) |
+| **All Platform Documentation** | [docs/README.md](docs/README.md) · [BRD](docs/BRD.md) · [TRD](docs/TRD.md) · [Architecture](docs/ARCHITECTURE.md) |
 
-## How it works
+---
 
+## Live Project Dashboard
+
+<!-- DASHBOARD:START -->
+> **Last synced:** `2026-11-30 13:09 UTC` (as of `2026-11-30`) · **Active Stage:** `S0` — Foundations & onboarding (`2026-12-01` → `2026-12-12`) · Gate: _Open_
+
+### Overall Progress
+
+| Overall % | Points Earned | Tasks Done | In Progress | Blocked | Overdue |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **0%** `░░░░░░░░░░░░░░` | **0.0 / 216** | **0 / 68** | 0 | 0 | 0 |
+
+### Progress by Team Member
+
+| Owner | Progress | % | Points (Earned / Total) | Done | In Progress | Blocked |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Ruthravarshan** | `░░░░░░░░░░░░` | 0% | 0.0 / 68 | 0 / 21 | 0 | 0 |
+| **Gopikasri** | `░░░░░░░░░░░░` | 0% | 0.0 / 74 | 0 / 23 | 0 | 0 |
+| **Dharshini** | `░░░░░░░░░░░░` | 0% | 0.0 / 74 | 0 / 24 | 0 | 0 |
+
+### Delivery Stages (`S0`–`S6`)
+
+| Stage | Name | Dates | Progress | % | Points | Done / Tasks | Gate Status |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **S0** | [Foundations & onboarding](wiki/Stages-and-Exit-Gates.md#s0) | `2026-12-01` → `2026-12-12` | `░░░░░░░░░░` | 0% | 0.0 / 24 | 0 / 11 | Open |
+| **S1** | [Contracts & walking skeleton](wiki/Stages-and-Exit-Gates.md#s1) | `2026-12-14` → `2026-12-26` | `░░░░░░░░░░` | 0% | 0.0 / 25 | 0 / 11 | Open |
+| **S2** | [PubMed MCP server v1](wiki/Stages-and-Exit-Gates.md#s2) | `2026-12-28` → `2027-01-15` | `░░░░░░░░░░` | 0% | 0.0 / 30 | 0 / 9 | Open |
+| **S3** | [AI assistant on PubMed](wiki/Stages-and-Exit-Gates.md#s3) | `2027-01-18` → `2027-02-05` | `░░░░░░░░░░` | 0% | 0.0 / 30 | 0 / 9 | Open |
+| **S4** | [MVP hardening & deploy (v0.1)](wiki/Stages-and-Exit-Gates.md#s4) | `2027-02-08` → `2027-02-19` | `░░░░░░░░░░` | 0% | 0.0 / 21 | 0 / 9 | Open |
+| **S5** | [Multiple MCP servers](wiki/Stages-and-Exit-Gates.md#s5) | `2027-02-22` → `2027-04-02` | `░░░░░░░░░░` | 0% | 0.0 / 45 | 0 / 10 | Open |
+| **S6** | [Multiple tools & integrations](wiki/Stages-and-Exit-Gates.md#s6) | `2027-04-05` → `2027-05-14` | `░░░░░░░░░░` | 0% | 0.0 / 41 | 0 / 9 | Open |
+
+### Needs Attention (Blocked / Overdue)
+
+_Nothing is currently blocked or overdue._
+
+### Open Decisions & Risks (11 open / 11 total)
+
+| # | Type | Item | Blocks | Owner | Needed By | Status |
+| :---: | :---: | :--- | :--- | :--- | :---: | :---: |
+| **Q7** | Decision | Shared team mailbox for API registrations and User-Agent contact | MCP-0.1 | Programme manager | `2026-12-05` | Open |
+| **Q8** | Decision | Sign-off on Cloudflare Pages + Render Free instead of Vercel | FE-4.1, BE-4.1 | Programme manager | `2026-12-12` | Open |
+| **Q10** | Decision | LLM route and pinned model (free Gemini tier is public-data-only) | BE-3.1, BE-3.2, all of S3 | Architecture lead | `2027-01-15` | Open |
+| **Q9** | Decision | InfoSec approval of cloud vendors and allowed data classes | BE-4.3; any non-public data | IT / CISO | `2027-02-05` | Open |
+| **IDP** | Decision | Identity provider for OIDC login | FE-6.1, BE-6.3 | IT | `2027-03-15` | Open |
+| **R1** | Risk | Freshers underestimate tasks; stages slip (mitigation: weekly re-plan, cut scope not quality) | All stages | Gopikasri + Dharshini | `—` | Open |
+| **R2** | Risk | Frontend waits for endpoints (mitigation: MSW mock API, FE-2.3) | FE-2.x, FE-3.x | Ruthravarshan | `—` | Open |
+| **R3** | Risk | Corporate proxy blocks PubMed / Postgres ports (mitigation: CA bundle; run jobs in GitHub Actions) | S0-S2 | Dharshini | `—` | Open |
+| **R4** | Risk | NCBI rate limit 429 (mitigation: API key, rate limiter, cache) | MCP-2.x | Gopikasri | `—` | Open |
+| **R5** | Risk | LLM invents citations (mitigation: citation lock BE-3.4 + golden eval MCP-4.1) | S3-S4 | Dharshini | `—` | Open |
+| **R6** | Risk | One person away for a week (mitigation: cross-repo work, PR test notes) | Any | All | `—` | Open |
+<!-- DASHBOARD:END -->
+
+---
+
+## How Everything Stays in Sync
+
+```text
+  Web UI (GitHub Pages + PAT) ──┐
+                                ├──▶ data/tasks.json ──(GitHub Action)──▶ exports/CIP_Project_Tracker.xlsx
+  GitHub Issues (optional) ─────┘          ▲     │                                  │
+                                           │     └──────(GitHub Action)──▶ README.md Dashboard & wiki/*.md
+                                           └────────────(import_xlsx.py)────────────┘
 ```
-data/*.json  ──(baseline, reviewed by PR)──▶  live tracker (shared, realtime)
-                                                   │  status · % · owner · comments
-                                                   ▼
-                          Export → tasks.json ──▶ PR into this repo ──▶ build_xlsx.py
+
+1. **Edit in Excel ([exports/CIP_Project_Tracker.xlsx](exports/CIP_Project_Tracker.xlsx)):** Pull `main`, edit the yellow cells on `Tasks` / `Stages` / `Risks & Decisions`, save, and push to `main`. GitHub Actions runs `scripts/import_xlsx.py` → updates `data/*.json` → recalculates Excel formulas → updates this `README.md` dashboard, `wiki/`, and the live Web UI.
+2. **Edit in the Web UI ([GitHub Pages](https://cybermad7373.github.io/clinical-intelligence-project-tracker/)):** Click **GitHub Sync** in the top bar once to connect your repo-scoped GitHub PAT (saved only in your browser). Edits commit straight to `data/tasks.json` and `data/comments.json`, automatically rebuilding Excel, `README.md`, and `wiki/`.
+3. **Edit in GitHub Issues:** Issues labeled/closed in GitHub automatically sync back to `data/tasks.json`, Excel, and the dashboard.
+
+---
+
+## Repository Structure
+
+```text
+clinical-intelligence-project-tracker/
+├── index.html                          # Live tracker web app (GitHub Pages + direct GitHub API sync)
+├── README.md                           # Auto-updated project dashboard (this file)
+├── data/
+│   ├── tasks.json                      # Canonical 68-task plan (216 points, S0–S6)
+│   ├── stages.json                     # Stage dates, goals, exit gates & sign-off status
+│   ├── risks.json                      # Decisions (Q7–Q10, IDP) & Risks (R1–R6)
+│   └── comments.json                   # Persistent task comments & status change history
+├── exports/
+│   └── CIP_Project_Tracker.xlsx        # Two-way synced Excel workbook with Dashboard formulas
+├── wiki/                               # Detailed markdown Wiki pages (auto-synced from data/*.json)
+├── docs/                               # Full CIP documentation (BRD, TRD, Architecture, MCP specs, Team Guide)
+├── scripts/
+│   ├── build_xlsx.py                   # data/*.json -> exports/CIP_Project_Tracker.xlsx
+│   ├── import_xlsx.py                  # exports/CIP_Project_Tracker.xlsx -> data/*.json
+│   ├── build_docs.py                   # data/*.json -> README.md dashboard + wiki/*.md
+│   └── sync_github_issues.py           # Two-way sync between data/tasks.json and GitHub Issues
+└── .github/
+    ├── workflows/                      # sync-tracker.yml, sync-issues.yml, deploy-pages.yml
+    ├── ISSUE_TEMPLATE/task.yml
+    └── pull_request_template.md
 ```
 
-- The **live tracker** is the source of truth for status, % complete, owner changes and comments. Everyone with access sees changes immediately. Status changes and owner changes are logged in each task's history.
-- This **repo** holds the plan baseline and its history. At the end of each stage (Friday review), the lead uses **Export → Copy tasks.json** in the tracker, commits it here, and runs `python scripts/build_xlsx.py`.
-- The same `index.html` also runs **offline**: serve the repo folder (VS Code Live Server, or `python -m http.server 8000`) and open `http://localhost:8000`. Without the shared database it keeps changes in your browser only and says so on screen.
-
-## Daily use
-
-1. Open the live tracker. **Overview** shows overall % (points-weighted), what is blocked or overdue, and progress per person and stage.
-2. **Board**: drag your card between Not started, In progress, Blocked and Done. It opens on the current stage.
-3. **Tasks**: filter by owner, stage, status or repo; change status inline; click a row for details.
-4. In a task: set % complete, change owner or dates, and add comments (PR links, what is blocking you).
-
-Rules (same as the team guide): Done = merged to `dev` with the deliverable demonstrable. Set Blocked the same day and say why in a comment. Overall % = Σ(points × completion) ÷ Σ(points).
-
-## Access
-
-Share the live tracker with the three team members as **Contributor** (or higher) so they can change status and comment. Viewers and Commenters can read but not edit.
-
-## Scripts
+## Quick Local Commands
 
 ```bash
 pip install openpyxl httpx
 
-# Excel export with formulas, recalculated by LibreOffice if installed
+# After editing Excel locally -> update JSON, README, and Wiki:
+python scripts/import_xlsx.py
 python scripts/build_xlsx.py
+python scripts/build_docs.py
 
-# Optional: mirror tasks as GitHub issues (labels stage:/repo:/owner:/status:)
-set GITHUB_TOKEN=...            # fine-grained token, Issues read/write
-python scripts/sync_github_issues.py --repo Ruthravarshan/cip-project-tracker --dry-run
-```
-
-## Layout
-
-```
-cip-project-tracker/
-├── index.html                  tracker app (live in the artifact, local when served from disk)
-├── data/
-│   ├── tasks.json              68 tasks, 216 points, S0–S6
-│   ├── stages.json             goals and exit gates
-│   └── risks.json              decisions Q7–Q10, IDP, risks R1–R6
-├── exports/CIP_Project_Tracker.xlsx
-├── scripts/
-│   ├── build_xlsx.py
-│   └── sync_github_issues.py
-└── .github/                    issue template for new tasks, PR template
-```
-
-## Task fields
-
-`id`, `stage`, `task`, `repo`, `owner`, `reviewer`, `points`, `start`, `end` (planned), `status`, `pct`, `actual_end`, `depends`, `deliverable`, `notes`. IDs: `FE-`, `BE-`, `MCP-`, `OPS-` + stage + number.
-
-## Push to GitHub
-
-This repo was created locally. Create an empty `cip-project-tracker` repository on GitHub (same owner as the other three), then:
-
-```bash
-git remote add origin https://github.com/Ruthravarshan/cip-project-tracker.git
-git push -u origin main
+# Serve the Web UI locally:
+python -m http.server 8000
 ```

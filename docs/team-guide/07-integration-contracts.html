@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integration contracts · CIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cip.css">
+<script src="assets/cip.js"></script>
+<style>
+.env{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.env pre span[data-k]{cursor:pointer;border-radius:4px;padding:0 2px}
+.env pre span[data-k]:hover,.env pre span[data-k].on{background:var(--acc-mid)}
+#envNote{position:sticky;top:80px}
+@media(max-width:800px){.env{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="crumb">How CIP works</div>
+  <h1>Three contracts join the repos; change one only with the other side’s approval</h1>
+  <p class="lede">The exact interfaces between frontend, backend and MCP: endpoints, stream events, the tool envelope, errors and configuration. Breaking changes fail CI.</p>
+
+  <section>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Contract</th><th>Between</th><th>Format</th><th>Owner</th><th>Reviewer</th></tr></thead>
+      <tbody>
+        <tr><td><b>REST + SSE API</b></td><td>Frontend ↔ Backend</td><td><code>openapi.yaml</code> (OpenAPI 3.1) → generated TS client in <code>src/api/generated/</code></td><td>Gopikasri</td><td>Ruthravarshan</td></tr>
+        <tr><td><b>Tool envelope + schemas</b></td><td>Backend ↔ MCP</td><td><code>cip-contracts</code> Python package (Pydantic v2, semver)</td><td>Dharshini</td><td>Gopikasri</td></tr>
+        <tr><td><b>Tool manifest</b></td><td>Backend ↔ MCP servers</td><td><code>servers/sNN_*/manifest.yaml</code>: name, description, input JSON Schema, class P/C/D/A, sources</td><td>Dharshini</td><td>Gopikasri</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section data-tabs>
+    <h2>Reference</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true">REST endpoints</button><button role="tab" aria-selected="false">SSE events</button><button role="tab" aria-selected="false">Errors</button><button role="tab" aria-selected="false">PubMed tools</button><button role="tab" aria-selected="false">Configuration</button>
+    </div>
+    <div class="tabpanel">
+      <div class="tw"><table class="stack"><thead><tr><th>Method + path</th><th>Purpose</th><th>Stage</th><th>Screen</th></tr></thead><tbody>
+        <tr><td><code>GET /api/v1/health</code></td><td>Backend and each MCP server status</td><td>S1</td><td>Home status</td></tr>
+        <tr><td><code>GET /api/v1/version</code></td><td>Build version and git SHA</td><td>S1</td><td>About</td></tr>
+        <tr><td><code>GET /api/v1/explore/literature?q=&amp;from=&amp;to=&amp;type=&amp;cursor=</code></td><td>PubMed search, no LLM</td><td>S2</td><td>Literature search</td></tr>
+        <tr><td><code>GET /api/v1/explore/literature/{pmid}</code></td><td>One publication record</td><td>S2</td><td>Publication drawer</td></tr>
+        <tr><td><code>POST /api/v1/tools/{server}/{tool}/run</code></td><td>Run any tool through the same policy and audit path</td><td>S2</td><td>Debug panel</td></tr>
+        <tr><td><code>POST /api/v1/conversations</code></td><td>Start a conversation</td><td>S3</td><td>Assistant</td></tr>
+        <tr><td><code>POST /api/v1/conversations/{id}/messages</code></td><td>Ask a question; response is an SSE stream</td><td>S3</td><td>Assistant</td></tr>
+        <tr><td><code>GET /api/v1/servers</code></td><td>Live servers and their tools</td><td>S5</td><td>Server status</td></tr>
+        <tr><td><code>GET /api/v1/conversations</code></td><td>Conversation history</td><td>S6</td><td>History sidebar</td></tr>
+        <tr><td><code>GET /auth/me</code></td><td>Signed-in user</td><td>S6</td><td>User menu</td></tr>
+      </tbody></table></div>
+      <p class="small">Errors: RFC 7807 <code>application/problem+json</code> with <code>trace_id</code>. Rate or budget limits: 429 with <code>Retry-After</code>. Lists: cursor pagination. Full target list: TRD §8.</p>
+    </div>
+    <div class="tabpanel" hidden>
+      <div class="tw"><table class="stack"><thead><tr><th>Event</th><th>When</th><th>UI action</th></tr></thead><tbody>
+        <tr><td><code>stage</code></td><td>Pipeline enters a new step</td><td>Update the progress label</td></tr>
+        <tr><td><code>plan</code></td><td>Planner chose tools</td><td>Show the plan in the trace panel</td></tr>
+        <tr><td><code>trace</code></td><td>A tool call starts or finishes</td><td>Add a trace row</td></tr>
+        <tr><td><code>token</code></td><td>Each chunk of answer text</td><td>Append to the answer</td></tr>
+        <tr><td><code>citation</code></td><td>A <code>[ref:PMID]</code> key resolved</td><td>Turn the key into a chip</td></tr>
+        <tr><td><code>warning</code></td><td>A source failed or was partial</td><td>Show the partial-source banner</td></tr>
+        <tr><td><code>done</code></td><td>Answer complete, with usage</td><td>Stop the spinner, enable follow-up</td></tr>
+        <tr><td><code>error</code></td><td>Unrecoverable failure</td><td>Error card with trace_id; keep partial text</td></tr>
+      </tbody></table></div>
+      <p class="small">Later stages add <code>artifact</code>, <code>approval_required</code> and <code>usage</code>. Events are stored so a client can resume with <code>Last-Event-ID</code> (S6).</p>
+<pre><code>event: stage
+data: {"stage":"planning","trace_id":"7f3c…"}
+
+event: citation
+data: {"key":"ref:36578889","pmid":"36578889","url":"https://pubmed.ncbi.nlm.nih.gov/36578889/"}
+
+event: done
+data: {"usage":{"tool_calls":1}}</code></pre>
+      <p class="small muted">Example values show shape only.</p>
+    </div>
+    <div class="tabpanel" hidden>
+      <div class="tw"><table class="stack"><thead><tr><th>Error</th><th>Meaning</th><th>Envelope / API result</th></tr></thead><tbody>
+        <tr><td><code>SourceUnavailable</code></td><td>Host down or timed out after retries</td><td><code>partial: true</code> + warning naming the source</td></tr>
+        <tr><td><code>RateLimited</code></td><td>429 after retries</td><td><code>partial: true</code>; backend may retry later</td></tr>
+        <tr><td><code>NotFound</code></td><td>Record does not exist</td><td>Empty data with a warning, not an exception</td></tr>
+        <tr><td><code>Unauthorized</code></td><td>Missing or bad key</td><td>Logged loudly; source marked degraded</td></tr>
+        <tr><td><code>TermsViolation</code></td><td>Call would break source terms</td><td>Refused; never retried</td></tr>
+        <tr><td><code>InvalidInput</code></td><td>Arguments fail schema</td><td>Rejected before any network call</td></tr>
+        <tr><td><code>Partial</code></td><td>Some pages or sub-calls failed</td><td><code>partial: true</code> with details</td></tr>
+      </tbody></table></div>
+      <p class="small muted">Source: <code>docs/09-shared-library.md</code>.</p>
+    </div>
+    <div class="tabpanel" hidden>
+      <div class="tw"><table class="stack"><thead><tr><th>Tool</th><th>Does</th><th>Calls (registry id)</th><th>Built by</th><th>Stage</th></tr></thead><tbody>
+        <tr><td><code>search_pubmed</code></td><td>PubMed query with date and publication-type filters, paging</td><td><code>eutils</code>: esearch + esummary</td><td>Gopikasri</td><td>S2</td></tr>
+        <tr><td><code>get_publication</code></td><td>Abstract, authors, MeSH, IDs for a PMID or DOI</td><td><code>eutils</code> efetch + <code>pmc_idconv</code></td><td>Dharshini</td><td>S2</td></tr>
+        <tr><td><code>get_fulltext</code></td><td>Section-split open-access full text</td><td><code>bioc_pmc</code></td><td>Gopikasri</td><td>S3</td></tr>
+        <tr><td><code>convert_ids</code></td><td>PMID ↔ PMCID ↔ DOI</td><td><code>pmc_idconv</code> (needs tool + email or 403)</td><td>Dharshini</td><td>S3</td></tr>
+        <tr><td><code>get_citation_metrics</code></td><td>Citation counts and Relative Citation Ratio</td><td>iCite</td><td>Dharshini</td><td>S3</td></tr>
+      </tbody></table></div>
+      <p class="small">Do not build on the retired PMC OA Web Service (tier X). All s02 sources: <a href="09-platform-catalogue.html#s02-literature">platform catalogue</a>.</p>
+    </div>
+    <div class="tabpanel" hidden>
+      <div class="tw"><table class="stack"><thead><tr><th>Variable</th><th>Where</th><th>Note</th></tr></thead><tbody>
+        <tr><td><code>VITE_API_BASE_URL</code></td><td>Frontend</td><td>The only backend address the browser knows</td></tr>
+        <tr><td><code>VITE_OIDC_CLIENT_ID</code>, <code>VITE_OIDC_AUTHORITY</code></td><td>Frontend</td><td>Public OIDC settings (Stage 6); not secrets</td></tr>
+        <tr><td><code>CIP_PROFILE</code></td><td>Backend</td><td><code>p0</code> (free stack) now, <code>p1</code> later</td></tr>
+        <tr><td><code>CIP_MCP_TRANSPORT</code></td><td>Backend</td><td><code>inproc</code> now; <code>http</code> tested in S5 (BE-5.4)</td></tr>
+        <tr><td><code>CIP_CONTACT_EMAIL</code>, <code>CIP_USER_AGENT</code></td><td>MCP</td><td>Shared team mailbox (Q7); <code>CIP/1.0 (mailto:…)</code> on every outbound call</td></tr>
+        <tr><td><code>CIP_NCBI_API_KEY</code>, <code>CIP_NCBI_EMAIL</code></td><td>MCP</td><td>Raises E-utilities from 3 to 10 req/s; send <code>api_key=</code>, <code>tool=</code>, <code>email=</code></td></tr>
+        <tr><td><code>CIP_REDIS_URL</code></td><td>MCP / Backend</td><td>Cache and rate-limit store; in-process fallback when unset</td></tr>
+        <tr><td><code>CIP_POSTGRES_URL</code></td><td>Backend</td><td>Supabase pooler URL (port 6543) at runtime; direct URL only for migrations</td></tr>
+        <tr><td>LLM provider key + model id</td><td>Backend</td><td>Chosen under Q10; model version pinned</td></tr>
+      </tbody></table></div>
+      <p class="small">Never commit <code>.env</code>. New variables go into <code>.env.example</code> and, for keys, <code>registry/credentials.yaml</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every MCP tool returns the same envelope</h2>
+    <p>Click a field to see what it means and who relies on it.</p>
+    <div class="env">
+<pre id="envPre"><code>{
+  <span data-k="data">"data": { "pmid": "12345678", "title": "...", "journal": "Not reported" }</span>,
+  <span data-k="provenance">"provenance": {</span>
+    <span data-k="source">"source": "eutils"</span>,
+    <span data-k="record_id">"record_id": "12345678"</span>,
+    <span data-k="url">"url": "https://pubmed.ncbi.nlm.nih.gov/12345678/"</span>,
+    <span data-k="retrieved_at">"retrieved_at": "2027-01-10T09:30:00Z"</span>,
+    <span data-k="source_updated_at">"source_updated_at": "Not reported"</span>,
+    <span data-k="licence_class">"licence_class": "public"</span>,
+    <span data-k="payload_sha256">"payload_sha256": "9f2c..."</span>
+  },
+  <span data-k="derivation">"derivation": null</span>,
+  <span data-k="warnings">"warnings": []</span>,
+  <span data-k="partial">"partial": false</span>
+}</code></pre>
+      <div class="card" id="envNote"></div>
+    </div>
+    <p class="small muted">Values are placeholders showing shape. A missing upstream field is “Not reported”, never empty.</p>
+  </section>
+</main>
+<script>
+{
+const N = {
+  data:['The tool’s result, shaped by a cip-contracts model (for example Publication).','Frontend renders it verbatim in search mode; the LLM sees it wrapped as untrusted evidence.'],
+  provenance:['Where the data came from. Required on every envelope.','Makes every answer traceable to a real record.'],
+  source:['The registry id from registry/sources.yaml (eutils, pmc_idconv, bioc_pmc …).','Lets the backend apply source policy and the audit log name the source.'],
+  record_id:['The upstream identifier, here a PMID.','Citation lock compares [ref:PMID] keys against these.'],
+  url:['A human-openable link to the original record.','Citation chips open this URL.'],
+  retrieved_at:['UTC time the tool fetched the data.','Shows freshness; used by cache expiry.'],
+  source_updated_at:['When the source last changed the record, if it says.','“Not reported” when the source does not publish it.'],
+  licence_class:['public, licensed or customer.','Decides what may be shown, cached or exported.'],
+  payload_sha256:['SHA-256 of the raw upstream payload.','Proves later that the answer used exactly this data.'],
+  derivation:['Set when a value was computed (for example a ratio), with the method.','null for raw records.'],
+  warnings:['Human-readable problems: a missing field, a slow source, a truncated page.','Shown in the partial-source banner.'],
+  partial:['true when some sub-calls failed.','The answer continues; the UI warns the user.'],
+};
+const note = document.getElementById('envNote'), spans = document.querySelectorAll('#envPre [data-k]');
+const show = k => { spans.forEach(s => s.classList.toggle('on', s.dataset.k === k)); note.innerHTML = `<h3><code>${k}</code></h3><p style="margin:8px 0">${N[k][0]}</p><p class="small muted" style="margin:0">${N[k][1]}</p>`; };
+spans.forEach(s => s.addEventListener('click', () => show(s.dataset.k)));
+show('provenance');
+}
+</script>
+</body>
+</html>

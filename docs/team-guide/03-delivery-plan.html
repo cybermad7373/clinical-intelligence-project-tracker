@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery plan · CIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cip.css">
+<script src="assets/cip.js"></script>
+<style>
+.journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.journey>div{padding:16px;border-right:1px solid var(--line);background:var(--bg)}
+.journey>div:last-child{border-right:0;background:var(--bg2)}
+.journey .when{font-size:12.5px;color:var(--ink3)}
+.journey h3{margin:4px 0 10px}
+.srv{display:flex;flex-wrap:wrap;gap:6px}
+.srv span{font:500 12.5px var(--mono);padding:3px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--bg)}
+.srv span.new{border-color:var(--accent);background:var(--acc-soft);color:var(--acc-text)}
+.journey ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.person{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.person h4{font-size:14px;margin:0 0 8px}
+.person ol{margin:0;padding-left:18px;font-size:14px}
+.person li{margin:4px 0}
+.person li small{color:var(--ink3)}
+</style>
+</head>
+<body>
+<main>
+  <div class="crumb">Delivery</div>
+  <h1>Seven stages to a multi-server assistant, with a PubMed demo on 19 Feb 2027</h1>
+  <p class="lede">Each stage ends at an exit gate the team can demonstrate. Click a stage in the timeline to see its goal, its gate and every task, by person.</p>
+  <div class="meta" id="meta"></div>
+
+  <section>
+    <div class="gantt" id="gantt"></div>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--acc-mid);border-color:var(--accent)"></i>Stage</span><span><i style="background:var(--warn);border:0;transform:rotate(45deg);width:10px"></i>v0.1 demo</span><span><i style="background:var(--bad);border:0;width:3px"></i>Today</span></div>
+    <div class="card" id="stageOut" style="margin-top:16px"></div>
+  </section>
+
+  <section>
+    <h2>The scaling journey: one server first, then more, in the same architecture</h2>
+    <p>Nothing built for PubMed is thrown away. New servers reuse <code>shared/</code>, the envelope and the frontend components; only the planner learns to call more than one.</p>
+    <div class="journey">
+      <div><span class="when">S0–S4 · Dec – 19 Feb</span><h3>One server</h3><div class="srv"><span class="new">s02 PubMed</span></div><ul><li>Search and assistant on PubMed</li><li>Free stack deployed, v0.1 demo</li></ul></div>
+      <div><span class="when">S5 · 22 Feb – 2 Apr</span><h3>Three servers</h3><div class="srv"><span>s02</span><span class="new">s01 trials</span><span class="new">s08 terminology</span></div><ul><li>Planner runs tools in parallel</li><li>Partial answers when one server fails</li></ul></div>
+      <div><span class="when">S6 · 5 Apr – 14 May</span><h3>More tools, first workflow</h3><div class="srv"><span>s01</span><span class="new">s02 + Europe PMC, Crossref, Unpaywall</span><span>s08</span><span class="new">s04 drugs</span></div><ul><li><code>trial_publication_linkage</code> workflow</li><li>OIDC login, saved conversations</li></ul></div>
+      <div><span class="when">After May 2027 · P1</span><h3>Full platform</h3><div class="srv"><span>s03</span><span>s05</span><span>s06</span><span>s07</span><span>s09–s16</span></div><ul><li>3 HTTP deployables by risk</li><li>Waves 3–5; customer systems last</li><li><a href="09-platform-catalogue.html">See all 16 servers</a></li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Decisions and risks with a date on them</h2>
+    <p>The biggest schedule risk is decision Q10: without an LLM choice by 15 Jan 2027, Stage 3 cannot start. Search mode still works without it.</p>
+    <div class="tw"><table class="stack" id="risks"><thead><tr><th>#</th><th>Item</th><th>Blocks</th><th>Owner</th><th>Needed by</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>How progress is tracked</h2>
+    <ol class="rules">
+      <li><span>The <a data-tracker target="_blank" rel="noopener">live project tracker</a> is where status, % complete and comments live. The <code>cip-project-tracker</code> repo holds the baseline plan.</span></li>
+      <li><span>Status is one of Not started, In progress, Blocked, Done. Done means merged to <code>dev</code> with the deliverable demonstrable.</span></li>
+      <li><span>Set Blocked the same day you get stuck and write why in a comment. Overdue and blocked tasks show at the top of the tracker.</span></li>
+      <li><span>Overall % = sum(points × completion) ÷ sum(points). Bigger tasks count more.</span></li>
+      <li><span>A stage closes only when its exit gate is demonstrated at the end-of-stage review.</span></li>
+    </ol>
+  </section>
+</main>
+<script src="data/plan.js"></script>
+<script>
+{
+const esc = CIP.esc, S = window.CIP_STAGES, T = window.CIP_TASKS, R = window.CIP_RISKS;
+const d = s => new Date(s + 'T00:00:00'), DAY = 864e5;
+const start = d('2026-12-01'), end = d('2027-05-31'), span = (end - start) / DAY;
+const pct = x => Math.max(0, Math.min(100, (d(x) - start) / DAY / span * 100));
+const months = ['Dec','Jan','Feb','Mar','Apr','May'];
+const fmt = s => d(s).toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+const today = new Date(); today.setHours(0,0,0,0);
+const tp = (today - start) / DAY / span * 100;
+const pts = id => T.filter(t => t.stage === id).reduce((a,t) => a + t.points, 0);
+
+document.getElementById('meta').innerHTML = `<span class="chip"><b>7</b> stages</span><span class="chip"><b>${T.length}</b> tasks</span><span class="chip"><b>${T.reduce((a,t)=>a+t.points,0)}</b> effort points</span><span class="chip">1 Dec 2026 – 14 May 2027</span>`;
+const g = document.getElementById('gantt');
+g.style.setProperty('--m', 6);
+g.innerHTML = `<div class="months"><div></div>${months.map(m => `<div>${m}</div>`).join('')}</div>` + S.map(s => `
+  <div class="row" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.id + ' ' + s.name)}">
+    <div class="lab"><b>${esc(s.id)} · ${esc(s.name)}</b><span>${fmt(s.start)} – ${fmt(s.end)} · ${pts(s.id)} pts</span></div>
+    <div class="track">
+      <div class="bar2" style="left:${pct(s.start)}%;width:${Math.max(2, pct(s.end) - pct(s.start))}%"><span>${esc(s.id)}</span></div>
+      ${s.id === 'S4' ? `<div class="ms" style="left:calc(${pct('2027-02-19')}% - 6px)" title="v0.1 demo 19 Feb 2027"></div>` : ''}
+      ${tp >= 0 && tp <= 100 ? `<div class="today" style="left:${tp}%"></div>` : ''}
+    </div>
+  </div>`).join('');
+const people = ['Ruthravarshan','Gopikasri','Dharshini'];
+function showStage(id){
+  const s = S.find(x => x.id === id);
+  g.querySelectorAll('.row').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
+  const ts = T.filter(t => t.stage === id);
+  document.getElementById('stageOut').innerHTML = `<h3>${esc(s.id)} · ${esc(s.name)} <span class="muted small" style="font-weight:400">${fmt(s.start)} – ${fmt(s.end)}</span></h3>
+    <div class="grid two" style="margin-top:10px"><div><div class="muted small">Goal</div><p style="margin:2px 0 0">${esc(s.goal)}</p></div><div><div class="muted small">Exit gate</div><p style="margin:2px 0 0">${esc(s.gate)}</p></div></div>
+    <div class="person">${people.map(p => { const pt = ts.filter(t => t.owner === p); return `<div><h4>${p} · ${pt.reduce((a,t)=>a+t.points,0)} pts</h4><ol>${pt.map(t => `<li><code>${esc(t.id)}</code> ${esc(t.task)} <small>· ${t.points} pts</small></li>`).join('')}</ol></div>`; }).join('')}</div>`;
+}
+g.querySelectorAll('.row').forEach(r => { r.addEventListener('click', () => showStage(r.dataset.id)); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showStage(r.dataset.id); } }); });
+const cur = S.find(s => d(s.end) >= today) || S[0];
+showStage(cur.id);
+
+document.querySelector('#risks tbody').innerHTML = R.map(r => `<tr><td><span class="tag ${r.type === 'Risk' ? 'warn' : 'acc'}">${esc(r.id)}</span></td><td>${esc(r.item)}</td><td>${esc(r.blocks)}</td><td>${esc(r.owner)}</td><td class="nowrap">${r.needed_by ? fmt(r.needed_by) + ' ' + r.needed_by.slice(0,4) : '—'}</td><td>${esc(r.status)}</td></tr>`).join('');
+CIP.refresh();
+}
+</script>
+</body>
+</html>

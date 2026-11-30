@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture · CIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cip.css">
+<script src="assets/cip.js"></script>
+</head>
+<body>
+<main>
+  <div class="crumb">How CIP works</div>
+  <h1>The browser talks only to the backend, and only MCP tools talk to data sources</h1>
+  <p class="lede">Three layers in three repositories. Click any box to see what it does, what it must never do and who owns it. Press <b>Play a request</b> to watch one question travel through the system.</p>
+  <div class="meta"><span class="chip">3 repos</span><span class="chip">16 MCP servers planned</span><span class="chip">v0.1 builds <b>s02 PubMed</b> only</span><span class="chip">Free profile P0 now, P1 later</span></div>
+
+  <section>
+    <div class="diagram" id="arch">
+      <div class="bar">
+        <div class="toolbar" style="margin:0">
+          <span class="lbl">View</span>
+          <div class="seg" id="viewSeg"><button data-v="v01" aria-pressed="true">v0.1 · PubMed</button><button data-v="full" aria-pressed="false">Full platform</button></div>
+          <span class="lbl">Profile</span>
+          <div class="seg" id="profSeg"><button data-p="p0" aria-pressed="true">P0 free</button><button data-p="p1" aria-pressed="false">P1 scale</button></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--bg)"></i>Our code</span><span><i style="background:var(--bg2);border-style:dashed"></i>Outside service</span><span><i style="background:var(--acc-soft);border-color:var(--accent)"></i>Selected / active</span></div>
+      </div>
+      <div class="stage">
+        <div class="canvas"><svg id="svg" viewBox="0 0 1120 640" role="img" aria-label="CIP architecture diagram"></svg></div>
+        <aside class="panel" id="panel" aria-live="polite"></aside>
+      </div>
+      <div class="caption">
+        <span class="n" id="stepN">▶</span>
+        <p id="stepTxt">Press Play to follow one assistant question from the keyboard to a cited answer, or use Next to go one step at a time.</p>
+        <div class="ctl"><button class="btn" id="prev" aria-label="Previous step">‹</button><button class="btn pri" id="play">Play a request</button><button class="btn" id="next" aria-label="Next step">›</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Each layer has things it must never do</h2>
+    <p>A pull request that breaks one of these boundaries is rejected in review (AGENTS.md §2.3, TRD §1.1).</p>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Layer</th><th>Does</th><th>Never does</th></tr></thead>
+      <tbody>
+        <tr><td><b>Frontend</b></td><td>Screens, streaming display, citation chips, badges, accessibility</td><td>Hold secrets · decide authorisation · call clinical APIs, Supabase or the LLM directly</td></tr>
+        <tr><td><b>Backend</b></td><td>Only caller of the LLM and of MCP tools · policy · audit · conversations</td><td>Make direct HTTP calls to clinical sources (that is the MCP layer's job)</td></tr>
+        <tr><td><b>MCP servers</b></td><td>Wrap sources as task-shaped tools · rate limit · cache · provenance</td><td>Call an LLM · see the raw user prompt · call each other · store tenant data</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Inside the repos: a few folders, each with one job</h2>
+    <p>The repos meet only at the REST API and the shared <code>cip-contracts</code> package.</p>
+    <div class="grid">
+      <div class="card"><h3>clinical-intelligence-frontend</h3><p class="small muted">Owner: Ruthravarshan</p>
+        <ul class="small"><li><code>pages/</code> Search, Assistant</li><li><code>components/</code> drawer, chips, badges</li><li><code>hooks/useSSE</code> reads the stream</li><li><code>api/generated/</code> typed client from OpenAPI</li></ul></div>
+      <div class="card"><h3>clinical-intelligence-backend</h3><p class="small muted">Owner: Gopikasri</p>
+        <ul class="small"><li><code>api/v1/</code> routes, SSE, errors</li><li><code>orchestration/</code> planner + executor</li><li><code>guardrails/</code> citation lock, wrapping</li><li><code>llm/</code> LLMProvider + adapter</li><li><code>mcp/</code> client, registry, inproc</li><li><code>audit/</code> tool_execution log</li></ul></div>
+      <div class="card"><h3>clinical-intelligence-mcp</h3><p class="small muted">Owner: Dharshini</p>
+        <ul class="small"><li><code>servers/s02_literature/</code> server.py, tools/, adapters/</li><li><code>shared/http_client</code> httpx, UA, retries</li><li><code>shared/rate_limit</code> token bucket per host</li><li><code>shared/provenance</code> envelope + SHA-256</li><li><code>registry/</code> sources.yaml, credentials.yaml</li></ul></div>
+    </div>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Arrow</th><th>What happens</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td><code>api/generated → api/v1</code></td><td>Frontend calls typed functions generated from <code>openapi.yaml</code></td><td>A changed endpoint breaks the frontend build, not production</td></tr>
+        <tr><td><code>orchestration/ → others</code></td><td>The only module that coordinates guardrails, LLM, MCP and audit</td><td>One place to read when debugging a request</td></tr>
+        <tr><td><code>mcp/ → s02_literature/</code></td><td>In-process call today; HTTP later behind the same interface</td><td>Scaling needs no rewrite</td></tr>
+        <tr><td><code>adapters/ → http_client → rate_limit</code></td><td>Every PubMed call is rate-limited from <code>sources.yaml</code> (3 req/s, 10 with key)</td><td>NCBI will not block us</td></tr>
+        <tr><td><code>s02 → provenance</code></td><td>Every result wrapped in the envelope with a SHA-256 hash</td><td>Every answer traces back to its source</td></tr>
+        <tr><td><code>backend + mcp → cip-contracts</code></td><td>Both import the same Pydantic models</td><td>The two repos cannot silently drift apart</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>One owner per repo, two people who understand each Python repo</h2>
+    <p>Effort points per person per repo across Stages 0–6 (from the tracker). Gopikasri and Dharshini both work in the backend and MCP repos every stage, so neither depends on one person.</p>
+    <div class="card" id="ownBars"></div>
+  </section>
+
+  <section>
+    <h2>Same code, two hosting profiles</h2>
+    <p>Ports and adapters with <code>CIP_PROFILE=p0|p1</code> and <code>CIP_MCP_TRANSPORT=inproc|http</code>. Toggle the profile in the diagram above to see the difference.</p>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Concern</th><th>P0 now ($0)</th><th>P1 later</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>Cloudflare Pages (Vercel Hobby is non-commercial, so not allowed)</td><td>Cloudflare Pages or enterprise CDN</td></tr>
+        <tr><td>Backend</td><td>Render Free, one Docker service, Singapore, sleeps after 15 min idle</td><td>Hexaware VM, Vercel Pro or Kubernetes</td></tr>
+        <tr><td>MCP servers</td><td>In-process inside the backend</td><td>3 HTTP services by risk: public-knowledge, tenant-data, actions (mTLS)</td></tr>
+        <tr><td>Database</td><td>2 × Supabase Free (<code>cip-app</code>, <code>cip-reference</code>), 500 MB each, pauses after 7 idle days</td><td>Managed Postgres</td></tr>
+        <tr><td>Cache</td><td>Upstash Redis Free, in-process fallback</td><td>Managed Redis / Valkey</td></tr>
+        <tr><td>Allowed data</td><td>Public data and synthetic documents only</td><td>Per tenant agreement</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Repo</th><th>Language and framework</th><th>Key libraries</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>TypeScript, React 18, Vite</td><td>TanStack Query, generated OpenAPI client, MSW, Vitest, Playwright, axe</td></tr>
+        <tr><td>Backend</td><td>Python 3.12, FastAPI</td><td>Pydantic v2, pydantic-settings, psycopg 3, OpenTelemetry, pytest</td></tr>
+        <tr><td>MCP</td><td>Python 3.12, official MCP SDK (FastMCP)</td><td><code>mcp</code>, <code>httpx</code>, <code>pydantic</code>, <code>pyyaml</code>, <code>redis</code>; dev: <code>pytest</code>, <code>respx</code>, <code>ruff</code>, <code>mypy</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<script src="data/catalogue.js"></script>
+<script src="data/plan.js"></script>
+<script>
+{
+const esc = CIP.esc, svg = document.getElementById('svg'), panel = document.getElementById('panel');
+let view = 'v01', prof = 'p0', sel = 'be_orch', step = -1, timer = null;
+
+const N = {
+  user:{x:20,y:262,w:140,h:76,t:'Researcher',s:['asks in plain English'],ext:1,
+    d:{who:'End user',does:['Asks a research question or runs a literature search','Opens cited PubMed records to check claims'],never:['Receives an uncited AI claim'],where:'Browser'}},
+  fe_ui:{x:205,y:120,w:170,h:80,t:'Screens',s:['Search · Assistant','Publication drawer'],
+    d:{who:'Ruthravarshan · frontend',does:['Search page, assistant chat, publication drawer','Badges: AI synthesis, Source verbatim, Not reported','“Waking the server” state after 5 s'],never:['Hold secrets','Call PubMed, Supabase or the LLM directly'],where:'clinical-intelligence-frontend · pages/, components/'}},
+  fe_api:{x:205,y:262,w:170,h:76,t:'API client + SSE',s:['generated from OpenAPI'],
+    d:{who:'Ruthravarshan · frontend',does:['Typed client generated from openapi.yaml','useSSE hook: stage, plan, trace, token, citation, done, error','MSW mock API so UI work is never blocked'],never:['Know any address except VITE_API_BASE_URL'],where:'api/generated/, hooks/useSSE'}},
+  fe_cite:{x:205,y:400,w:170,h:70,t:'Citation chips',s:['[ref:PMID] → record'],
+    d:{who:'Ruthravarshan · frontend',does:['Turns each resolved [ref:PMID] into a chip','Chip opens the PubMed record drawer','Trace panel lists every tool call'],never:['Show a citation the backend did not resolve'],where:'components/'}},
+  be_api:{x:435,y:84,w:270,h:62,t:'API layer · /api/v1',s:['REST · SSE stream · RFC 7807 errors'],
+    d:{who:'Gopikasri · backend owner',does:['Validates input, creates the trace_id','Streams SSE events to the browser','Errors as application/problem+json with trace_id'],never:['Call a clinical source directly'],where:'clinical-intelligence-backend · api/v1/'}},
+  be_orch:{x:435,y:180,w:130,h:84,t:'Orchestrator',s:['planner','executor'],
+    d:{who:'Gopikasri (planner) · Dharshini (SSE, citation lock)',does:['Decides whether a question needs live data','Asks the LLM to pick tools (structured output)','Runs tool calls; from S5 in parallel with timeouts','Marks partial results when a source fails'],never:['Let the LLM call the internet'],where:'orchestration/'}},
+  be_guard:{x:435,y:298,w:130,h:72,t:'Guardrails',s:['citation lock','untrusted wrap'],
+    d:{who:'Dharshini · backend contributor',does:['Wraps tool data as untrusted evidence (prompt-injection defence)','Requires [ref:PMID] on every claim','Strips citations that do not match a fetched record'],never:['Let an uncited claim reach the user'],where:'guardrails/'}},
+  be_mcp:{x:575,y:180,w:130,h:84,t:'MCP client',s:['manifests','JSON Schema check'],
+    d:{who:'Dharshini · backend contributor',does:['Discovers servers and tools from manifest.yaml','Validates arguments before any network call','Transport switch: inproc (P0) or HTTP (P1)'],never:['Pass unvalidated arguments to a tool'],where:'mcp/'}},
+  be_llm:{x:435,y:404,w:130,h:64,t:'LLM adapter',s:['one provider','pinned model'],
+    d:{who:'Gopikasri · backend owner',does:['LLMProvider interface + one adapter','Model version pinned; chosen under decision Q10 (needed by 15 Jan 2027)'],never:['Receive tools that reach the internet itself'],where:'llm/'}},
+  be_audit:{x:575,y:298,w:130,h:72,t:'Audit log',s:['tool_execution','append-only'],
+    d:{who:'Dharshini · backend contributor',does:['One row per tool call: tool, args hash, source, latency, status','Append-only in Supabase cip-app'],never:['Be edited or deleted by application code'],where:'audit/'}},
+  s02:{x:765,y:110,w:160,h:128,t:'s02 literature',s:['search_pubmed','get_publication','get_fulltext','convert_ids · iCite'],
+    d:{who:'Dharshini (owner) + Gopikasri',does:['Five PubMed tools in v0.1','Every tool returns the envelope: data, provenance, warnings, partial','Missing fields become “Not reported”'],never:['Call an LLM','See the raw user prompt','Call another server'],where:'clinical-intelligence-mcp · servers/s02_literature/'}},
+  shared:{x:765,y:270,w:160,h:92,t:'shared/ library',s:['http_client · rate_limit','cache · provenance'],
+    d:{who:'Dharshini · MCP owner',does:['Async httpx with a User-Agent carrying the team contact email','Retries 429/5xx with jitter, honours Retry-After','Token bucket per host from the registry','SHA-256 of every payload'],never:['Use the requests library (PMC blocks it)','Disable TLS checks'],where:'shared/'}},
+  registry:{x:765,y:394,w:160,h:68,t:'registry/',s:['sources.yaml · 145 sources'],
+    d:{who:'Dharshini · MCP owner',does:['One row per external source: base URL, auth, tier, rate limit','status != active means the source is invisible at runtime','Nightly probe checks every active source'],never:['Hold a secret value (only the variable name)'],where:'registry/sources.yaml, credentials.yaml'}},
+  x_pubmed:{x:968,y:150,w:140,h:84,t:'PubMed / NCBI',s:['E-utilities · BioC','iCite · ID Converter'],ext:1,
+    d:{who:'National Library of Medicine',does:['esearch, esummary, efetch','3 req/s anonymous, 10 req/s with a free API key','Send tool=, email= and api_key= on every call'],never:['Be called from the browser or the LLM'],where:'eutils.ncbi.nlm.nih.gov'}},
+  x_supa:{x:575,y:540,w:130,h:64,t:'Supabase',s:['Postgres · cip-app'],ext:1,
+    d:{who:'Free plan (P0)',does:['Audit log and conversations from S4','Pooler URL (port 6543) at runtime'],never:['Hold non-public data in P0'],where:'Mumbai region · pauses after 7 idle days'}},
+  x_llm:{x:435,y:540,w:130,h:64,t:'LLM provider',s:['decision Q10'],ext:1,
+    d:{who:'Chosen under Q10',does:['Plans tool calls and writes the cited answer'],never:['Fetch data itself','See secrets'],where:'External API, model pinned'}},
+  x_redis:{x:765,y:540,w:160,h:64,t:'Upstash Redis',s:['cache · rate counters'],ext:1,
+    d:{who:'Free plan, optional',does:['Shared cache and rate-limit counters'],never:['Be required: in-process fallback when unset'],where:'CIP_REDIS_URL'}},
+};
+const FULL_EXT = {
+  x_public:{x:968,y:96,w:140,h:150,t:'Public sources',s:['145 in registry','T1 open · T2 free key','T3 bulk · T4 licence','X link-out'],ext:1,
+    d:{who:'Registry: clinical-intelligence-mcp/registry/sources.yaml',does:['ClinicalTrials.gov, PubMed, openFDA, RxNorm, Europe PMC, Open Targets, WHO GHO and many more','Every source probed nightly; tier decides how it may be used'],never:['Be called by anything except an MCP tool'],where:'See the Platform catalogue page'}},
+  x_cust:{x:968,y:300,w:140,h:120,t:'Customer systems',s:['T5 · per tenant','SharePoint · Veeva','CTMS · EDC · FHIR'],ext:1,
+    d:{who:'Customer-gated (Wave 5)',does:['Read connectors configured per tenant','Write actions only with an approval token bound to the payload hash'],never:['Be shared across tenants'],where:'s09, s10, s11, s16'}},
+};
+const GROUPS = {A:{lab:'A · public knowledge (read)',ids:['s01','s02','s03','s04','s05','s06','s07','s08','s13','s14','s15']},B:{lab:'B · tenant data (read)',ids:['s09','s10','s11','s12']},C:{lab:'C · actions (write)',ids:['s11w','s16']}};
+const CAT = {}; (window.CIP_CATALOGUE||[]).forEach(s => CAT[s.id.slice(0,3)] = s);
+
+function nodesFor(){
+  const o = {...N};
+  if (view === 'full'){
+    ['s02','registry','x_pubmed'].forEach(k=>delete o[k]);
+    Object.assign(o, FULL_EXT);
+    let y = 86;
+    for (const [g, G] of Object.entries(GROUPS)){
+      o['g'+g] = {x:758,y:y,w:174,h:0,grp:1,t:G.lab};
+      y += 20;
+      G.ids.forEach((id,i)=>{
+        const c = CAT[id.slice(0,3)] || {};
+        const col = i%2, row = Math.floor(i/2);
+        o['m_'+id] = {x:764+col*84,y:y+row*30,w:78,h:24,small:1,t:id==='s11w'?'s11 write':id,srv:id.slice(0,3),
+          d:{who:(c.domain||'')+' · wave '+(c.wave||'?'),does:[c.what||''],never:[],where:'servers/'+(c.id||id)}};
+      });
+      y += Math.ceil(G.ids.length/2)*30 + 12;
+      o['g'+g].h = y - o['g'+g].y - 8;
+    }
+    o.shared = {...N.shared,y:y+2,h:40,s:['client · limits · cache']};
+  }
+  return o;
+}
+function edgesFor(){
+  const e = [['user','fe_ui'],['fe_ui','fe_api'],['fe_api','be_api','REST + SSE'],['fe_api','fe_cite'],['be_api','be_orch'],['be_orch','be_guard'],['be_orch','be_mcp'],['be_guard','be_llm'],['be_orch','be_audit'],['be_llm','x_llm'],['be_audit','x_supa']];
+  if (view === 'v01') e.push(['be_mcp','s02',prof==='p0'?'in-process':'HTTP · mTLS'],['s02','shared'],['shared','registry'],['shared','x_pubmed','httpx'],['shared','x_redis']);
+  else e.push(['be_mcp','gA',prof==='p0'?'in-process':'HTTP · mTLS'],['be_mcp','gB'],['be_mcp','gC'],['gA','x_public'],['gB','x_cust'],['gC','x_cust'],['shared','x_redis']);
+  return e;
+}
+const STEPS = [
+  {e:[['user','fe_ui']],t:'The researcher asks: “What RCTs on SGLT2 inhibitors in heart failure were published since 2021?”'},
+  {e:[['fe_ui','fe_api'],['fe_api','be_api']],t:'The frontend POSTs to /api/v1/conversations/{id}/messages. The response stays open as an SSE stream; a stage event shows “Planning…” at once.'},
+  {e:[['be_api','be_orch'],['be_orch','be_guard'],['be_guard','be_llm'],['be_llm','x_llm']],t:'The planner shows the LLM the tool list. The LLM answers with a tool name and arguments as structured output. It never fetches anything itself.'},
+  {e:[['be_orch','be_mcp']],t:'The MCP client checks the arguments against the tool’s JSON Schema from manifest.yaml. Bad arguments never reach PubMed.'},
+  {e:[['be_mcp','s02'],['s02','shared'],['shared','x_pubmed']],v:'v01',t:'search_pubmed runs esearch + esummary through shared/http_client, held to 3 req/s (10 with key) by the rate limiter.'},
+  {e:[['be_mcp','gA'],['gA','x_public']],v:'full',t:'In the full platform the planner may call several servers in parallel (from Stage 5), each through the same shared library.'},
+  {e:[['s02','be_mcp']],rev:1,v:'v01',t:'The tool returns the envelope: data + provenance (source, PMID, URL, retrieved time, SHA-256) + warnings + partial flag.'},
+  {e:[['gA','be_mcp']],rev:1,v:'full',t:'Each server returns the same envelope. A failed source sets partial: true with a warning naming it; the answer continues.'},
+  {e:[['be_orch','be_guard'],['be_guard','be_llm']],t:'Evidence is wrapped as untrusted data and the LLM writes the answer with a [ref:PMID] key on every claim.'},
+  {e:[['be_orch','be_guard']],n:['be_guard'],t:'Citation lock: any key that does not match a fetched record is stripped, or the draft is regenerated.'},
+  {e:[['be_api','be_orch'],['fe_api','be_api'],['fe_api','fe_cite']],rev:1,t:'token and citation events stream to the browser. Each [ref:PMID] becomes a chip that opens the original record.'},
+  {e:[['be_orch','be_audit'],['be_audit','x_supa']],t:'Every tool call is written to the append-only audit log with the trace_id. Done.'},
+];
+const steps = () => STEPS.filter(s => !s.v || s.v === view);
+
+function anchor(a,b){
+  const ac={x:a.x+a.w/2,y:a.y+a.h/2}, bc={x:b.x+b.w/2,y:b.y+b.h/2};
+  if (b.x >= a.x+a.w-4) return [a.x+a.w,ac.y,b.x,bc.y,'h'];
+  if (b.x+b.w <= a.x+4) return [a.x,ac.y,b.x+b.w,bc.y,'h'];
+  if (b.y > a.y) return [ac.x,a.y+a.h,bc.x,b.y,'v'];
+  return [ac.x,a.y,bc.x,b.y+b.h,'v'];
+}
+function pathD(a,b){
+  const [x1,y1,x2,y2,o] = anchor(a,b);
+  if (o==='h'){const m=(x2-x1)/2;return `M${x1},${y1} C${x1+m},${y1} ${x2-m},${y2} ${x2},${y2}`;}
+  const m=(y2-y1)/2;return `M${x1},${y1} C${x1},${y1+m} ${x2},${y2-m} ${x2},${y2}`;
+}
+const key = (a,b) => [a,b].sort().join('|');
+
+function draw(){
+  const ns = nodesFor(), es = edgesFor();
+  const host = prof==='p0' ? {fe:'Cloudflare Pages',be:'Render Free · one Docker service',mcp:'in-process, inside the backend'} : {fe:'Cloudflare Pages / CDN',be:'Hexaware VM · Vercel Pro · K8s',mcp:'3 HTTP deployables · mTLS'};
+  let h = '';
+  if (prof==='p0') h += `<g class="zone"><rect x="418" y="18" width="528" height="490" rx="16" style="fill:none;stroke:var(--accent);stroke-dasharray:4 5;opacity:.6"/><text x="430" y="34" style="fill:var(--acc-text)">One Docker service on Render Free · CIP_MCP_TRANSPORT=inproc</text></g>`;
+  h += zone(190,44,200,464,'Frontend',host.fe) + zone(425,44,290,454,'Backend · orchestrator',host.be) + zone(750,44,190,454,'MCP servers',host.mcp);
+  h += `<text x="435" y="528" class="elabel">Outside services</text>`;
+  es.forEach(([a,b,l]) => { if(!ns[a]||!ns[b]) return; const d=pathD(ns[a],ns[b]); h += `<path class="edge" data-k="${key(a,b)}" d="${d}" marker-end="url(#ar)"/>`; });
+  es.forEach(([a,b,l]) => { if(!l||!ns[a]||!ns[b]) return; const [x1,y1,x2,y2]=anchor(ns[a],ns[b]); h += `<text class="elabel" x="${(x1+x2)/2}" y="${(y1+y2)/2-7}" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg2);stroke-width:5px">${esc(l)}</text>`; });
+  for (const [id,n] of Object.entries(ns)){
+    if (n.grp){ h += `<g class="node grp" data-id="${id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"/><text x="${n.x+8}" y="${n.y+14}" class="s" style="font-weight:600">${esc(n.t)}</text></g>`; continue; }
+    const lines = n.s||[];
+    h += `<g class="node${n.ext?' ext':''}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.small?6:10}"/>`;
+    if (n.small) h += `<text x="${n.x+n.w/2}" y="${n.y+17}" text-anchor="middle" style="font-size:12px" dy="-1">${esc(n.t)}</text>`;
+    else { const top = n.y + n.h/2 - (lines.length*15)/2 + 2; h += `<text x="${n.x+12}" y="${top}">${esc(n.t)}</text>` + lines.map((s,i)=>`<text class="s" x="${n.x+12}" y="${top+17+i*15}">${esc(s)}</text>`).join(''); }
+    h += `</g>`;
+  }
+  svg.innerHTML = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--line2)"/></marker></defs>` + h + `<circle class="pulse" id="pulse" r="0"/>`;
+  svg.querySelectorAll('.node:not(.grp)').forEach(g => {
+    g.addEventListener('click', () => select(g.dataset.id));
+    g.addEventListener('keydown', ev => { if (ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(g.dataset.id);} });
+    g.addEventListener('mouseenter', () => focusOn(g.dataset.id));
+    g.addEventListener('mouseleave', () => focusOn(step>=0?null:sel, step>=0));
+  });
+  window._ns = ns;
+  if (!ns[sel]) sel = 'be_orch';
+  select(sel, true);
+}
+function zone(x,y,w,h,t,sub){return `<g class="zone"><rect x="${x}" y="${y}" width="${w}" height="${h}"/><text x="${x+12}" y="${y+20}">${esc(t)}</text><text x="${x+12}" y="${y+35}" style="font-weight:400">${esc(sub)}</text></g>`;}
+
+function focusOn(id, keepStep){
+  if (keepStep) return;
+  const es = edgesFor(), near = new Set([id]);
+  es.forEach(([a,b]) => { if(a===id) near.add(b); if(b===id) near.add(a); });
+  svg.querySelectorAll('.node').forEach(g => { g.classList.toggle('hot', !!id && near.has(g.dataset.id) && g.dataset.id!==id); g.classList.toggle('sel', g.dataset.id===sel); });
+  svg.querySelectorAll('.edge').forEach(p => { const [a,b]=p.dataset.k.split('|'); const on = id && (a===id||b===id); p.classList.toggle('hot',!!on); p.classList.toggle('dim', !!id && !on); });
+}
+function select(id, quiet){
+  sel = id; const n = (window._ns||{})[id]; if (!n) return;
+  const d = n.d||{};
+  let extra = '';
+  if (n.srv && CAT[n.srv]){ const c = CAT[n.srv]; extra = `<dt>Tools planned</dt><dd>${c.tools.length ? c.tools.slice(0,8).map(t=>`<code>${esc(t.name)}</code>`).join(' ') : 'See the server page'}</dd><dt>Sources</dt><dd>${c.sources.length} · <a href="09-platform-catalogue.html#${esc(c.id.replace(/_/g,'-'))}">open in the catalogue</a></dd>`; }
+  panel.innerHTML = `<div><h3>${esc(n.t)}</h3><div class="who">${esc(d.who||'')}</div><dt class="muted small" style="font-weight:600">Where</dt><dd style="margin:2px 0 0"><code>${esc(d.where||'')}</code></dd></div><dl>
+    ${d.does&&d.does.length&&d.does[0]?`<div><dt>Does</dt><dd><ul>${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></dd></div>`:''}
+    ${d.never&&d.never.length?`<div><dt>Never does</dt><dd><ul>${d.never.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></dd></div>`:''}
+    ${extra?`<div>${extra}</div>`:''}</dl>`;
+  if (step < 0) focusOn(id); else svg.querySelectorAll('.node').forEach(g=>g.classList.toggle('sel',g.dataset.id===sel));
+}
+
+/* playback */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let anim = 0;
+function runStep(i){
+  const S = steps(); step = Math.max(0, Math.min(i, S.length-1)); const s = S[step];
+  document.getElementById('stepN').textContent = step+1;
+  document.getElementById('stepTxt').textContent = s.t;
+  const keys = new Set(s.e.map(([a,b])=>key(a,b))), ids = new Set(s.e.flat().concat(s.n||[]));
+  svg.querySelectorAll('.edge').forEach(p => { const on = keys.has(p.dataset.k); p.classList.toggle('hot',on); p.classList.toggle('flow',on); p.classList.toggle('dim',!on); });
+  svg.querySelectorAll('.node').forEach(g => { g.classList.toggle('hot', ids.has(g.dataset.id)); g.classList.toggle('dim', !ids.has(g.dataset.id) && !g.classList.contains('grp')); });
+  const last = s.e[s.e.length-1]; select(s.rev ? s.e[0][0] : last[1]);
+  pulse(s);
+}
+function pulse(s){
+  cancelAnimationFrame(anim);
+  const dot = document.getElementById('pulse'); if (!dot || reduce) return;
+  const paths = s.e.map(([a,b]) => svg.querySelector(`.edge[data-k="${key(a,b)}"]`)).filter(Boolean);
+  if (s.rev) paths.reverse();
+  let i = 0, t0 = null; dot.setAttribute('r', 6);
+  const tick = ts => {
+    if (!t0) t0 = ts; const p = paths[i]; if (!p) { dot.setAttribute('r',0); return; }
+    const L = p.getTotalLength(), f = Math.min(1,(ts-t0)/650), pt = p.getPointAtLength((s.rev?1-f:f)*L);
+    const [a,b] = p.dataset.k.split('|');
+    dot.setAttribute('cx',pt.x); dot.setAttribute('cy',pt.y);
+    if (f>=1){ i++; t0 = ts; }
+    anim = requestAnimationFrame(tick);
+  };
+  anim = requestAnimationFrame(tick);
+}
+function stopPlay(){ clearInterval(timer); timer=null; document.getElementById('play').textContent = 'Play a request'; }
+document.getElementById('play').addEventListener('click', () => {
+  if (timer){ stopPlay(); return; }
+  if (step >= steps().length-1) step = -1;
+  runStep(step+1); document.getElementById('play').textContent = 'Pause';
+  timer = setInterval(() => { if (step >= steps().length-1){ stopPlay(); return; } runStep(step+1); }, 3200);
+});
+document.getElementById('next').addEventListener('click', () => { stopPlay(); runStep(step+1); });
+document.getElementById('prev').addEventListener('click', () => { stopPlay(); runStep(step-1); });
+function resetSteps(){ stopPlay(); step=-1; document.getElementById('stepN').textContent='▶'; document.getElementById('stepTxt').textContent='Press Play to follow one assistant question from the keyboard to a cited answer, or use Next to go one step at a time.'; }
+document.querySelectorAll('#viewSeg button').forEach(b => b.addEventListener('click', () => { view=b.dataset.v; document.querySelectorAll('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); resetSteps(); draw(); }));
+document.querySelectorAll('#profSeg button').forEach(b => b.addEventListener('click', () => { prof=b.dataset.p; document.querySelectorAll('#profSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); resetSteps(); draw(); }));
+draw();
+
+/* ownership bars from the plan */
+const T = window.CIP_TASKS||[], people = ['Ruthravarshan','Gopikasri','Dharshini'], repos = [['Frontend','var(--accent)'],['Backend','var(--info)'],['MCP','var(--warn)']];
+const max = Math.max(...people.map(p => T.filter(t=>t.owner===p).reduce((s,t)=>s+t.points,0)));
+document.getElementById('ownBars').innerHTML = `<div class="legend" style="margin-bottom:10px">${repos.map(r=>`<span><i style="background:${r[1]};border:0"></i>${r[0]}</span>`).join('')}</div>` + people.map(p => {
+  const tot = T.filter(t=>t.owner===p).reduce((s,t)=>s+t.points,0);
+  return `<div class="hbar"><span>${p}</span><span class="tr" style="width:${tot/max*100}%">${repos.map(([r,c])=>{const v=T.filter(t=>t.owner===p&&t.repo===r).reduce((s,t)=>s+t.points,0);return v?`<i style="width:${v/tot*100}%;background:${c}" title="${r}: ${v} pts"></i>`:'';}).join('')}</span><span class="v">${tot} pts</span></div>`;
+}).join('') + `<p class="small muted" style="margin:10px 0 0">${people.map(p=>p+': '+repos.map(([r])=>r+' '+T.filter(t=>t.owner===p&&t.repo===r).reduce((s,t)=>s+t.points,0)).join(' · ')).join(' — ')}</p>`;
+}
+</script>
+</body>
+</html>

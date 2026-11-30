@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onboarding · CIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cip.css">
+<script src="assets/cip.js"></script>
+<style>
+.branch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.branch div{border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.branch code{font-weight:600}
+.branch p{font-size:14px;margin:6px 0 0;color:var(--ink2)}
+.week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.week div{border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.week b{display:block}
+.week span{font-size:13px;color:var(--ink3)}
+.week p{font-size:14px;margin:6px 0 0}
+@media(max-width:760px){.branch,.week{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.branch,.week{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="crumb">Team</div>
+  <h1>Day one: install, clone, run the probe, then ship one small pull request</h1>
+  <p class="lede">The setup steps for your role, the git flow, the definition of done and the team rhythm. Tick the checklist as you go; it is saved in this browser.</p>
+
+  <section data-tabs>
+    <h2>Day-one checklist</h2>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Everyone</button><button role="tab" aria-selected="false">Frontend · Ruthravarshan</button><button role="tab" aria-selected="false">Backend + MCP · Gopikasri, Dharshini</button></div>
+    <div class="tabpanel"><ul class="checklist" data-list="all">
+      <li><input type="checkbox" id="c1"><label for="c1">Git, VS Code and GitHub access to all three repos</label></li>
+      <li><input type="checkbox" id="c2"><label for="c2">Corporate root CA bundle saved locally. Never disable TLS checks.</label></li>
+      <li><input type="checkbox" id="c3"><label for="c3">Clone the three repos into <code>CIP/</code> next to <code>docs/</code></label></li>
+      <li><input type="checkbox" id="c4"><label for="c4">Read <code>AGENTS.md</code> and <code>DEVELOPMENT.md</code></label></li>
+      <li><input type="checkbox" id="c5"><label for="c5">Read <a href="01-architecture-overview.html">Architecture</a> and <a href="02-functional-flow.html">Functional flow</a>, then your own task page</label></li>
+      <li><input type="checkbox" id="c6"><label for="c6">Open the <a data-tracker target="_blank" rel="noopener">live tracker</a> and find your S0 tasks</label></li>
+    </ul></div>
+    <div class="tabpanel" hidden><ul class="checklist" data-list="fe">
+      <li><input type="checkbox" id="f1"><label for="f1">Node.js 20 LTS and npm</label></li>
+      <li><input type="checkbox" id="f2"><label for="f2">Point npm at the CA bundle</label></li>
+      <li><input type="checkbox" id="f3"><label for="f3">Scaffold the app (FE-0.1)</label></li>
+    </ul>
+<pre><code>npm config set cafile C:\path\to\corp-ca.pem
+npm create vite@latest clinical-intelligence-frontend -- --template react-ts</code></pre></div>
+    <div class="tabpanel" hidden><ul class="checklist" data-list="be">
+      <li><input type="checkbox" id="b1"><label for="b1">Python 3.12, Docker Desktop, pip</label></li>
+      <li><input type="checkbox" id="b2"><label for="b2">Point pip and Python at the CA bundle and proxy</label></li>
+      <li><input type="checkbox" id="b3"><label for="b3">Check out <code>temp/first</code> in the MCP repo and run the PubMed probe</label></li>
+    </ul>
+<pre><code>pip config set global.cert C:\path\to\corp-ca.pem
+set SSL_CERT_FILE=C:\path\to\corp-ca.pem
+set REQUESTS_CA_BUNDLE=C:\path\to\corp-ca.pem
+
+cd clinical-intelligence-mcp
+git checkout temp/first
+pip install httpx pyyaml
+python scripts/probe_endpoints.py --server s02_literature</code></pre>
+      <div class="callout warn">Probe status 0 or 000 on your laptop usually means the corporate proxy blocked the call, not that PubMed is down. GitHub Actions is the ground truth. Postgres ports 5432/6543 are often blocked on the office network: run migrations from GitHub Actions or the Supabase SQL editor.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Git: one task, one branch, one pull request</h2>
+    <div class="branch">
+      <div><code>main</code><p>Released code only. The repo owner merges at the end of a stage.</p></div>
+      <div><code>dev</code><p>Integration; always builds. The repo owner merges after review and green CI.</p></div>
+      <div><code>feature/&lt;task-id&gt;-&lt;name&gt;</code><p>One task, e.g. <code>feature/MCP-2.1-search-pubmed</code>. PR into <code>dev</code>.</p></div>
+    </div>
+    <ol class="rules" style="margin-top:14px">
+      <li><span>PR title starts with the task ID: <code>MCP-2.1: add search_pubmed tool</code>. Keep PRs under about 400 changed lines.</span></li>
+      <li><span>One approval from the repo owner (CODEOWNERS). If the owner wrote it, the other Python developer approves. Frontend PRs that change API calls also need Gopikasri.</span></li>
+      <li><span>Green CI before merge. Nobody pushes to <code>dev</code> or <code>main</code> directly.</span></li>
+      <li><span>No secrets in git: <code>.env</code> locally, GitHub Actions secrets in CI.</span></li>
+      <li><span>No documentation inside the code repos (decision D14): docs go in <code>CIP/docs/</code>. Never hand-edit generated docs; run <code>python scripts/build_docs.py</code>.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Definition of done, for every task</h2>
+    <ul class="checklist">
+      <li><input type="checkbox" disabled checked><span>Merged to <code>dev</code> with green CI</span></li>
+      <li><input type="checkbox" disabled checked><span>Unit tests for logic; recorded-fixture tests (respx) for anything calling an external API</span></li>
+      <li><input type="checkbox" disabled checked><span>Contract updated (OpenAPI, cip-contracts, manifest.yaml) and approved by the other side, if changed</span></li>
+      <li><input type="checkbox" disabled checked><span>Missing data shows “Not reported”; a failed source gives <code>partial: true</code> + warning</span></li>
+      <li><input type="checkbox" disabled checked><span>PR description: what changed, how to test, screenshot for UI</span></li>
+      <li><input type="checkbox" disabled checked><span>Tracker: status Done, actual end date, link to the PR in a comment</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Team rhythm</h2>
+    <div class="week">
+      <div><b>Daily 10:00</b><span>15 min</span><p>Stand-up: yesterday, today, blocked? Blocked items flagged in the tracker.</p></div>
+      <div><b>Tuesday</b><span>30 min</span><p>Integration sync (FE + BE + MCP): contract changes, next endpoints.</p></div>
+      <div><b>Friday</b><span>45 min</span><p>Stage review: tracker update and a demo of merged work.</p></div>
+      <div><b>End of stage</b><span>60 min</span><p>Exit-gate check and retro. Stage marked passed.</p></div>
+    </div>
+    <div class="callout"><b>When stuck:</b> try for 60 minutes and write down what you tried, then ask the repo owner. Still stuck: raise it at stand-up and mark the task Blocked. Asking early is part of the job.</div>
+  </section>
+
+  <section>
+    <h2>Glossary</h2>
+    <div class="toolbar"><input type="search" id="gq" placeholder="Find a term" aria-label="Find a term"></div>
+    <div class="tw"><table id="gl"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<script>
+{
+const G = [['MCP (Model Context Protocol)','A standard way to expose tools to an AI system'],['FastMCP','The Python library in the official MCP SDK used to write servers'],['Tool','One function an MCP server exposes, with a typed input schema'],['Envelope','Standard tool response: data, provenance, warnings, partial'],['Provenance','Where data came from: source, record ID, URL, fetch time, hash'],['Orchestrator / planner','Backend code that decides which tools to call'],['SSE','Server-Sent Events: one-way server-to-browser streaming'],['OpenAPI','YAML description of every REST endpoint; the frontend client is generated from it'],['PMID','PubMed’s unique article ID'],['E-utilities','NCBI’s PubMed API (esearch, esummary, efetch)'],['Registry','registry/sources.yaml: one row per external source, the single source of truth'],['Tier T1–T5, X','How a source can be used: T1 open API … X link-out only'],['In-process transport','MCP servers run inside the backend process (free tier)'],['P0 / P1','Free profile now / scale profile later'],['Fixture test','A test that replays a saved real response, offline and repeatable'],['Exit gate','Checks a stage must pass before it closes'],['Citation lock','Backend check that strips any [ref:PMID] not matching a fetched record'],['trace_id','ID attached to every log line, error and audit row for one request']];
+const tb = document.querySelector('#gl tbody'), q = document.getElementById('gq');
+const r = () => { const s = q.value.toLowerCase(); tb.innerHTML = G.filter(g => !s || (g[0] + g[1]).toLowerCase().includes(s)).map(g => `<tr><td><b>${CIP.esc(g[0])}</b></td><td>${CIP.esc(g[1])}</td></tr>`).join(''); };
+q.addEventListener('input', r); r();
+document.querySelectorAll('.checklist input:not([disabled])').forEach(c => {
+  c.checked = CIP.store.get('chk.' + c.id) === '1';
+  c.addEventListener('change', () => CIP.store.set('chk.' + c.id, c.checked ? '1' : '0'));
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tasks: Dharshini · CIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cip.css">
+<script src="assets/cip.js"></script>
+<style>
+.tk{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px 16px;align-items:start}
+.tk+.tk{margin-top:8px}
+.tk .id{font:600 13px var(--mono);color:var(--acc-text)}
+.tk .ti{font-weight:500}
+.tk .dl{font-size:13.5px;color:var(--ink2);grid-column:2}
+.tk .pt{font-size:13px;color:var(--ink3);text-align:right;white-space:nowrap}
+.stg{margin-top:28px}
+.stg h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.stg h3 small{font-weight:400;color:var(--ink3);font-size:13.5px}
+@media(max-width:600px){.tk{grid-template-columns:1fr}.tk .dl{grid-column:1}.tk .pt{text-align:left}}
+</style>
+</head>
+<body data-person="Dharshini">
+<main>
+  <div class="crumb">Delivery · team tasks</div>
+  <h1>Dharshini: MCP owner · backend contributor</h1>
+  <p class="lede">Owns clinical-intelligence-mcp and cip-contracts: shared library, s02 server, registry, probes. Builds the MCP client, SSE stream, citation lock and audit log in the backend.</p>
+  <div class="meta"><a class="btn pri" data-tracker target="_blank" rel="noopener">Update status in the live tracker ↗</a><a class="btn" href="03-delivery-plan.html">See the whole plan</a></div>
+
+  <section>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section>
+    <h2>Effort by stage and repository</h2>
+    <p>Points are relative effort, not hours. Owners and contributors carry equal load per stage.</p>
+    <div class="card" id="bars"></div>
+  </section>
+
+  <section>
+    <h2>Every task, stage by stage</h2>
+    <div class="toolbar"><span class="lbl">Stage</span><div class="seg" id="stSeg"></div><input type="search" id="q" placeholder="Filter tasks" aria-label="Filter tasks"></div>
+    <div id="list"></div>
+  </section>
+
+  <section>
+    <h2>Hand-offs</h2>
+    <p>Tasks of yours that someone else waits on, and tasks of others that you wait on. Agree the date at the Tuesday integration sync.</p>
+    <div class="grid two"><div class="card"><h3>Others wait on you</h3><div id="out" class="small"></div></div><div class="card"><h3>You wait on others</h3><div id="in" class="small"></div></div></div>
+  </section>
+</main>
+<script src="data/plan.js"></script>
+<script>
+{
+const esc = CIP.esc, me = document.body.dataset.person, T = window.CIP_TASKS, S = window.CIP_STAGES;
+const mine = T.filter(t => t.owner === me), byId = Object.fromEntries(T.map(t => [t.id, t]));
+const sum = a => a.reduce((s,t) => s + t.points, 0);
+const fmt = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+const repos = [...new Set(mine.map(t => t.repo))];
+document.getElementById('stats').innerHTML = `<div><b>${mine.length}</b><span>tasks</span></div><div><b>${sum(mine)}</b><span>effort points of ${sum(T)}</span></div>` + repos.map(r => `<div><b>${sum(mine.filter(t => t.repo === r))}</b><span>points in ${r}</span></div>`).join('') + `<div><b>${mine.filter(t=>t.reviewer).length ? T.filter(t => t.reviewer === me).length : 0}</b><span>PRs you review</span></div>`;
+const max = Math.max(...S.map(s => sum(mine.filter(t => t.stage === s.id))));
+const col = {Frontend:'var(--accent)', Backend:'var(--info)', MCP:'var(--warn)'};
+document.getElementById('bars').innerHTML = `<div class="legend" style="margin-bottom:10px">${repos.map(r => `<span><i style="background:${col[r]};border:0"></i>${r}</span>`).join('')}</div>` + S.map(s => {
+  const st = mine.filter(t => t.stage === s.id), tot = sum(st);
+  return `<div class="hbar"><span>${s.id} · ${esc(s.name.split(' ')[0])}</span><span class="tr" style="width:${max ? tot / max * 100 : 0}%">${repos.map(r => { const v = sum(st.filter(t => t.repo === r)); return v ? `<i style="width:${v / tot * 100}%;background:${col[r]}"></i>` : ''; }).join('')}</span><span class="v">${tot} pts</span></div>`;
+}).join('');
+let stage = 'all';
+const seg = document.getElementById('stSeg');
+seg.innerHTML = `<button data-s="all" aria-pressed="true">All</button>` + S.map(s => `<button data-s="${s.id}" aria-pressed="false">${s.id}</button>`).join('');
+seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { stage = b.dataset.s; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }));
+document.getElementById('q').addEventListener('input', render);
+function render(){
+  const q = document.getElementById('q').value.toLowerCase();
+  document.getElementById('list').innerHTML = S.filter(s => stage === 'all' || s.id === stage).map(s => {
+    const ts = mine.filter(t => t.stage === s.id && (!q || (t.id + t.task + t.deliverable).toLowerCase().includes(q)));
+    if (!ts.length) return '';
+    return `<div class="stg"><h3>${esc(s.id)} · ${esc(s.name)} <small>${fmt(s.start)} – ${fmt(s.end)} · ${sum(ts)} pts</small></h3><p class="small muted" style="margin:4px 0 10px">Exit gate: ${esc(s.gate)}</p>` +
+      ts.map(t => `<div class="tk"><span class="id">${esc(t.id)}</span><span class="ti">${esc(t.task)}</span><span class="pt">${t.points} pts · ${esc(t.repo)}</span><span class="dl">Deliverable: ${esc(t.deliverable || '—')}${t.depends ? ' · depends on <code>' + esc(t.depends) + '</code>' : ''} · reviewer ${esc(t.reviewer)}</span></div>`).join('') + `</div>`;
+  }).join('') || '<p class="muted">No tasks match.</p>';
+}
+render();
+const deps = t => (t.depends || '').split(/[,;\s]+/).filter(x => byId[x]);
+const out = T.filter(t => t.owner !== me && deps(t).some(d => byId[d].owner === me));
+const inn = mine.filter(t => deps(t).some(d => byId[d].owner !== me));
+const li = (a, f) => a.length ? '<ul>' + a.map(f).join('') + '</ul>' : '<p class="muted">None in the current plan.</p>';
+document.getElementById('out').innerHTML = li(out, t => `<li><code>${esc(t.id)}</code> (${esc(t.owner)}) needs ${deps(t).filter(d => byId[d].owner === me).map(d => '<code>' + esc(d) + '</code>').join(', ')}</li>`);
+document.getElementById('in').innerHTML = li(inn, t => `<li><code>${esc(t.id)}</code> needs ${deps(t).filter(d => byId[d].owner !== me).map(d => '<code>' + esc(d) + '</code> (' + esc(byId[d].owner) + ')').join(', ')}</li>`);
+}
+</script>
+</body>
+</html>

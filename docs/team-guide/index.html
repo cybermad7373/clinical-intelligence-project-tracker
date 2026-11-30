@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start here · CIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cip.css">
+<script src="assets/cip.js"></script>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+.how{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:18px}
+.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative}
+.how li{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 12px;cursor:pointer;transition:border-color .2s,background .2s}
+.how li:not(:last-child)::after{content:"";position:absolute;right:-11px;top:50%;width:10px;height:2px;background:var(--line2)}
+.how li.on{border-color:var(--accent);background:var(--acc-soft)}
+.how li.on:not(:last-child)::after{background:var(--accent)}
+.how .k{font-size:12.5px;color:var(--ink3)}
+.how b{display:block;font-weight:600;margin:2px 0 4px}
+.how p{font-size:13.5px;margin:0;color:var(--ink2)}
+.how .out{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.how .q{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px}
+.how .q small{display:block;color:var(--ink3);font-size:12.5px;margin-bottom:4px}
+.cite{display:inline-block;font:600 12px var(--sans);padding:1px 7px;border-radius:99px;background:var(--acc-soft);color:var(--acc-text);border:1px solid var(--acc-mid);vertical-align:1px}
+.roles .card{opacity:1;transition:opacity .2s,border-color .2s}
+.roles.filtered .card{opacity:.38}
+.roles.filtered .card.match{opacity:1;border-color:var(--accent)}
+.roles .card .n{font:600 12.5px var(--sans);color:var(--ink3)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.words div{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.words b{font-size:16px}
+.words p{font-size:14px;color:var(--ink2);margin:6px 0}
+.words small{color:var(--ink3);font-size:13px}
+@media(max-width:860px){.how ol{grid-template-columns:1fr 1fr}.how li::after{display:none}.how .out{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="crumb">Start here</div>
+  <div class="hero">
+    <div>
+      <h1>CIP turns a research question into an answer where every claim links to a real source</h1>
+      <p class="lede">The Clinical Intelligence Platform searches trusted public sources through MCP tools and asks an LLM to write a short answer with a clickable citation on every claim. The first release does this for <b>PubMed</b>; fifteen more servers follow on the same design.</p>
+      <div class="meta"><a class="btn pri" href="get-started-pubmed.html">Get started with PubMed v0.1</a><a class="btn" href="01-architecture-overview.html">See the architecture</a><a class="btn" data-tracker target="_blank" rel="noopener">Open the live tracker ↗</a></div>
+    </div>
+    <div class="how" id="how">
+      <ol>
+        <li data-i="0"><span class="k">1 · Frontend</span><b>Ask</b><p>The researcher types a question in plain English.</p></li>
+        <li data-i="1"><span class="k">2 · Backend</span><b>Plan</b><p>The LLM picks a tool and arguments. It never touches the internet.</p></li>
+        <li data-i="2"><span class="k">3 · MCP server</span><b>Fetch</b><p><code>search_pubmed</code> calls NCBI and returns data with provenance.</p></li>
+        <li data-i="3"><span class="k">4 · Backend</span><b>Write + check</b><p>The LLM cites each claim; the citation lock removes any unfetched PMID.</p></li>
+        <li data-i="4"><span class="k">5 · Frontend</span><b>Verify</b><p>Each citation chip opens the original PubMed record.</p></li>
+      </ol>
+      <div class="out">
+        <div class="q"><small>Question</small>What RCTs on SGLT2 inhibitors in heart failure were published since 2021?</div>
+        <div class="q" id="ans"><small>Answer, as the user sees it (illustration)</small><span id="ansTxt"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-top:22px"><b>Boundary.</b> CIP is a research tool. It is not a diagnostic, dosing, triage or clinical-decision system, and nothing in it may suggest otherwise.</div>
+
+  <section>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section>
+    <h2>Read in this order</h2>
+    <p>Everyone reads the first three. Then pick your role to see the rest of your route.</p>
+    <div class="toolbar"><span class="lbl">I work on</span><div class="seg" id="roleSeg"><button data-r="" aria-pressed="true">Show all</button><button data-r="fe" aria-pressed="false">Frontend</button><button data-r="be" aria-pressed="false">Backend</button><button data-r="mcp" aria-pressed="false">MCP</button><button data-r="lead" aria-pressed="false">Lead / reviewer</button></div></div>
+    <div class="grid roles" id="roles">
+      <a class="card" data-for="fe be mcp lead" href="get-started-pubmed.html"><span class="n">1</span><h3>Get started: PubMed v0.1</h3><p>What we build first, the five tools, setup commands and your first-week tasks.</p><div class="for">Everyone</div></a>
+      <a class="card" data-for="fe be mcp lead" href="01-architecture-overview.html"><span class="n">2</span><h3>Architecture</h3><p>Interactive diagram: the parts, their boundaries, and a request played step by step.</p><div class="for">Everyone</div></a>
+      <a class="card" data-for="fe be mcp lead" href="02-functional-flow.html"><span class="n">3</span><h3>Functional flow</h3><p>The sixteen messages of one question, two modes, and what happens when things fail.</p><div class="for">Everyone</div></a>
+      <a class="card" data-for="fe be mcp" href="07-integration-contracts.html"><span class="n">4</span><h3>Integration contracts</h3><p>Endpoints, SSE events, the envelope, errors and shared configuration.</p><div class="for">Everyone who writes code</div></a>
+      <a class="card" data-for="fe" href="04-tasks-ruthravarshan.html"><span class="n">5</span><h3>Tasks: Ruthravarshan</h3><p>Frontend owner. Every task, deliverable and hand-off by stage.</p><div class="for">Frontend</div></a>
+      <a class="card" data-for="be" href="05-tasks-gopikasri.html"><span class="n">5</span><h3>Tasks: Gopikasri</h3><p>Backend owner, MCP contributor.</p><div class="for">Backend</div></a>
+      <a class="card" data-for="mcp" href="06-tasks-dharshini.html"><span class="n">5</span><h3>Tasks: Dharshini</h3><p>MCP owner, backend contributor.</p><div class="for">MCP</div></a>
+      <a class="card" data-for="be mcp lead" href="09-platform-catalogue.html"><span class="n">6</span><h3>Platform catalogue</h3><p>All 16 servers, their sources and planned tools. Where the product goes after PubMed.</p><div class="for">Backend, MCP, leads</div></a>
+      <a class="card" data-for="lead fe be mcp" href="03-delivery-plan.html"><span class="n">7</span><h3>Delivery plan</h3><p>Seven stages, exit gates, the scaling journey and dated decisions.</p><div class="for">Everyone, leads first</div></a>
+      <a class="card" data-for="fe be mcp lead" href="08-onboarding-and-ways-of-working.html"><span class="n">8</span><h3>Onboarding and ways of working</h3><p>Day-one checklist, git flow, definition of done, rhythm, glossary.</p><div class="for">Everyone</div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Six words everyone must know</h2>
+    <div class="words">
+      <div><b>Frontend</b><p>The React web app the user sees and types into.</p><small>Like the dining room and menu · Ruthravarshan</small></div>
+      <div><b>Backend (orchestrator)</b><p>FastAPI service: takes the question, decides which tools to call, calls the LLM, streams the answer.</p><small>The head waiter who runs the kitchen · Gopikasri + Dharshini</small></div>
+      <div><b>MCP server</b><p>A small program that wraps one group of data sources behind standard tools.</p><small>A kitchen station · Dharshini + Gopikasri</small></div>
+      <div><b>Tool</b><p>One task-shaped function on a server, e.g. <code>search_pubmed(query, from_date)</code>.</p><small>One dish the station cooks</small></div>
+      <div><b>Envelope</b><p>What every tool returns: data, provenance, warnings, partial flag.</p><small>The ticket on each plate</small></div>
+      <div><b>LLM</b><p>Plans tool calls and writes the cited answer. It never calls PubMed itself.</p><small>The chef who plates but never shops</small></div>
+    </div>
+    <div class="callout"><b>The single most important idea:</b> the LLM never talks to the internet. The backend calls MCP tools, the tools call PubMed, and the LLM sees only what the tools returned. That is what makes every answer traceable.</div>
+  </section>
+
+  <section>
+    <h2>Five rules from day one</h2>
+    <ol class="rules">
+      <li><span>Every MCP tool returns the standard envelope: <code>data</code>, <code>provenance</code> (source, record ID, URL, retrieved time, SHA-256), <code>warnings</code>, <code>partial</code>.</span></li>
+      <li><span>Every external call goes through <code>shared/http_client</code>: async httpx (never <code>requests</code>; PMC blocks it), a User-Agent with the team contact email, retries.</span></li>
+      <li><span>A missing field shows as “Not reported”. Never a guess, never a silent blank.</span></li>
+      <li><span>Every AI answer cites each claim as <code>[ref:PMID]</code>. A citation that does not resolve to a fetched record is removed.</span></li>
+      <li><span>No secrets in the frontend, ever. The browser talks only to the backend.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The repositories are empty today, so Stage 0 starts from scratch</h2>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Repo</th><th>Branches</th><th>Contents on 30 Nov 2026</th></tr></thead>
+      <tbody>
+        <tr><td><code>clinical-intelligence-frontend</code></td><td><code>dev</code>, <code>main</code></td><td>Only <code>.gitkeep</code></td></tr>
+        <tr><td><code>clinical-intelligence-backend</code></td><td><code>dev</code>, <code>main</code></td><td>Only <code>.gitkeep</code></td></tr>
+        <tr><td><code>clinical-intelligence-mcp</code></td><td><code>dev</code>, <code>main</code>, <code>temp/first</code></td><td><code>temp/first</code>: <code>pyproject.toml</code>, <code>.env.example</code>, <code>registry/sources.yaml</code> (145 sources), <code>registry/credentials.yaml</code>, <code>scripts/probe_endpoints.py</code>, <code>scripts/build_docs.py</code></td></tr>
+        <tr><td><code>cip-project-tracker</code></td><td><code>main</code></td><td>New: baseline plan as JSON, offline tracker page, Excel export, GitHub issue sync</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><b>Scope reality.</b> The master plan in <code>docs/ARCHITECTURE.md</code> covers 16 MCP servers, document RAG, tenant row-level security, approvals and 18 release-blocking criteria over 40+ weeks, sized for experienced engineers. This guide delivers a working PubMed slice first, then grows it inside the same architecture, so nothing built now is thrown away.</div>
+  </section>
+</main>
+<script src="data/plan.js"></script>
+<script>
+{
+const T = window.CIP_TASKS, days = Math.ceil((new Date('2027-02-19T00:00:00') - new Date()) / 864e5);
+document.getElementById('stats').innerHTML = `<div><b>3</b><span>code repos, one owner each</span></div><div><b>7</b><span>stages, 1 Dec 2026 – 14 May 2027</span></div><div><b>${T.length}</b><span>tasks, ${T.reduce((a,t)=>a+t.points,0)} effort points</span></div><div><b>19 Feb</b><span>v0.1 demo${days > 0 ? ' · ' + days + ' days to go' : ''}</span></div>`;
+const seg = document.getElementById('roleSeg'), roles = document.getElementById('roles');
+seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const r = b.dataset.r; roles.classList.toggle('filtered', !!r);
+  roles.querySelectorAll('.card').forEach(c => c.classList.toggle('match', !!r && c.dataset.for.split(' ').includes(r)));
+  CIP.store.set('role', r);
+}));
+const saved = CIP.store.get('role'); if (saved) seg.querySelector(`[data-r="${saved}"]`)?.click();
+
+const steps = [...document.querySelectorAll('#how li')], ans = document.getElementById('ansTxt');
+const A = ['…', 'Planning: search_pubmed(query="SGLT2 inhibitors heart failure", type="Randomized Controlled Trial", from="2021")', 'Fetched 24 PubMed records with provenance.', 'Several large RCTs reported fewer heart-failure hospitalisations <span class="cite">ref 1</span> <span class="cite">ref 2</span>; one unfetched citation was removed.', 'Several large RCTs reported fewer heart-failure hospitalisations <span class="cite">ref 1</span> <span class="cite">ref 2</span>. Click a chip to open the PubMed record.'];
+let i = 0, t;
+const go = k => { i = k; steps.forEach((s, j) => s.classList.toggle('on', j <= i)); ans.innerHTML = A[i]; };
+const run = () => { clearInterval(t); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go(4); t = setInterval(() => go((i + 1) % 5), 2400); };
+steps.forEach((s, j) => s.addEventListener('click', () => { clearInterval(t); go(j); }));
+go(0); run();
+}
+</script>
+</body>
+</html>

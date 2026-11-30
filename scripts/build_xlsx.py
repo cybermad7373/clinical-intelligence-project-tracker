@@ -30,6 +30,9 @@ from openpyxl.worksheet.datavalidation import DataValidation
 ROOT = Path(__file__).resolve().parents[1]
 PEOPLE = ["Ruthravarshan", "Gopikasri", "Dharshini"]
 STATUSES = ["Not started", "In progress", "Blocked", "Done"]
+REPOS = ["Frontend", "Backend", "MCP", "Docs", "Ops"]
+GATE_STATUSES = ["Open", "Passed", "Blocked"]
+RISK_STATUSES = ["Open", "In progress", "Mitigated", "Closed"]
 
 ACCENT = "0B6E78"
 HEAD = PatternFill("solid", fgColor="EEF0F2")
@@ -63,7 +66,7 @@ def build(out: Path) -> None:
     tasks = load("tasks.json")["tasks"]
     stages = load("stages.json")["stages"]
     risks = load("risks.json")["items"]
-    n = len(tasks) + 1  # last data row on Tasks
+    n = max(2, len(tasks) + 1)  # last data row on Tasks
 
     wb = Workbook()
     dash = wb.active
@@ -78,8 +81,9 @@ def build(out: Path) -> None:
             "Status", "% complete", "Completion", "Earned pts", "Actual end", "Overdue", "Depends on", "Deliverable", "Notes"]
     header(ws, 1, cols)
     for r, t in enumerate(tasks, 2):
+        pct_val = 1.0 if t.get("status") == "Done" else (0.0 if t.get("status") == "Not started" else (t.get("pct") or 0) / 100)
         vals = [t["id"], t["stage"], t["task"], t["repo"], t.get("owner") or "", t.get("reviewer") or "", t.get("points") or 0,
-                d(t.get("start")), d(t.get("end")), t.get("status") or "Not started", (t.get("pct") or 0) / 100,
+                d(t.get("start")), d(t.get("end")), t.get("status") or "Not started", pct_val,
                 f'=IF(J{r}="Done",1,IF(OR(J{r}="In progress",J{r}="Blocked"),K{r},0))', f"=G{r}*L{r}",
                 d(t.get("actual_end")), f'=IF(AND(J{r}<>"Done",I{r}<TODAY()),"Yes","No")',
                 t.get("depends") or "", t.get("deliverable") or "", t.get("notes") or ""]
@@ -92,7 +96,7 @@ def build(out: Path) -> None:
         ws.cell(row=r, column=11).number_format = PCT
         ws.cell(row=r, column=12).number_format = PCT
         ws.cell(row=r, column=13).number_format = "0.0"
-        for c in (5, 10, 11, 14, 18):
+        for c in (5, 6, 8, 9, 10, 11, 14, 16, 17, 18):
             ws.cell(row=r, column=c).fill = EDIT
     for i, w in enumerate([9, 6, 58, 10, 15, 13, 7, 12, 12, 13, 10, 11, 10, 12, 9, 14, 36, 30], 1):
         ws.column_dimensions[get_column_letter(i)].width = w
@@ -104,44 +108,58 @@ def build(out: Path) -> None:
     dvo = DataValidation(type="list", formula1='"' + ",".join(PEOPLE) + '"', allow_blank=True)
     dvo.add(f"E2:F{n}")
     ws.add_data_validation(dvo)
+    dvr = DataValidation(type="list", formula1='"' + ",".join(REPOS) + '"', allow_blank=False)
+    dvr.add(f"D2:D{n}")
+    ws.add_data_validation(dvr)
     for status, color in (("Done", "DDF3E6"), ("Blocked", "FBE3E1"), ("In progress", "E3ECFB")):
         ws.conditional_formatting.add(f"J2:J{n}", FormulaRule(formula=[f'$J2="{status}"'], fill=PatternFill("solid", fgColor=color)))
     ws.conditional_formatting.add(f"O2:O{n}", FormulaRule(formula=['$O2="Yes"'], font=Font(color="B42318", bold=True)))
 
     # Stages
     header(st, 1, ["Stage", "Name", "Start", "End", "Goal", "Exit gate", "Points", "Earned", "% complete", "Tasks", "Done", "Gate status", "Sign-off date"])
+    sn = max(2, len(stages) + 1)
     for r, s in enumerate(stages, 2):
         vals = [s["id"], s["name"], d(s["start"]), d(s["end"]), s["goal"], s["gate"],
                 f"=SUMIF(Tasks!$B$2:$B${n},A{r},Tasks!$G$2:$G${n})", f"=SUMIF(Tasks!$B$2:$B${n},A{r},Tasks!$M$2:$M${n})",
                 f"=IF(G{r}=0,0,H{r}/G{r})", f"=COUNTIF(Tasks!$B$2:$B${n},A{r})",
-                f'=COUNTIFS(Tasks!$B$2:$B${n},A{r},Tasks!$J$2:$J${n},"Done")', "Open", None]
+                f'=COUNTIFS(Tasks!$B$2:$B${n},A{r},Tasks!$J$2:$J${n},"Done")',
+                s.get("gate_status") or "Open", d(s.get("signoff_date"))]
         for c, v in enumerate(vals, 1):
             cell = st.cell(row=r, column=c, value=v)
             cell.border = BOX
             cell.alignment = Alignment(vertical="top", wrap_text=c in (5, 6))
-        st.cell(row=r, column=3).number_format = st.cell(row=r, column=4).number_format = "dd mmm yyyy"
+        st.cell(row=r, column=3).number_format = st.cell(row=r, column=4).number_format = st.cell(row=r, column=13).number_format = "dd mmm yyyy"
         st.cell(row=r, column=9).number_format = PCT
         st.cell(row=r, column=12).fill = EDIT
         st.cell(row=r, column=13).fill = EDIT
-    for i, w in enumerate([7, 28, 12, 12, 48, 48, 8, 8, 10, 7, 7, 11, 12], 1):
+    for i, w in enumerate([7, 28, 12, 12, 48, 48, 8, 8, 10, 7, 7, 11, 13], 1):
         st.column_dimensions[get_column_letter(i)].width = w
     st.freeze_panes = "C2"
+    dvg = DataValidation(type="list", formula1='"' + ",".join(GATE_STATUSES) + '"', allow_blank=False)
+    dvg.add(f"L2:L{sn}")
+    st.add_data_validation(dvg)
 
-    # Risks
+    # Risks & Decisions
     header(rk, 1, ["#", "Type", "Item", "Blocks", "Owner", "Needed by", "Status", "Notes"])
+    rn = max(2, len(risks) + 1)
     for r, x in enumerate(risks, 2):
         for c, v in enumerate([x["id"], x["type"], x["item"], x["blocks"], x["owner"], d(x.get("needed_by")), x["status"], x.get("notes", "")], 1):
             cell = rk.cell(row=r, column=c, value=v)
             cell.border = BOX
             cell.alignment = Alignment(vertical="top", wrap_text=c in (3, 8))
         rk.cell(row=r, column=6).number_format = "dd mmm yyyy"
-    for i, w in enumerate([6, 10, 60, 24, 22, 12, 10, 30], 1):
+        rk.cell(row=r, column=7).fill = EDIT
+        rk.cell(row=r, column=8).fill = EDIT
+    for i, w in enumerate([6, 10, 60, 24, 22, 12, 12, 34], 1):
         rk.column_dimensions[get_column_letter(i)].width = w
+    dvrk = DataValidation(type="list", formula1='"' + ",".join(RISK_STATUSES) + '"', allow_blank=False)
+    dvrk.add(f"G2:G{rn}")
+    rk.add_data_validation(dvrk)
 
     # Dashboard
     dash["A1"] = "CIP project dashboard"
     dash["A1"].font = TITLE
-    dash["A2"] = "Every number is a formula over the Tasks sheet. The live tracker is the source of truth; this file is an export."
+    dash["A2"] = "Auto-synced two ways with data/*.json, README.md, GitHub Wiki, and the web UI via GitHub Actions."
     dash["A2"].font = SUB
     labels = [("Overall completion", f"=IF(SUM(Tasks!$G$2:$G${n})=0,0,SUM(Tasks!$M$2:$M${n})/SUM(Tasks!$G$2:$G${n}))", PCT),
               ("Points earned", f"=SUM(Tasks!$M$2:$M${n})", "0.0"),
@@ -184,15 +202,16 @@ def build(out: Path) -> None:
     how["A1"] = "How to use this file"
     how["A1"].font = TITLE
     lines = [
-        "The live tracker (shared page) is the source of truth for status, % complete and comments.",
-        "This workbook is generated: python scripts/build_xlsx.py after exporting tasks.json from the tracker.",
-        "If you edit here, edit only the yellow cells on Tasks (Owner, Status, % complete, Actual end, Notes).",
-        "Status: Not started / In progress / Blocked / Done. Done = merged to dev with the deliverable demonstrable.",
-        "Overall % = sum(points x completion) / sum(points). Done counts 100%, Not started 0%.",
+        "1. Two-way GitHub sync: Pull main before editing this Excel file, edit the yellow cells, save, and push to main.",
+        "2. GitHub Actions automatically runs import_xlsx.py -> updates data/*.json -> refreshes README.md, Wiki, and the Web UI.",
+        "3. Updating tasks in the Web UI (GitHub Sync) or GitHub Issues also updates data/tasks.json and rebuilds this Excel workbook.",
+        "4. Do NOT edit gray/formula columns (Completion, Earned pts, Overdue, Dashboard, Stages totals) — they recalculate automatically.",
+        "5. Status values: Not started / In progress / Blocked / Done. Done = merged to dev with the deliverable demonstrable.",
+        "6. Overall % = sum(points x completion) / sum(points). Done counts 100%, Not started 0%.",
     ]
     for i, line in enumerate(lines, 3):
         how.cell(row=i, column=1, value=line)
-    how.column_dimensions["A"].width = 110
+    how.column_dimensions["A"].width = 115
 
     out.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out)

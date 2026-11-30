@@ -1,0 +1,56 @@
+name: Sync GitHub Issues
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/tasks.json"
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, assigned]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: issue-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync-issues:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install --no-cache-dir openpyxl httpx
+
+      - name: Pull issue update into data/tasks.json
+        if: github.event_name == 'issues'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/sync_github_issues.py --repo "${{ github.repository }}" --from-issue "${{ github.event.issue.number }}"
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc
+          python scripts/build_xlsx.py
+          python scripts/build_docs.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tasks.json exports/CIP_Project_Tracker.xlsx README.md wiki/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(issues): sync issue #${{ github.event.issue.number }} [skip ci]"
+            git push
+          fi
+
+      - name: Push data/tasks.json to GitHub Issues
+        if: github.event_name != 'issues'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/sync_github_issues.py --repo "${{ github.repository }}" --mode push

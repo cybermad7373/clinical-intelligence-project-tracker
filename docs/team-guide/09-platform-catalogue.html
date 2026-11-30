@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform catalogue · CIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cip.css">
+<script src="assets/cip.js"></script>
+<style>
+.srvcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg);transition:border-color .15s}
+.srvcard:hover,.srvcard:focus-visible{border-color:var(--accent)}
+.srvcard .top2{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.srvcard .id{font:600 13px var(--mono);color:var(--acc-text)}
+.srvcard h3{font-size:16.5px}
+.srvcard p{margin:0;font-size:14px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tierbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--bg3)}
+.tierbar i{display:block;height:100%}
+.srvcard .foot2{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink3);margin-top:auto}
+.srvcard.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dsec{margin-top:22px}
+.dsec h4{font-size:14px;margin-bottom:8px}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.tl>div{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.tl b{display:block;font-size:13px;color:var(--ink3);font-weight:500}
+.tl .srv2{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tl .srv2 a{font:500 12.5px var(--mono);padding:2px 7px;border-radius:6px;background:var(--bg3);color:var(--ink);text-decoration:none}
+.tl .srv2 a.now{background:var(--accent);color:var(--acc-ink)}
+@media(max-width:700px){.tl{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="crumb">How CIP works</div>
+  <h1>Sixteen MCP servers cover the whole clinical-intelligence platform</h1>
+  <p class="lede">v0.1 builds only <b>s02 literature</b> (PubMed). The rest arrive in waves, on the same shared library and envelope. Use this page to see what each server is for, which sources it wraps and which tools it will expose.</p>
+  <div class="stats" id="stats" style="margin-top:22px"></div>
+
+  <section>
+    <h2>When each server arrives</h2>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section>
+    <h2>All servers</h2>
+    <div class="toolbar">
+      <span class="lbl">Deployable</span>
+      <div class="seg" id="dep"><button data-d="all" aria-pressed="true">All</button><button data-d="A" aria-pressed="false">A public</button><button data-d="B" aria-pressed="false">B tenant</button><button data-d="C" aria-pressed="false">C actions</button></div>
+      <input type="search" id="q" placeholder="Search servers, sources, tools" aria-label="Search">
+    </div>
+    <div class="legend" style="margin-bottom:12px"><span><i style="background:var(--ok);border:0"></i>T1 open</span><span><i style="background:var(--info);border:0"></i>T2 free key</span><span><i style="background:var(--warn);border:0"></i>T3 bulk</span><span><i style="background:var(--bad);border:0"></i>T4 licence</span><span><i style="background:var(--ink3);border:0"></i>X link-out / T5 customer</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section>
+    <h2>Tiers decide how a source may be used</h2>
+    <div class="tw"><table class="stack"><thead><tr><th>Tier</th><th>Meaning</th><th>What we do</th></tr></thead><tbody>
+      <tr><td><span class="tag t1">T1</span></td><td>Open API, no key or contact email only</td><td>Build now</td></tr>
+      <tr><td><span class="tag t2">T2</span></td><td>Free key or account required</td><td>Register early; build when the key arrives</td></tr>
+      <tr><td><span class="tag t3">T3</span></td><td>Bulk download or index, no live API</td><td>Load into <code>cip-reference</code> with a refresh job</td></tr>
+      <tr><td><span class="tag t4">T4</span></td><td>Licence or contract</td><td>Only after the licence is signed</td></tr>
+      <tr><td><span class="tag x">X</span></td><td>Link-out only, or retired</td><td>Never called; shown as a link</td></tr>
+      <tr><td><span class="tag t5">T5</span></td><td>Customer system, per tenant</td><td>Connector configured per customer (Wave 5)</td></tr>
+    </tbody></table></div>
+    <p class="small muted">Source: <code>registry/sources.yaml</code> on branch <code>temp/first</code> and <code>docs/servers/</code>. Re-generate with <code>scripts/build_docs.py</code>.</p>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Server details" aria-hidden="true">
+  <header><div id="dh"></div><button class="iconbtn" id="dclose" aria-label="Close">✕</button></header>
+  <div class="body" id="db"></div>
+</aside>
+
+<script src="data/catalogue.js"></script>
+<script>
+{
+const esc = CIP.esc, C = window.CIP_CATALOGUE, hid = id => id.replace(/_/g,'-');
+const n = v => (v && /^\d+$/.test(v)) ? +v : 0;
+const tiers = s => ['T1','T2','T3','T4','X'].map(k => n(s.tiers && s.tiers[k]));
+const ARR = {s02:'v0.1 (Stages 0–4)',s01:'Stage 5',s08:'Stage 5',s04:'Stage 6'};
+const when = s => ARR[s.id.slice(0,3)] || 'After May 2027 · wave ' + s.wave;
+const tot = C.reduce((a,s) => { tiers(s).forEach((v,i) => a[i] += v); return a; }, [0,0,0,0,0]);
+const tools = C.reduce((a,s) => a + s.tools.length, 0);
+document.getElementById('stats').innerHTML = `<div><b>16</b><span>MCP servers</span></div><div><b>${tot.reduce((a,b)=>a+b,0)}</b><span>public sources catalogued</span></div><div><b>${tot[0]}</b><span>T1 open, build now</span></div><div><b>${tools}</b><span>atomic tools planned</span></div><div><b>1</b><span>server in v0.1 (s02)</span></div>`;
+
+const buckets = [['v0.1 · Stages 0–4',['s02']],['Stage 5',['s01','s08']],['Stage 6',['s04']],['After May 2027',C.map(s=>s.id.slice(0,3)).filter(x=>!['s02','s01','s08','s04'].includes(x))]];
+document.getElementById('tl').innerHTML = buckets.map(([t,ids]) => `<div><b>${t}</b><div class="srv2">${ids.map(i => { const s = C.find(x => x.id.startsWith(i)); return `<a href="#${hid(s.id)}" class="${i==='s02'?'now':''}" title="${esc(s.domain)}">${i}</a>`; }).join('')}</div></div>`).join('');
+
+const col = ['var(--ok)','var(--info)','var(--warn)','var(--bad)','var(--ink3)'];
+let dep = 'all';
+function render(){
+  const q = document.getElementById('q').value.toLowerCase();
+  const list = C.filter(s => (dep === 'all' || (s.deployable||'').includes(dep)) && (!q || JSON.stringify(s).toLowerCase().includes(q)));
+  document.getElementById('grid').innerHTML = list.map(s => {
+    const t = tiers(s), sum = t.reduce((a,b)=>a+b,0);
+    return `<button class="srvcard${s.id.startsWith('s02')?' now':''}" data-id="${esc(s.id)}">
+      <span class="top2"><span class="id">${esc(s.id.slice(0,3))}</span><span class="tag ${s.id.startsWith('s02')?'acc':''}">${esc(when(s))}</span></span>
+      <h3>${esc(s.domain || s.title)}</h3><p>${esc(s.what)}</p>
+      <span class="tierbar" title="${t.map((v,i)=>['T1','T2','T3','T4','X'][i]+' '+v).join(' · ')}">${sum ? t.map((v,i)=> v ? `<i style="width:${v/sum*100}%;background:${col[i]}"></i>` : '').join('') : '<i style="width:100%;background:var(--ink3);opacity:.5"></i>'}</span>
+      <span class="foot2"><span>${s.sources.length} sources · ${s.tools.length} tools</span><span>Deployable ${esc(s.deployable)}</span></span></button>`;
+  }).join('') || '<p class="muted">No servers match.</p>';
+  document.querySelectorAll('.srvcard').forEach(b => b.addEventListener('click', () => { location.hash = hid(b.dataset.id); }));
+}
+document.querySelectorAll('#dep button').forEach(b => b.addEventListener('click', () => { dep = b.dataset.d; document.querySelectorAll('#dep button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }));
+document.getElementById('q').addEventListener('input', render);
+render();
+
+const dr = document.getElementById('drawer'), sc = document.getElementById('scrim');
+const tierTag = t => `<span class="tag ${String(t).toLowerCase()}">${esc(t)}</span>`;
+const link = (u, t) => /^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+function open(id){
+  const s = C.find(x => hid(x.id) === id); if (!s) return close();
+  document.getElementById('dh').innerHTML = `<div class="muted small">${esc(s.id)} · deployable ${esc(s.deployable)} · wave ${esc(s.wave)}</div><h2 style="margin:2px 0 0">${esc(s.domain)}</h2>`;
+  document.getElementById('db').innerHTML = `
+    <p>${esc(s.what)}</p>
+    <div class="meta"><span class="chip">Arrives: <b>${esc(when(s))}</b></span><span class="chip">${s.sources.length} sources</span><span class="chip">${s.tools.length} tools</span></div>
+    <div class="dsec"><h4>Who uses it</h4><p class="small">${esc(s.users)}</p></div>
+    ${s.questions ? `<div class="dsec"><h4>Questions it answers</h4><p class="small">${esc(s.questions)}</p></div>` : ''}
+    <div class="dsec"><h4>Tools to build</h4>${s.tools.length ? `<div class="tw"><table><thead><tr><th>Tool</th><th>Does</th>${s.tools.some(t=>t.calls)?'<th>Calls</th>':''}</tr></thead><tbody>${s.tools.map(t => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.does)}</td>${s.tools.some(x=>x.calls)?`<td class="small">${esc(t.calls)}</td>`:''}</tr>`).join('')}</tbody></table></div>` : `<p class="small muted">Defined in <code>docs/servers/${esc(s.id)}.md</code>.</p>`}
+      ${s.composite ? `<p class="small"><b>Composite, later:</b> ${esc(s.composite)}</p>` : ''}</div>
+    <div class="dsec"><h4>Sources</h4><div class="tw"><table><thead><tr><th>Source</th><th>Tier</th><th>Key</th><th>Probe</th></tr></thead><tbody>${s.sources.map(x => `<tr><td>${link(x.url, x.name)}<div class="small muted">${esc(x.what)}</div></td><td>${tierTag(x.tier)}</td><td class="small">${esc(x.key)}</td><td class="small">${esc(x.test)}</td></tr>`).join('')}</tbody></table></div></div>
+    ${s.notincluded.length ? `<div class="dsec"><h4>Not included, and why</h4><ul class="small">${s.notincluded.map(x => `<li><b>${esc(x.item)}</b>: ${esc(x.why)}. Instead: ${esc(x.instead)}</li>`).join('')}</ul></div>` : ''}
+    ${s.notes.length ? `<div class="dsec"><h4>Build notes</h4><ul class="small">${s.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    <p class="small muted" style="margin-top:24px">Full spec: <code>docs/servers/${esc(s.id)}.md</code></p>`;
+  dr.classList.add('open'); sc.classList.add('open'); dr.setAttribute('aria-hidden','false');
+  document.getElementById('dclose').focus();
+}
+function close(){ dr.classList.remove('open'); sc.classList.remove('open'); dr.setAttribute('aria-hidden','true'); }
+function route(){ const h = location.hash.slice(1); if (h) open(h); else close(); }
+const clear = () => { history.replaceState(null, '', location.pathname); close(); };
+document.getElementById('dclose').addEventListener('click', clear);
+sc.addEventListener('click', clear);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+addEventListener('hashchange', route); route();
+}
+</script>
+</body>
+</html>
