@@ -3,219 +3,613 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CIP project tracker</title>
+<title>CIP Boards · Project Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE   a clear team status board, quiet and exact
-IDEA    the stand-up whiteboard: who has what, what is stuck, what is late
-PICTURE progress by person and stage up top; board, table, and risks one click away
-COLOUR  white or deep slate, near-black ink, one accent the team can change
-TYPE    IBM Plex Sans; Plex Mono for task IDs only
+ADO Boards + Jira style replica for CIP (Clinical Intelligence Platform)
+Synced across GitHub, Excel, Wiki, and live/local UI.
 */
-:root{color-scheme:light dark;--accent:#0b6e78;--acc-ink:#fff;
---bg:light-dark(#fff,#0f1418);--bg2:light-dark(#f6f7f8,#151c21);--bg3:light-dark(#eceff1,#1d262c);
---ink:light-dark(#14181c,#e7ecef);--ink2:light-dark(#4a535b,#a9b4bc);--ink3:light-dark(#6f7881,#83909a);
---line:light-dark(#dfe3e6,#2a343b);--line2:light-dark(#c9cfd4,#3a464e);
---acc-soft:color-mix(in srgb,var(--accent) 11%,var(--bg));--acc-mid:color-mix(in srgb,var(--accent) 30%,var(--bg));--acc-text:color-mix(in srgb,var(--accent) 78%,var(--ink));
---ok:light-dark(#1d7a46,#4cc38a);--warn:light-dark(#a35d00,#e0a54a);--bad:light-dark(#b42318,#f07a6e);--info:light-dark(#2558b5,#7aa7f0);
---sans:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+  color-scheme:light dark;
+  --accent:#0078d4;
+  --acc-ink:#fff;
+  --bg:light-dark(#ffffff,#11161c);
+  --bg2:light-dark(#f4f5f7,#171d24);
+  --bg3:light-dark(#ebecf0,#202832);
+  --ink:light-dark(#172b4d,#e6edf3);
+  --ink2:light-dark(#42526e,#9fb0c2);
+  --ink3:light-dark(#6b778c,#7d8d9e);
+  --line:light-dark(#dfe1e6,#2a3441);
+  --line2:light-dark(#c1c7d0,#3b4757);
+  --acc-soft:color-mix(in srgb,var(--accent) 11%,var(--bg));
+  --acc-mid:color-mix(in srgb,var(--accent) 26%,var(--bg));
+  --acc-text:color-mix(in srgb,var(--accent) 82%,var(--ink));
+  --ok:light-dark(#1f845a,#4bce97);
+  --warn:light-dark(#b65c02,#f5cd47);
+  --bad:light-dark(#c9372c,#f87168);
+  --info:light-dark(#0c66e4,#579dff);
+  --purple:light-dark(#6e5dc6,#9f8fef);
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --shadow:0 4px 16px rgb(9 30 66/.12);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--shadow:0 6px 24px rgb(0 0 0/.4)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:clip}
+body{margin:0;background:var(--bg2);color:var(--ink);font:14px/1.45 var(--sans);overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .in{max-width:1320px;margin:0 auto;padding:10px max(2vw,14px);display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
-.brand{display:flex;gap:10px;align-items:center;font-weight:600;font-size:16px}
-.brand small{font-weight:400;color:var(--ink3)}
-.nav{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
-.nav a{padding:7px 13px;border-radius:7px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px}
-.nav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+
+/* Top header bar */
+.topbar{position:sticky;top:0;z-index:40;height:52px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px}
+.brand{display:flex;gap:9px;align-items:center;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.brand small{font-weight:500;color:var(--ink3);font-size:12.5px}
+.navbtn-mob{display:none}
+.search-global{position:relative;flex:0 1 300px;margin-left:6px}
+.search-global input{width:100%;height:34px;min-height:34px;padding:0 28px 0 30px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);font-size:13.5px}
+.search-global input:focus{background:var(--bg);border-color:var(--accent)}
+.search-global .s-ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
+.search-global kbd{position:absolute;right:7px;top:50%;transform:translateY(-50%);font:500 11px var(--mono);color:var(--ink3);border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--bg)}
 .sp{flex:1}
-.mode{font-size:12.5px;color:var(--ink3);display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 8px;border-radius:8px;border:1px solid transparent}
-.mode:hover{background:var(--bg2);border-color:var(--line)}
-.mode i{width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.mode{font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap;cursor:pointer}
+.mode:hover{background:var(--bg3);border-color:var(--line2)}
+.mode i{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
 .mode.live i{background:var(--ok)}
 .mode.dirty i{background:var(--warn)}
-.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:var(--bg);font-weight:500;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--ink);text-decoration:none}
-.btn:hover{background:var(--bg2)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--acc-ink)}
-.btn.ghost{border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);font-weight:500;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--ink);text-decoration:none}
+.btn:hover{background:var(--bg3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--acc-ink);font-weight:600}
+.btn.pri:hover{filter:brightness(.94)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--bg3)}
+.btn.sm{min-height:28px;padding:0 9px;font-size:12.5px}
 .btn:disabled{opacity:.45;cursor:default}
-.iconbtn{width:36px;height:36px;display:inline-grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;color:var(--ink2)}
-main{max-width:1320px;margin:0 auto;padding:22px max(2vw,14px) 80px}
-h1{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
-h2{font-size:18px;margin:0 0 10px;font-weight:600}
-.lede{color:var(--ink2);margin:6px 0 18px;max-width:75ch}
-.banner{border:1px solid var(--line);border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg));border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.iconbtn{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;color:var(--ink2)}
+.iconbtn:hover{background:var(--bg3);color:var(--ink)}
+
+/* Shell: Left Sidebar + Main */
+.shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:calc(100vh - 52px)}
+.sidebar{background:var(--bg);border-right:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto}
+.proj-card{display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.proj-badge{width:30px;height:30px;border-radius:7px;background:var(--accent);color:var(--acc-ink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.proj-card b{display:block;font-size:13.5px;line-height:1.2}
+.proj-card span{font-size:11.5px;color:var(--ink3)}
+.nav-sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);padding:10px 10px 4px}
+.snav{display:flex;flex-direction:column;gap:2px}
+.snav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:13.5px}
+.snav a:hover{background:var(--bg2);color:var(--ink)}
+.snav a[aria-current=page]{background:var(--acc-soft);color:var(--acc-text);font-weight:600}
+.snav a .cnt{margin-left:auto;font:500 11.5px var(--mono);color:var(--ink3);background:var(--bg2);padding:1px 6px;border-radius:99px}
+.snav a[aria-current=page] .cnt{background:var(--acc-mid);color:var(--acc-text)}
+.side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);padding-inline:8px}
+
+main{padding:20px 24px 72px;min-width:0}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.crumbs{font-size:12.5px;color:var(--ink3);margin-bottom:4px}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:15.5px;margin:0 0 10px;font-weight:600}
+.lede{color:var(--ink2);margin:4px 0 0;font-size:13.5px;max-width:78ch}
+.banner{border:1px solid var(--line);border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--bg));border-radius:6px;padding:9px 13px;margin-bottom:14px;font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .banner.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
-.kpis div{padding:14px 16px;border-right:1px solid var(--line)}
-.kpis div:last-child{border-right:0}
-.kpis b{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
-.kpis span{font-size:13px;color:var(--ink2)}
-.kpis .bad b{color:var(--bad)}.kpis .warn b{color:var(--warn)}
+
+/* KPIs & Cards */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+.kpi b{display:block;font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--ink2)}
+.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}.kpi.ok b{color:var(--ok)}
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
-.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
-.prog{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
-.prog .tr{height:14px;border-radius:7px;background:var(--bg3);overflow:hidden;display:flex}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--bg)}
+.prog{display:grid;grid-template-columns:155px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.prog .tr{height:10px;border-radius:99px;background:var(--bg3);overflow:hidden;display:flex}
 .prog .tr i{display:block;height:100%}
-.prog .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px;white-space:nowrap}
-.prog button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.prog .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12.5px;white-space:nowrap}
+.prog button{all:unset;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.prog button:hover{color:var(--acc-text);text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-bottom:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .list li:last-child{border-bottom:0}
-.list .when{margin-left:auto;color:var(--ink3);font-size:12.5px;white-space:nowrap}
-.id{font:600 12.5px var(--mono);color:var(--acc-text);white-space:nowrap}
-a.id,button.id{all:unset;cursor:pointer;font:600 12.5px var(--mono);color:var(--acc-text);white-space:nowrap}
-.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
-.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.list .when{margin-left:auto;color:var(--ink3);font-size:12px;white-space:nowrap}
+
+/* Badges, Work Item Types, Priority, Avatars */
+.id{font:600 12px var(--mono);color:var(--acc-text);white-space:nowrap}
+a.id,button.id{all:unset;cursor:pointer;font:600 12px var(--mono);color:var(--acc-text);white-space:nowrap}
+a.id:hover,button.id:hover{text-decoration:underline}
+.wi-ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;font-size:11px;font-weight:700;flex:none;color:#fff}
+.wi-Task{background:#0c66e4}
+.wi-Story{background:#1f845a}
+.wi-Bug{background:#c9372c}
+.wi-Spike{background:#6e5dc6}
+.prio{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.prio-Critical{color:var(--bad)}
+.prio-High{color:#d95b00}
+.prio-Medium{color:var(--info)}
+.prio-Low{color:var(--ink3)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap;text-transform:uppercase;letter-spacing:.02em}
 .st.ns{background:var(--bg3);color:var(--ink2)}
-.st.ip{background:color-mix(in srgb,var(--info) 14%,var(--bg));color:var(--info)}
-.st.bl{background:color-mix(in srgb,var(--bad) 13%,var(--bg));color:var(--bad)}
-.st.dn{background:color-mix(in srgb,var(--ok) 14%,var(--bg));color:var(--ok)}
-.od{font-size:12px;font-weight:600;color:var(--bad)}
-.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:11.5px;font-weight:600;color:#fff;flex:none}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-select,input[type=search],input[type=text],input[type=password],input[type=date],input[type=number],textarea{background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:7px 11px;min-height:36px;font-size:14.5px}
-textarea{width:100%;min-height:76px;resize:vertical}
-.board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
-.colm{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:300px;display:flex;flex-direction:column;gap:8px}
+.st.ip{background:color-mix(in srgb,var(--info) 16%,var(--bg));color:var(--info)}
+.st.bl{background:color-mix(in srgb,var(--bad) 15%,var(--bg));color:var(--bad)}
+.st.dn{background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:4px;background:var(--bg3);color:var(--ink2);border:1px solid var(--line)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:1px 6px;border-radius:4px;background:var(--acc-soft);color:var(--acc-text)}
+.od{font-size:11.5px;font-weight:600;color:var(--bad)}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:10.5px;font-weight:700;color:#fff;flex:none}
+.pts-b{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:var(--bg3);font:600 11.5px var(--mono);color:var(--ink2)}
+
+/* Controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+select,input[type=search],input[type=text],input[type=password],input[type=date],input[type=number],textarea{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;min-height:34px;font-size:13.5px}
+textarea{width:100%;min-height:80px;resize:vertical}
+
+/* Sprint banner */
+.sprint-bar{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.sprint-bar .s-meta{flex:1;min-width:240px}
+.sprint-bar .s-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:14.5px}
+.sprint-bar .s-goal{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.sprint-bar .s-prog{width:190px}
+.sprint-bar .s-prog .tr{height:8px;border-radius:99px;background:var(--bg3);overflow:hidden;margin-top:4px}
+.sprint-bar .s-prog .tr i{display:block;height:100%;background:var(--ok)}
+
+/* Kanban Board + Swimlanes */
+.lane-head{display:flex;align-items:center;gap:8px;padding:8px 12px;margin:12px 0 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-weight:600;font-size:13.5px;cursor:pointer}
+.lane-head span.cnt{font:500 12px var(--mono);color:var(--ink3);margin-left:4px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
+.colm{background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:220px;display:flex;flex-direction:column;gap:8px}
 .colm.drop{border-color:var(--accent);background:var(--acc-soft)}
-.colm h3{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 4px;font-size:14px;font-weight:600}
-.colm h3 span{color:var(--ink3);font-weight:500}
-.tc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;gap:6px}
-.tc:hover{border-color:var(--accent)}
+.colm h3{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 2px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.colm h3 span{font:600 11.5px var(--mono);color:var(--ink3)}
+
+/* Work item card */
+.tc{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--info);border-radius:6px;padding:10px 11px;cursor:pointer;display:grid;gap:7px;box-shadow:0 1px 2px rgb(9 30 66/.06);transition:border-color .12s,box-shadow .12s}
+.tc[data-type=Story]{border-left-color:#1f845a}
+.tc[data-type=Bug]{border-left-color:#c9372c}
+.tc[data-type=Spike]{border-left-color:#6e5dc6}
+.tc[data-type=Task]{border-left-color:#0c66e4}
+.tc:hover{border-color:var(--accent);box-shadow:var(--shadow)}
 .tc[draggable=true]{cursor:grab}
-.tc .t{font-size:14px;line-height:1.35}
-.tc .m{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink3)}
+.tc .toprow{display:flex;align-items:center;gap:6px;font-size:12px}
+.tc .t{font-size:13.5px;font-weight:500;line-height:1.35;color:var(--ink)}
+.tc .tags{display:flex;flex-wrap:wrap;gap:4px}
+.tc .m{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
 .tc .m .sp{flex:1}
 .bar{height:4px;border-radius:2px;background:var(--bg3);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{background:var(--bg2);font-size:12.5px;color:var(--ink2);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+
+/* Inline Quick-Add */
+.qadd-btn{border:1px dashed transparent;background:transparent;color:var(--ink2);font-size:13px;font-weight:500;padding:6px 8px;border-radius:6px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px}
+.qadd-btn:hover{background:var(--bg);border-color:var(--line2);color:var(--ink)}
+.qadd-box{background:var(--bg);border:1px solid var(--accent);border-radius:6px;padding:8px;display:grid;gap:6px;box-shadow:var(--shadow)}
+.qadd-box input{width:100%;border:1px solid var(--line);min-height:32px;font-size:13px}
+.qadd-box .qrow{display:flex;gap:6px;align-items:center}
+.qadd-box select{min-height:28px;padding:2px 6px;font-size:12px}
+.qadd-preview{font:600 11px var(--mono);color:var(--acc-text);background:var(--acc-soft);padding:2px 6px;border-radius:4px}
+
+/* Backlog */
+.sprint-sec{background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.sprint-hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 14px;background:var(--bg2);border-bottom:1px solid var(--line);cursor:pointer}
+.sprint-hd:hover{background:var(--bg3)}
+.sprint-hd .caret{font-size:11px;color:var(--ink3);width:14px}
+.sprint-rows{display:flex;flex-direction:column}
+.b-row{display:grid;grid-template-columns:22px 86px minmax(180px,1fr) 90px 80px 120px 115px 46px;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.b-row:last-child{border-bottom:0}
+.b-row:hover{background:var(--bg2)}
+.b-foot{padding:8px 14px;background:var(--bg);border-top:1px solid var(--line)}
+
+/* Tables & Queries */
+.q-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.q-presets button{border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:500;cursor:pointer}
+.q-presets button:hover{background:var(--bg3);color:var(--ink)}
+.q-presets button.on{background:var(--acc-soft);border-color:var(--accent);color:var(--acc-text);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--bg2);font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
 th[aria-sort=ascending]::after{content:" ↑"}th[aria-sort=descending]::after{content:" ↓"}
 tr:last-child td{border-bottom:0}
 tbody tr.clickable{cursor:pointer}
 tbody tr.clickable:hover td{background:var(--bg2)}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
-td select,td input{min-height:32px;padding:3px 8px;font-size:13.5px}
+td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
 .nowrap{white-space:nowrap}
 .muted{color:var(--ink3)}
-.small{font-size:13px}
-.drawer{position:fixed;inset:0 0 0 auto;width:min(560px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgb(0 0 0/.18);z-index:60;transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column}
+.small{font-size:12.5px}
+
+/* Inspector Drawer (Split Pane) */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(880px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgb(0 0 0/.22);z-index:60;transform:translateX(105%);transition:transform .18s ease;display:flex;flex-direction:column}
 .drawer.open{transform:none}
-.drawer header{display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
-.drawer header div{flex:1}
-.drawer .body{overflow:auto;padding:16px 18px 40px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fields label{display:grid;gap:4px;font-size:12.5px;color:var(--ink2);font-weight:500}
-.fields .full{grid-column:1/-1}
-.fields select,.fields input,.fields textarea{width:100%}
+.drawer-top{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.drawer-head{padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+.title-edit{width:100%;font-size:18px;font-weight:700;border:1px solid transparent;border-radius:6px;padding:5px 8px;margin:-4px -8px;background:transparent}
+.title-edit:hover{background:var(--bg2)}
+.title-edit:focus{background:var(--bg);border-color:var(--accent);outline:none}
+.drawer-split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);flex:1;overflow:hidden}
+.drawer-main{overflow-y:auto;padding:16px 18px 40px;border-right:1px solid var(--line)}
+.drawer-side{overflow-y:auto;padding:16px;background:var(--bg2)}
+.side-box{display:grid;gap:11px}
+.side-box label{display:grid;gap:4px;font-size:12px;color:var(--ink2);font-weight:600}
+.side-box select,.side-box input{width:100%;min-height:32px;font-size:13px}
+.pts-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.pts-chips button{border:1px solid var(--line2);background:var(--bg);border-radius:5px;padding:2px 8px;font:600 12px var(--mono);cursor:pointer}
+.pts-chips button.on{background:var(--accent);border-color:var(--accent);color:var(--acc-ink)}
+.dep-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dep-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:5px;background:var(--bg2);border:1px solid var(--line);font-size:12px;cursor:pointer}
+.dep-chip:hover{border-color:var(--accent)}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tag-rm{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;background:var(--acc-soft);color:var(--acc-text);font-size:12px;font-weight:500}
+.tag-rm button{all:unset;cursor:pointer;font-weight:700;opacity:.7}
+.tag-rm button:hover{opacity:1}
 .range{display:flex;gap:10px;align-items:center}
 .range input{flex:1;accent-color:var(--accent)}
+.tabs-sm{display:inline-flex;gap:2px;background:var(--bg2);padding:3px;border-radius:6px;border:1px solid var(--line);margin-bottom:10px}
+.tabs-sm button{border:0;background:transparent;padding:4px 10px;border-radius:4px;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer}
+.tabs-sm button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.1)}
 .thread{list-style:none;padding:0;margin:12px 0 0}
-.thread li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.thread .who{font-size:13px;font-weight:600}
+.thread li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.thread .who{font-size:12.5px;font-weight:600}
 .thread .who span{font-weight:400;color:var(--ink3);margin-left:6px}
-.thread .tx{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.thread .sys .tx{color:var(--ink2);font-size:13px}
-.scrim{position:fixed;inset:0;background:rgb(0 0 0/.3);z-index:50;display:none}.scrim.open{display:block}
-.pop{position:absolute;right:max(2vw,14px);top:58px;width:280px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgb(0 0 0/.18);padding:14px;display:none;z-index:70}
+.thread .tx{font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.thread .sys .tx{color:var(--ink2);font-size:12.5px}
+
+.scrim{position:fixed;inset:0;background:rgb(9 30 66/.42);z-index:50;display:none}.scrim.open{display:block}
+.pop{position:absolute;right:14px;top:56px;width:280px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px;display:none;z-index:70}
 .pop.open{display:block}
-.pop h5{margin:0 0 8px;font-size:13px;color:var(--ink2)}
-.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;padding:3px;background:var(--bg2);gap:2px;margin-bottom:12px}
-.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;color:var(--ink2);font-size:13.5px}
-.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.pop h5{margin:0 0 8px;font-size:12.5px;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;padding:3px;background:var(--bg2);gap:2px;margin-bottom:12px}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:5px;cursor:pointer;color:var(--ink2);font-size:13px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
 .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line2);cursor:pointer}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line2);cursor:pointer}
 .sw button[aria-pressed=true]{outline:2px solid var(--ink)}
-.sw input{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
-.modal{position:fixed;inset:0;display:none;place-items:center;z-index:90;background:rgb(0 0 0/.35);padding:16px}
+.sw input{width:32px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+
+/* Modal */
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:90;background:rgb(9 30 66/.45);padding:16px}
 .modal.open{display:grid}
-.modal .box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(580px,100%);max-height:90vh;overflow:auto}
-.modal pre{font:12px/1.5 var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto;white-space:pre}
-.empty{text-align:center;padding:50px 20px;color:var(--ink2)}
+.modal .box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.modal pre{font:12px/1.5 var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:10px;max-height:260px;overflow:auto;white-space:pre}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields label{display:grid;gap:4px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.fields .full{grid-column:1/-1}
+.fields select,.fields input,.fields textarea{width:100%}
+.autoid-bar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--acc-soft);border:1px solid var(--acc-mid);border-radius:7px;margin-top:10px}
+.autoid-bar .id{font-size:14px}
+.empty{text-align:center;padding:42px 20px;color:var(--ink2)}
 .hide{display:none!important}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13.5px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-@media(max-width:900px){.cols{grid-template-columns:1fr}}
-@media(max-width:600px){.prog{grid-template-columns:96px minmax(0,1fr) 70px}.fields{grid-template-columns:1fr}.kpis div{border-right:0;border-bottom:1px solid var(--line)}.brand small{display:none}table{font-size:13px}.hide-sm{display:none}}
-@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+
+/* Profile Pill in Topbar */
+.prof-pill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 6px;border-radius:99px;border:1px solid var(--line2);background:var(--bg2);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;transition:border-color .15s,background .15s}
+.prof-pill:hover{background:var(--bg3);border-color:var(--accent)}
+.prof-pill .av{width:22px;height:22px;font-size:9.5px}
+.prof-pill .caret{font-size:10px;color:var(--ink3)}
+
+/* Common Team Command Hero */
+.hero-cmd{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,var(--bg)) 0%,var(--bg) 52%,color-mix(in srgb,#1f845a 7%,var(--bg)) 100%);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px 22px;align-items:center;box-shadow:0 2px 12px rgb(9 30 66/.05)}
+.ring-wrap{position:relative;width:88px;height:88px;display:grid;place-items:center;flex:none}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-wrap .ring-lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring-wrap .ring-lbl b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.ring-wrap .ring-lbl small{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.hero-meta .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--acc-text);margin-bottom:4px}
+.hero-meta .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.hero-meta h1{font-size:22px;margin:0}
+.hero-meta .lede{margin-top:5px;font-size:13.5px}
+.hero-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hero-actions{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.milestone-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ms-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.ms-chip b{color:var(--ink)}
+
+/* 3-Person Profile Spotlight Cards */
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px}
+.sec-head h2{margin:0}
+.trio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.p-card{position:relative;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--pcol,var(--accent));border-radius:10px;padding:15px 16px;display:flex;flex-direction:column;gap:12px;transition:transform .14s,box-shadow .14s,border-color .14s}
+.p-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--pcol,var(--accent)) 55%,var(--line))}
+.p-card.is-me{box-shadow:0 0 0 1px var(--pcol,var(--accent)),var(--shadow)}
+.p-top{display:flex;align-items:center;gap:11px}
+.p-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none;box-shadow:0 2px 8px rgb(0 0 0/.15)}
+.p-id{min-width:0;flex:1}
+.p-id .p-name{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:700;line-height:1.2}
+.p-id .p-role{font-size:12px;color:var(--ink2);margin-top:2px}
+.p-ring{position:relative;width:46px;height:46px;display:grid;place-items:center;flex:none}
+.p-ring svg{transform:rotate(-90deg)}
+.p-ring span{position:absolute;font:700 11.5px var(--mono);font-variant-numeric:tabular-nums}
+.p-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center}
+.p-stats div b{display:block;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.p-stats div span{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.03em}
+.p-repos{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.p-bar{height:7px;border-radius:99px;background:var(--bg3);overflow:hidden;display:flex}
+.p-bar i{display:block;height:100%}
+.p-next{background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12.5px;cursor:pointer;transition:border-color .12s}
+.p-next:hover{border-color:var(--accent)}
+.p-next .lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);display:flex;justify-content:space-between;margin-bottom:3px}
+.p-next .txt{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px;align-items:center}
+.me-tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--acc-soft);color:var(--acc-text);border:1px solid var(--acc-mid)}
+
+/* Charts, Heatmap & Hand-off Matrix */
+.svg-box{width:100%;overflow-x:auto}
+.svg-box svg{display:block;width:100%;height:auto;font-family:var(--sans)}
+.chart-row-btn{cursor:pointer;transition:opacity .12s}
+.chart-row-btn:hover{opacity:.82}
+.donut-wrap{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center}
+.donut-leg{display:grid;gap:7px;font-size:12.5px}
+.donut-leg .dl-row{display:flex;align-items:center;gap:8px}
+.donut-leg .dl-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.donut-leg .dl-val{margin-left:auto;font:600 12px var(--mono);color:var(--ink2)}
+.handoff-pill{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);font-size:12.5px;margin-bottom:6px;cursor:pointer}
+.handoff-pill:hover{border-color:var(--accent)}
+.handoff-pill .arrow{color:var(--ink3);font-weight:700}
+
+/* Team & Profiles View */
+.team-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:4px;margin-bottom:16px}
+.team-tabs button{border:0;background:transparent;padding:7px 13px;border-radius:6px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center;gap:7px}
+.team-tabs button:hover{background:var(--bg2);color:var(--ink)}
+.team-tabs button.on{background:var(--acc-soft);color:var(--acc-text);font-weight:600}
+.team-tabs .av{width:20px;height:20px;font-size:9px}
+.prof-hero{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--pcol,var(--accent));border-radius:10px;padding:18px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.prof-hero .p-av{width:56px;height:56px;font-size:20px}
+.hm-cell{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:68px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;transition:border-color .12s,transform .1s}
+.hm-cell:hover{border-color:var(--accent);transform:translateY(-1px)}
+.hm-cell b{font:700 13px var(--mono)}
+.hm-cell small{font-size:11px;color:var(--ink3)}
+
+@media(max-width:1100px){
+  .trio-grid{grid-template-columns:1fr}
+  .hero-cmd{grid-template-columns:1fr}
+  .hero-actions{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+}
+@media(max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:52px;bottom:0;width:240px;z-index:55;transform:translateX(-105%);transition:transform .18s ease}
+  .sidebar.open{transform:none;box-shadow:var(--shadow)}
+  .navbtn-mob{display:inline-grid}
+  .cols{grid-template-columns:1fr}
+  .drawer-split{grid-template-columns:1fr;overflow-y:auto}
+  .drawer-main{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
+  .drawer-side{overflow:visible}
+  .b-row{grid-template-columns:22px 82px minmax(140px,1fr) 90px 44px}
+  .b-row .hide-md{display:none}
+}
+@media(max-width:640px){
+  main{padding:14px 12px 64px}
+  .search-global{display:none}
+  .brand small,.mode span,.prof-pill .p-txt{display:none}
+  .prog{grid-template-columns:105px minmax(0,1fr) 74px}
+  .fields{grid-template-columns:1fr}
+  .hide-sm{display:none}
+  .donut-wrap{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.drawer,.sidebar{transition:none}}
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="var(--accent)"/><path d="M8 13.5l3.2 3.2L18 9.5" stroke="var(--acc-ink)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>CIP tracker <small>· Clinical Intelligence Platform</small></div>
-  <nav class="nav" aria-label="Views">
-    <a href="#overview" data-v="overview">Overview</a>
-    <a href="#board" data-v="board">Board</a>
-    <a href="#table" data-v="table">Tasks</a>
-    <a href="#risks" data-v="risks">Stages & Risks</a>
-  </nav>
+
+<header class="topbar">
+  <button class="iconbtn navbtn-mob" id="mobNav" aria-label="Toggle navigation">☰</button>
+  <div class="brand">
+    <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="var(--accent)"/><path d="M7.5 13.5l3.5 3.5L18.5 9.5" stroke="var(--acc-ink)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    CIP Boards <small>· ADO / Jira Workspace</small>
+  </div>
+  <div class="search-global">
+    <svg class="s-ic" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18"/></svg>
+    <input type="search" id="gSearch" placeholder="Search work items, IDs, tags…" aria-label="Global search">
+    <kbd>/</kbd>
+  </div>
   <span class="sp"></span>
+  <button class="prof-pill" id="profBtn" title="Switch active profile"><span id="profPillInner">All Team</span><span class="caret">▾</span></button>
   <button class="mode" id="mode" title="Configure GitHub Sync"><i></i><span>Loading…</span></button>
   <button class="btn" id="syncBtn" title="Sync with GitHub">GitHub Sync</button>
-  <button class="btn" id="addBtn">+ Task</button>
+  <button class="btn pri" id="addBtn" title="Create work item (shortcut: C)">+ Create</button>
   <button class="btn" id="expBtn">Export / Links</button>
-  <button class="iconbtn" id="apprBtn" aria-label="Appearance" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
-  <div class="pop" id="pop"><h5>Theme</h5><div class="seg" id="themeSeg"><button data-t="system">System</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div><h5>Accent colour</h5><div class="sw" id="sw"></div></div>
-</div></header>
+  <button class="iconbtn" id="apprBtn" aria-label="Appearance" aria-expanded="false">
+    <svg width="17" height="17" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg>
+  </button>
+  <div class="pop" id="pop">
+    <h5>Theme</h5>
+    <div class="seg" id="themeSeg"><button data-t="system">System</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+    <h5>Accent colour</h5>
+    <div class="sw" id="sw"></div>
+  </div>
+</header>
 
-<main>
-  <div id="banner"></div>
-
-  <section id="v-overview" class="view">
-    <h1 id="headline">Loading the plan…</h1>
-    <p class="lede" id="sub">Status, owners and comments for every CIP task — synced across GitHub, Excel, Wiki, and this UI.</p>
-    <div class="kpis" id="kpis"></div>
-    <div class="cols">
-      <div class="card"><h2>Progress by person</h2><div class="legend"><span><i style="background:var(--ok)"></i>Done</span><span><i style="background:var(--info)"></i>In progress</span><span><i style="background:var(--bad)"></i>Blocked</span></div><div id="byPerson"></div>
-        <h2 style="margin-top:20px">Progress by stage</h2><div id="byStage"></div></div>
-      <div class="card"><h2>Needs attention</h2><ul class="list" id="attn"></ul>
-        <h2 style="margin-top:20px">Recent activity</h2><ul class="list" id="activity"></ul></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Project navigation">
+    <div class="proj-card">
+      <div class="proj-badge">CIP</div>
+      <div><b>Clinical Intelligence</b><span>Software Project · S0–S6</span></div>
     </div>
-  </section>
-
-  <section id="v-board" class="view hide">
-    <div class="toolbar" id="fb"></div>
-    <div class="board" id="board"></div>
-    <p class="small muted">Drag a card to another column to change its status, or open it to edit.</p>
-  </section>
-
-  <section id="v-table" class="view hide">
-    <div class="toolbar" id="ft"></div>
-    <div class="tw"><table id="tbl"><thead><tr>
-      <th data-k="id">ID</th><th data-k="task">Task</th><th data-k="owner">Owner</th><th data-k="stage" class="hide-sm">Stage</th><th data-k="status">Status</th><th data-k="pct" class="n">%</th><th data-k="points" class="n hide-sm">Pts</th><th data-k="end" class="hide-sm">Due</th><th data-k="nc" class="n hide-sm">Comments</th>
-    </tr></thead><tbody></tbody></table></div>
-    <p class="small muted" id="count"></p>
-  </section>
-
-  <section id="v-risks" class="view hide">
-    <h2>Stage Exit Gates (S0–S6)</h2>
-    <div class="tw"><table id="stbl"><thead><tr>
-      <th>Stage</th><th>Name</th><th class="hide-sm">Window</th><th class="hide-sm">Goal & Exit Gate</th><th>Progress</th><th>Gate Status</th><th>Sign-off</th>
-    </tr></thead><tbody></tbody></table></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px">
-      <h2 style="margin:0">Decisions & Risks (Q7–Q10, IDP, R1–R6)</h2>
-      <button class="btn" id="addRiskBtn">+ Decision / Risk</button>
+    <div class="nav-sec">Planning</div>
+    <nav class="snav" id="snav">
+      <a href="#overview" data-v="overview"><span>Common Dashboard</span><span class="cnt" id="cnt-ov"></span></a>
+      <a href="#team" data-v="team"><span>Team &amp; Profiles</span><span class="cnt" id="cnt-tm">3</span></a>
+      <a href="#board" data-v="board"><span>Sprint Board</span><span class="cnt" id="cnt-bd"></span></a>
+      <a href="#backlog" data-v="backlog"><span>Backlog &amp; Sprints</span><span class="cnt" id="cnt-bl"></span></a>
+      <a href="#table" data-v="table"><span>Work Items</span><span class="cnt" id="cnt-tb"></span></a>
+      <div class="nav-sec" style="padding-top:14px">Governance</div>
+      <a href="#risks" data-v="risks"><span>Stages &amp; Risks</span><span class="cnt" id="cnt-rk"></span></a>
+    </nav>
+    <div class="side-foot">
+      <div>Shortcuts: <b>C</b> create · <b>/</b> search</div>
+      <div style="margin-top:4px" id="meFoot"></div>
     </div>
-    <div class="tw"><table id="rtbl"><thead><tr>
-      <th>#</th><th>Type</th><th>Item</th><th class="hide-sm">Blocks</th><th>Owner</th><th class="hide-sm">Needed By</th><th>Status</th><th>Notes</th>
-    </tr></thead><tbody></tbody></table></div>
-  </section>
-</main>
+  </aside>
+
+  <main>
+    <div id="banner"></div>
+
+    <section id="v-overview" class="view">
+      <div class="hero-cmd" id="ovHero">
+        <div class="ring-wrap" id="ovRing"></div>
+        <div class="hero-meta">
+          <div class="eyebrow"><i></i> CIP Common Team Dashboard · S0–S6</div>
+          <h1 id="headline">Loading the plan…</h1>
+          <p class="lede" id="sub">Live delivery command center across Ruthravarshan, Gopikasri &amp; Dharshini — synced with GitHub, Excel &amp; Wiki.</p>
+          <div class="milestone-strip" id="ovMilestones"></div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn pri sm" id="ovGoTeam">Team Profiles (3)</button>
+          <button class="btn sm" id="ovGoBoard">Open Sprint Board</button>
+          <a class="btn sm" href="docs/team-guide/index.html" target="_blank" rel="noopener">Team Guide ↗</a>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="sec-head">
+        <h2>Team Profiles · Live Spotlight</h2>
+        <span class="small muted">Click a profile to inspect tasks, hand-offs &amp; PR reviews, or jump straight to their filtered Sprint Board.</span>
+      </div>
+      <div class="trio-grid" id="teamTrio"></div>
+
+      <div class="cols" style="margin-bottom:16px">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <h2 style="margin:0">Stage Velocity &amp; Roadmap (S0–S6)</h2>
+            <span class="small muted">Click a stage to open board</span>
+          </div>
+          <div class="legend"><span><i style="background:var(--ok)"></i>Done</span><span><i style="background:var(--info)"></i>In progress</span><span><i style="background:var(--bad)"></i>Blocked</span><span><i style="background:var(--bg3);border:1px solid var(--line2)"></i>Planned</span></div>
+          <div class="svg-box" id="stageChart"></div>
+          <div id="byStage" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <h2>Repository &amp; Hand-off Pulse</h2>
+          <div id="repoSplit"></div>
+          <h2 style="margin-top:18px">Active Cross-Team Hand-offs</h2>
+          <div id="handoffPulse"></div>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h2>Blocked &amp; Overdue</h2>
+          <ul class="list" id="attn"></ul>
+          <h2 style="margin-top:18px">Upcoming Decisions &amp; Risks</h2>
+          <ul class="list" id="ovRisks"></ul>
+        </div>
+        <div class="card">
+          <h2>Recent Activity</h2>
+          <ul class="list" id="activity"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-team" class="view hide">
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Projects / Clinical Intelligence Platform / Team &amp; Profiles</div>
+          <h1>Team &amp; Profiles</h1>
+          <p class="lede">Switch between the shared 3-person comparison matrix and each team member's live profile, hand-offs, PR review queue, and tasks.</p>
+        </div>
+      </div>
+      <div class="team-tabs" id="teamTabs"></div>
+      <div id="teamBody"></div>
+    </section>
+
+    <section id="v-board" class="view hide">
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Projects / Clinical Intelligence Platform / Boards</div>
+          <h1>Sprint Board</h1>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label class="small muted" style="display:flex;align-items:center;gap:6px">Swimlanes
+            <select id="laneSel" aria-label="Swimlanes">
+              <option value="none">None</option>
+              <option value="owner">By Assignee</option>
+              <option value="repo">By Repo</option>
+              <option value="priority">By Priority</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="sprintBanner"></div>
+      <div class="toolbar" id="fb"></div>
+      <div id="boardWrap"></div>
+      <p class="small muted" style="margin-top:10px">Drag cards between columns (or swimlanes) to update status/fields, or use <b>+ Add item</b> inside any column to auto-assign an ID.</p>
+    </section>
+
+    <section id="v-backlog" class="view hide">
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Projects / Clinical Intelligence Platform / Backlog</div>
+          <h1>Backlog &amp; Sprints</h1>
+          <p class="lede">Plan work across stages S0–S6. Creating an item inside any sprint automatically assigns the next work item ID.</p>
+        </div>
+      </div>
+      <div class="toolbar" id="fbl"></div>
+      <div id="backlogWrap"></div>
+    </section>
+
+    <section id="v-table" class="view hide">
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Projects / Clinical Intelligence Platform / Queries</div>
+          <h1>Work Items</h1>
+        </div>
+      </div>
+      <div class="q-presets" id="qPresets"></div>
+      <div class="toolbar" id="ft"></div>
+      <div class="tw">
+        <table id="tbl">
+          <thead><tr>
+            <th data-k="type">Type</th>
+            <th data-k="id">Key</th>
+            <th data-k="task">Summary</th>
+            <th data-k="priority" class="hide-sm">Priority</th>
+            <th data-k="owner">Assignee</th>
+            <th data-k="stage" class="hide-sm">Sprint</th>
+            <th data-k="repo" class="hide-sm">Repo</th>
+            <th data-k="status">Status</th>
+            <th data-k="pct" class="n">%</th>
+            <th data-k="points" class="n hide-sm">Pts</th>
+            <th data-k="end" class="hide-sm">Due</th>
+            <th data-k="nc" class="n hide-sm">Cmt</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted" id="count" style="margin-top:8px"></p>
+    </section>
+
+    <section id="v-risks" class="view hide">
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Projects / Clinical Intelligence Platform / Governance</div>
+          <h1>Stages &amp; Risks (RAID)</h1>
+          <p class="lede">Track stage exit gates (S0–S6), architecture decisions (Q7–Q10, IDP), and project risks (R1–R6).</p>
+        </div>
+      </div>
+      <h2>Stage Exit Gates (S0–S6)</h2>
+      <div class="tw"><table id="stbl"><thead><tr>
+        <th>Stage</th><th>Name</th><th class="hide-sm">Window</th><th class="hide-sm">Goal &amp; Exit Gate</th><th>Progress</th><th>Gate Status</th><th>Sign-off</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px">
+        <h2 style="margin:0">Decisions &amp; Risks (Q7–Q10, IDP, R1–R6)</h2>
+        <button class="btn" id="addRiskBtn">+ Decision / Risk</button>
+      </div>
+      <div class="tw"><table id="rtbl"><thead><tr>
+        <th>#</th><th>Type</th><th>Item</th><th class="hide-sm">Blocks</th><th>Owner</th><th class="hide-sm">Needed By</th><th>Status</th><th>Notes</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+  </main>
+</div>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Task details" aria-hidden="true">
-  <header><div id="dh"></div><button class="iconbtn" id="dclose" aria-label="Close">✕</button></header>
-  <div class="body" id="db"></div>
+<aside class="drawer" id="drawer" aria-label="Work item details" aria-hidden="true">
+  <div class="drawer-top" id="dtop"></div>
+  <div class="drawer-head" id="dh"></div>
+  <div class="drawer-split">
+    <div class="drawer-main" id="dmain"></div>
+    <div class="drawer-side" id="dside"></div>
+  </div>
 </aside>
+
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -224,29 +618,49 @@ td select,td input{min-height:32px;padding:3px 8px;font-size:13.5px}
 const DEFAULT_REPO = 'cybermad7373/clinical-intelligence-project-tracker';
 const DEFAULT_BRANCH = 'main';
 const PEOPLE = ['Ruthravarshan','Gopikasri','Dharshini'];
-const PCOL = {Ruthravarshan:'#0b6e78',Gopikasri:'#2255c4',Dharshini:'#9a5b00'};
+const PCOL = {Ruthravarshan:'#0078d4',Gopikasri:'#1f845a',Dharshini:'#9a5b00'};
 const STATUSES = ['Not started','In progress','Blocked','Done'];
 const SCLS = {'Not started':'ns','In progress':'ip','Blocked':'bl','Done':'dn'};
 const REPOS = ['Frontend','Backend','MCP','Docs','Ops'];
+const REPO_PREFIX = {Frontend:'FE',Backend:'BE',MCP:'MCP',Docs:'DOC',Ops:'OPS'};
+const TYPES = ['Task','Story','Bug','Spike'];
+const TYPE_META = {
+  Task:  {ic:'✓', label:'Task'},
+  Story: {ic:'★', label:'Story'},
+  Bug:   {ic:'!', label:'Bug'},
+  Spike: {ic:'⚡', label:'Spike'}
+};
+const PRIORITIES = ['Critical','High','Medium','Low'];
+const PRIO_META = {
+  Critical: {ic:'⇈', rank:1},
+  High:     {ic:'↑', rank:2},
+  Medium:   {ic:'=', rank:3},
+  Low:      {ic:'↓', rank:4}
+};
 const GATE_STATUSES = ['Open','Passed','Blocked'];
 const RISK_STATUSES = ['Open','In progress','Mitigated','Closed'];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls = { get(k){ try { return localStorage.getItem('ciptr.' + k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('ciptr.' + k, v); } catch(e){} }, del(k){ try { localStorage.removeItem('ciptr.' + k); } catch(e){} } };
+const ls = {
+  get(k){ try { return localStorage.getItem('ciptr.' + k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem('ciptr.' + k, v); } catch(e){} },
+  del(k){ try { localStorage.removeItem('ciptr.' + k); } catch(e){} }
+};
 const $ = id => document.getElementById(id);
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const fmt = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '—';
-const ago = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m/60); if (h < 24) return h + ' h ago'; const d = Math.round(h/24); return d < 30 ? d + ' d ago' : new Date(iso).toLocaleDateString('en-GB'); };
+const ago = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + 'm ago'; const h = Math.round(m/60); if (h < 24) return h + 'h ago'; const d = Math.round(h/24); return d < 30 ? d + 'd ago' : new Date(iso).toLocaleDateString('en-GB'); };
 const initials = n => (n || '?').split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
-const avatar = n => `<span class="av" style="background:${PCOL[n] || '#6f7881'}" title="${esc(n)}">${esc(initials(n))}</span>`;
-let toastT; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); };
+const avatar = n => `<span class="av" style="background:${PCOL[n] || '#6b778c'}" title="${esc(n || 'Unassigned')}">${esc(initials(n))}</span>`;
+let toastT;
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); };
 
 /* appearance */
-const ACC = ['#0b6e78','#2255c4','#4f46b8','#1f7a4a','#475569','#a3324a','#9a5b00'];
+const ACC = ['#0078d4','#0b6e78','#0c66e4','#1f845a','#6e5dc6','#a3324a','#9a5b00'];
 const lum = h => { const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255].map(v => { v/=255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }).reduce((a,v,i) => a + v*[.2126,.7152,.0722][i], 0); };
-function applyAcc(c){ if (!/^#[0-9a-f]{6}$/i.test(c||'')) return; document.documentElement.style.setProperty('--accent', c); document.documentElement.style.setProperty('--acc-ink', lum(c) > .4 ? '#111' : '#fff'); }
+function applyAcc(c){ if (!/^#[0-9a-f]{6}$/i.test(c||'')) return; document.documentElement.style.setProperty('--accent', c); document.documentElement.style.setProperty('--acc-ink', lum(c) > .45 ? '#111' : '#fff'); }
 function applyTheme(t){ if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
-applyAcc(ls.get('accent')); if (ls.get('theme')) applyTheme(ls.get('theme'));
+applyAcc(ls.get('accent') || ACC[0]); if (ls.get('theme')) applyTheme(ls.get('theme'));
 $('sw').innerHTML = ACC.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Accent ${c}"></button>`).join('') + '<input type="color" id="cc" aria-label="Custom accent">';
 const syncAp = () => { const c = (ls.get('accent') || ACC[0]).toLowerCase(), t = ls.get('theme') || 'system'; $('sw').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); $('cc').value = c; $('themeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); };
 $('sw').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ls.set('accent', b.dataset.c); applyAcc(b.dataset.c); syncAp(); }));
@@ -255,6 +669,9 @@ $('themeSeg').querySelectorAll('button').forEach(b => b.addEventListener('click'
 $('apprBtn').addEventListener('click', e => { e.stopPropagation(); $('pop').classList.toggle('open'); });
 document.addEventListener('click', e => { if (!$('pop').contains(e.target) && e.target !== $('apprBtn')) $('pop').classList.remove('open'); });
 syncAp();
+
+/* mobile sidebar */
+$('mobNav').addEventListener('click', () => { $('sidebar').classList.toggle('open'); $('scrim').classList.toggle('open'); });
 
 /* state */
 let TASKS = new Map(), COMMENTS = [], STAGES = [], RISKS = [], canWrite = true, live = false, me = null, myName = ls.get('me') || '', names = {};
@@ -274,6 +691,53 @@ const earned = a => a.reduce((s,t) => s + (+t.points || 0) * comp(t), 0);
 const overdue = t => t.status !== 'Done' && t.end && t.end < today();
 const all = () => [...TASKS.values()].sort((a,b) => (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id));
 const nameOf = c => c.by ? (names[c.by] || 'Someone') : (c.by_name || 'Someone');
+const typeOf = t => TYPES.includes(t.type) ? t.type : (/^spike:/i.test(t.task || '') ? 'Spike' : 'Task');
+const prioOf = t => PRIORITIES.includes(t.priority) ? t.priority : 'Medium';
+const tagsOf = t => Array.isArray(t.tags) ? t.tags : [];
+const typeBadge = tp => `<span class="wi-ic wi-${esc(tp)}" title="${esc(tp)}">${(TYPE_META[tp] || TYPE_META.Task).ic}</span>`;
+const prioBadge = pr => `<span class="prio prio-${esc(pr)}" title="Priority: ${esc(pr)}">${(PRIO_META[pr] || PRIO_META.Medium).ic} ${esc(pr)}</span>`;
+
+/* ADO / Jira automatic ID & sequential work-item number generator */
+function nextWiNum() {
+  let max = TASKS.size;
+  for (const t of TASKS.values()) {
+    const w = parseInt(t.wi, 10);
+    if (!isNaN(w) && w > max) max = w;
+  }
+  return max + 1;
+}
+function nextTaskId(repo, stage) {
+  const prefix = REPO_PREFIX[repo] || String(repo || 'TSK').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) || 'TSK';
+  const stMatch = String(stage || 'S0').match(/\d+/);
+  const stNum = stMatch ? stMatch[0] : '0';
+  const re = new RegExp('^' + prefix + '-' + stNum + '\\.(\\d+)$', 'i');
+  let max = 0;
+  for (const t of TASKS.values()) {
+    const m = String(t.id || '').match(re);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n > max) max = n;
+    }
+  }
+  let n = max + 1;
+  let candidate = `${prefix}-${stNum}.${n}`;
+  while (TASKS.has(candidate)) { n++; candidate = `${prefix}-${stNum}.${n}`; }
+  return candidate;
+}
+function nextRiskId(type) {
+  const p = type === 'Decision' ? 'Q' : 'R';
+  const re = new RegExp('^' + p + '(\\d+)$', 'i');
+  let max = 0;
+  for (const r of RISKS) {
+    const m = String(r.id || '').match(re);
+    if (m) { const n = parseInt(m[1], 10); if (n > max) max = n; }
+  }
+  return p + (max + 1);
+}
+function wiNumOf(t) {
+  if (t.wi) return t.wi;
+  return (t.order != null ? t.order + 1 : '—');
+}
 
 function markDirty(){
   dirty = true; ls.set('dirty', '1');
@@ -291,8 +755,8 @@ function setStatusBadge(){
   const el = $('mode');
   if (live) { el.className = 'mode live'; el.querySelector('span').textContent = 'Shared · live'; return; }
   if (pushing) { el.className = 'mode dirty'; el.querySelector('span').textContent = 'Syncing to GitHub…'; return; }
-  if (dirty) { el.className = 'mode dirty'; el.querySelector('span').textContent = cfg.token ? 'Unsynced changes' : 'Local draft (unsynced)'; return; }
-  if (cfg.token) { el.className = 'mode live'; el.querySelector('span').textContent = 'GitHub · synced'; return; }
+  if (dirty) { el.className = 'mode dirty'; el.querySelector('span').textContent = cfg.token ? 'Unsynced changes' : 'Local draft (unsynced)'; renderBanner(); return; }
+  if (cfg.token) { el.className = 'mode live'; el.querySelector('span').textContent = 'GitHub · synced'; renderBanner(); return; }
   el.className = 'mode'; el.querySelector('span').textContent = 'Repo baseline';
   renderBanner();
 }
@@ -301,7 +765,7 @@ function renderBanner(){
   if (live) return;
   const cfg = ghCfg();
   if (dirty) {
-    $('banner').innerHTML = `<div class="banner"><span>You have local edits not yet pushed to GitHub.</span><span style="display:flex;gap:8px;flex-wrap:wrap">${cfg.token ? `<button class="btn pri" id="bPush">Push to GitHub</button>` : `<button class="btn pri" id="bConnect">Connect GitHub to sync</button>`}<button class="btn" id="bDiscard">Discard local edits</button></span></div>`;
+    $('banner').innerHTML = `<div class="banner"><span>You have local edits not yet pushed to GitHub.</span><span style="display:flex;gap:8px;flex-wrap:wrap">${cfg.token ? `<button class="btn pri sm" id="bPush">Push to GitHub</button>` : `<button class="btn pri sm" id="bConnect">Connect GitHub to sync</button>`}<button class="btn sm" id="bDiscard">Discard local edits</button></span></div>`;
     $('bPush')?.addEventListener('click', () => pushToGitHub(false));
     $('bConnect')?.addEventListener('click', openGitHubModal);
     $('bDiscard')?.addEventListener('click', discardLocal);
@@ -312,7 +776,13 @@ function renderBanner(){
 
 /* write queue */
 const q = {};
-function queued(key, fn){ q[key] = (q[key] || Promise.resolve()).then(fn).catch(e => { if (e && e.code === 'invalid_argument') { canWrite = false; render(); toast('You can view this tracker but not change it.'); } else toast('Could not save: ' + (e && e.message || 'error')); }); return q[key]; }
+function queued(key, fn){
+  q[key] = (q[key] || Promise.resolve()).then(fn).catch(e => {
+    if (e && e.code === 'invalid_argument') { canWrite = false; render(); toast('You can view this tracker but not change it.'); }
+    else toast('Could not save: ' + (e && e.message || 'error'));
+  });
+  return q[key];
+}
 
 async function saveTask(id, patch, note){
   const t = TASKS.get(id); if (!t) return;
@@ -330,14 +800,30 @@ async function addComment(task, text, kind){
   else { c.by_name = myName || 'Me'; COMMENTS.unshift(c); markDirty(); render(); if (openId === task) openTask(task, true); }
 }
 async function createTask(t){
-  t.order = Math.max(0, ...all().map(x => x.order || 0)) + 1; t.created_at = new Date().toISOString();
-  TASKS.set(t.id, t); render();
-  if (live) await queued('t/' + t.id, () => db.collection('tasks').doc(t.id).set(t)); else markDirty();
-  addComment(t.id, 'Task created', 'status');
+  const id = t.id || nextTaskId(t.repo, t.stage);
+  const wi = t.wi || nextWiNum();
+  const item = {
+    ...t,
+    id,
+    wi,
+    type: t.type || 'Task',
+    priority: t.priority || 'Medium',
+    tags: Array.isArray(t.tags) ? t.tags : [],
+    order: Math.max(-1, ...all().map(x => x.order ?? -1)) + 1,
+    created_at: new Date().toISOString()
+  };
+  TASKS.set(id, item); render();
+  if (live) await queued('t/' + id, () => db.collection('tasks').doc(id).set(stripMeta(item)));
+  else markDirty();
+  addComment(id, `Created #${wi} (${item.type}) · ${id}`, 'status');
+  toast(`Created ${id} (#${wi})`);
+  return item;
 }
 async function deleteTask(id){
   TASKS.delete(id); closeDrawer(); render();
-  if (live) await queued('t/' + id, () => db.collection('tasks').doc(id).delete()); else markDirty();
+  if (live) await queued('t/' + id, () => db.collection('tasks').doc(id).delete());
+  else markDirty();
+  toast(`Deleted ${id}`);
 }
 
 /* local + GitHub baseline loading */
@@ -364,7 +850,7 @@ async function fetchGitHubFile(cfg, path){
 
 function applyBaseline(tData, sData, rData, cData){
   TASKS = new Map();
-  (tData.tasks || []).forEach((t, i) => TASKS.set(t.id, {...t, order: i}));
+  (tData.tasks || []).forEach((t, i) => TASKS.set(t.id, {...t, order: i, wi: t.wi || (i + 1)}));
   STAGES = sData.stages || [];
   RISKS = rData.items || [];
   COMMENTS = cData.comments || [];
@@ -413,7 +899,7 @@ async function startLocal(){
   if (dirty) {
     try {
       const saved = JSON.parse(ls.get('tasks') || 'null');
-      if (saved && saved.length) saved.forEach(t => TASKS.set(t.id, t));
+      if (saved && saved.length) saved.forEach((t,i) => TASKS.set(t.id, {...t, wi: t.wi || (i + 1)}));
       COMMENTS = JSON.parse(ls.get('comments') || '[]');
       STAGES = JSON.parse(ls.get('stages') || '[]');
       RISKS = JSON.parse(ls.get('risks') || '[]');
@@ -426,7 +912,7 @@ async function startLocal(){
     }
   }
   setStatusBadge();
-  if (!myName) askName();
+  updateMeFoot();
   render();
 }
 
@@ -495,7 +981,7 @@ async function startLive(){
   const timer = setTimeout(() => { if (!first) $('banner').innerHTML = '<div class="banner">The shared data cannot be reached yet.</div>'; }, 10000);
   db.collection('tasks').onSnapshot(snap => {
     first = true; clearTimeout(timer); if (!snap.metadata.fromCache) $('banner').innerHTML = '';
-    TASKS = new Map(snap.docs.map(d => [d.id, {...d.data(), id: d.id}]));
+    TASKS = new Map(snap.docs.map((d,i) => [d.id, {...d.data(), id: d.id, wi: d.data().wi || (i + 1)}]));
     render(); if (openId) openTask(openId, true);
   }, () => { clearTimeout(timer); });
   db.collection('comments').orderBy('at','desc').limit(400).onSnapshot(snap => {
@@ -510,12 +996,62 @@ async function resolveNames(){
   try { const ps = await userCap.profiles(ids); ids.forEach(id => names[id] = (ps[id] && ps[id].name) || 'Someone'); render(); if (openId) openTask(openId, true); } catch(e){}
 }
 
+const TEAM_META = {
+  Ruthravarshan: {
+    role: 'Frontend Owner',
+    short: 'FE',
+    repos: ['Frontend'],
+    guide: 'docs/team-guide/04-tasks-ruthravarshan.html',
+    bio: 'Owns clinical-intelligence-frontend from A to Z: React 18 UI, generated TypeScript API client, SSE streaming, clickable PMID citations, tests & Cloudflare Pages deploy.'
+  },
+  Gopikasri: {
+    role: 'Backend Owner · MCP Contributor',
+    short: 'BE',
+    repos: ['Backend','MCP'],
+    guide: 'docs/team-guide/05-tasks-gopikasri.html',
+    bio: 'Owns clinical-intelligence-backend and openapi.yaml: FastAPI orchestrator, planner, LLM adapter & Render deploy. Builds search_pubmed, rate limiting and golden evals in MCP.'
+  },
+  Dharshini: {
+    role: 'MCP Owner · Backend Contributor',
+    short: 'MCP',
+    repos: ['MCP','Backend'],
+    guide: 'docs/team-guide/06-tasks-dharshini.html',
+    bio: 'Owns clinical-intelligence-mcp and cip-contracts: shared HTTP/envelope library, s02 server, registry & probes. Builds the backend MCP client, SSE stream, citation lock & audit log.'
+  }
+};
+
+function updateMeFoot(){
+  $('meFoot').innerHTML = myName
+    ? `Signed in as <b>${esc(myName)}</b> <button class="btn ghost sm" id="chgMe" style="padding:0 5px">Switch</button>`
+    : `Viewing as <b>All Team</b> <button class="btn ghost sm" id="chgMe" style="padding:0 5px">Sign in</button>`;
+  $('chgMe')?.addEventListener('click', askName);
+  const pill = $('profPillInner');
+  if (pill) {
+    pill.innerHTML = myName
+      ? `${avatar(myName)}<span class="p-txt">${esc(myName)}</span>`
+      : `<span class="av" style="background:var(--accent)">3</span><span class="p-txt">All Team</span>`;
+  }
+}
 function askName(){
-  modal(`<h2>Who are you?</h2><p class="small muted">Used to sign your comments and GitHub sync commits.</p><div class="toolbar">${PEOPLE.map(p => `<button class="btn" data-p="${p}">${avatar(p)} ${p}</button>`).join('')}</div><input type="text" id="otherName" placeholder="Someone else"> <button class="btn pri" id="nameOk">Continue</button>`, () => {
-    $('mbox').querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { myName = b.dataset.p; ls.set('me', myName); closeModal(); }));
-    $('nameOk').addEventListener('click', () => { myName = $('otherName').value.trim() || 'Me'; ls.set('me', myName); closeModal(); });
+  modal(`<h2>Select your profile</h2><p class="small muted">Used to sign your comments and GitHub sync commits, and highlight your spotlight card.</p>
+    <div class="toolbar">
+      ${PEOPLE.map(p => `<button class="btn ${myName===p?'pri':''}" data-p="${p}">${avatar(p)} ${p} <span class="small" style="opacity:.75">(${TEAM_META[p].short})</span></button>`).join('')}
+      <button class="btn ${!myName?'pri':''}" data-p="">All Team (Common)</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="otherName" placeholder="Or type another name" value="${esc(myName)}"> <button class="btn pri" id="nameOk">Continue</button></div>`, () => {
+    $('mbox').querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+      myName = b.dataset.p;
+      if (myName) ls.set('me', myName); else ls.del('me');
+      updateMeFoot(); closeModal(); render();
+    }));
+    $('nameOk').addEventListener('click', () => {
+      myName = $('otherName').value.trim();
+      if (myName) ls.set('me', myName); else ls.del('me');
+      updateMeFoot(); closeModal(); render();
+    });
   });
 }
+$('profBtn').addEventListener('click', askName);
 
 function openGitHubModal(){
   const cfg = ghCfg();
@@ -539,7 +1075,7 @@ function openGitHubModal(){
       ls.set('gh.branch', $('ghBranch').value.trim() || DEFAULT_BRANCH);
       ls.set('gh.token', $('ghTok').value.trim());
       ls.set('gh.auto', $('ghAuto').checked ? '1' : '0');
-      if ($('ghMe').value.trim()) { myName = $('ghMe').value.trim(); ls.set('me', myName); }
+      if ($('ghMe').value.trim()) { myName = $('ghMe').value.trim(); ls.set('me', myName); updateMeFoot(); }
       setStatusBadge();
     };
     $('ghSavePush').onclick = async () => { saveCfg(); closeModal(); if (dirty && ghCfg().token) await pushToGitHub(false); else toast('GitHub settings saved'); };
@@ -551,84 +1087,824 @@ function openGitHubModal(){
 $('syncBtn').addEventListener('click', () => { if (dirty && ghCfg().token) pushToGitHub(false); else openGitHubModal(); });
 $('mode').addEventListener('click', openGitHubModal);
 
-/* filters */
-const F = { owner: ls.get('f.owner') || '', stage: '', status: '', repo: '', q: '', sort: 'id', dir: 1 };
-function filterBar(el){
-  el.innerHTML = `<select data-f="owner" aria-label="Owner"><option value="">Everyone</option>${PEOPLE.concat(['Unassigned']).map(p => `<option>${p}</option>`).join('')}</select>
-   <select data-f="stage" aria-label="Stage"><option value="">All stages</option>${stageIds().map(s => `<option value="${esc(s)}">${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select>
-   <select data-f="status" aria-label="Status"><option value="">Any status</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}<option value="overdue">Overdue</option></select>
-   <select data-f="repo" aria-label="Repo"><option value="">All repos</option>${REPOS.map(r => `<option>${r}</option>`).join('')}</select>
-   <input type="search" data-f="q" placeholder="Search ID, task, notes" aria-label="Search">
-   <button class="btn ghost" data-clear>Clear</button>`;
-  el.querySelectorAll('[data-f]').forEach(i => { i.value = F[i.dataset.f]; i.addEventListener('input', () => { F[i.dataset.f] = i.value; if (i.dataset.f === 'owner') ls.set('f.owner', i.value); render(); }); });
-  el.querySelector('[data-clear]').addEventListener('click', () => { Object.assign(F, {owner:'',stage:'',status:'',repo:'',q:''}); ls.set('f.owner',''); syncFilters(); render(); });
-}
-function syncFilters(){ document.querySelectorAll('[data-f]').forEach(i => i.value = F[i.dataset.f]); }
+/* filters & queries */
+const F = { owner: ls.get('f.owner') || '', stage: '', status: '', repo: '', type: '', priority: '', q: '', sort: 'id', dir: 1, preset: 'all' };
 const stageIds = () => STAGES.length ? STAGES.map(s => s.id) : [...new Set(all().map(t => t.stage))];
 const stageName = id => (STAGES.find(s => s.id === id) || {}).name || '';
-function filtered(){
+
+function filterBar(el, opts = {}){
+  const hideStage = opts.hideStage;
+  el.innerHTML = `
+    <select data-f="owner" aria-label="Assignee"><option value="">All assignees</option>${PEOPLE.concat(['Unassigned']).map(p => `<option>${p}</option>`).join('')}</select>
+    ${hideStage ? '' : `<select data-f="stage" aria-label="Sprint"><option value="">All sprints</option>${stageIds().map(s => `<option value="${esc(s)}">${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select>`}
+    ${opts.hideStatus ? '' : `<select data-f="status" aria-label="Status"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}<option value="overdue">Overdue</option></select>`}
+    <select data-f="repo" aria-label="Repo"><option value="">All repos</option>${REPOS.map(r => `<option>${r}</option>`).join('')}</select>
+    <select data-f="type" aria-label="Type"><option value="">All types</option>${TYPES.map(t => `<option>${t}</option>`).join('')}</select>
+    <select data-f="priority" aria-label="Priority"><option value="">All priorities</option>${PRIORITIES.map(p => `<option>${p}</option>`).join('')}</select>
+    <input type="search" data-f="q" placeholder="Filter by key, summary, tags…" aria-label="Filter">
+    <button class="btn ghost sm" data-clear>Reset</button>`;
+  el.querySelectorAll('[data-f]').forEach(i => {
+    i.value = F[i.dataset.f] || '';
+    i.addEventListener('input', () => {
+      F[i.dataset.f] = i.value;
+      if (i.dataset.f === 'owner') ls.set('f.owner', i.value);
+      if (i.dataset.f === 'q') $('gSearch').value = i.value;
+      render();
+    });
+  });
+  el.querySelector('[data-clear]').addEventListener('click', () => {
+    Object.assign(F, {owner:'',stage: opts.keepStage ? F.stage : '',status:'',repo:'',type:'',priority:'',q:'',preset:'all'});
+    ls.set('f.owner',''); $('gSearch').value = ''; syncFilters(); render();
+  });
+}
+function syncFilters(){
+  document.querySelectorAll('[data-f]').forEach(i => i.value = F[i.dataset.f] || '');
+  $('gSearch').value = F.q || '';
+}
+$('gSearch').addEventListener('input', e => {
+  F.q = e.target.value;
+  syncFilters();
+  if (view === 'overview' || view === 'team' || view === 'risks') location.hash = 'table';
+  else render();
+});
+
+function filtered(overrideStage){
   const qq = F.q.toLowerCase();
-  return all().filter(t => (!F.owner || (F.owner === 'Unassigned' ? !t.owner : t.owner === F.owner)) && (!F.stage || t.stage === F.stage) && (!F.repo || t.repo === F.repo)
-    && (!F.status || (F.status === 'overdue' ? overdue(t) : t.status === F.status)) && (!qq || (t.id + ' ' + t.task + ' ' + (t.notes||'') + ' ' + (t.deliverable||'')).toLowerCase().includes(qq)));
+  const stg = overrideStage !== undefined ? overrideStage : F.stage;
+  return all().filter(t =>
+    (!F.owner || (F.owner === 'Unassigned' ? !t.owner : t.owner === F.owner))
+    && (!stg || t.stage === stg)
+    && (!F.repo || t.repo === F.repo)
+    && (!F.type || typeOf(t) === F.type)
+    && (!F.priority || prioOf(t) === F.priority)
+    && (!F.status || (F.status === 'overdue' ? overdue(t) : t.status === F.status))
+    && (!qq || (t.id + ' #' + wiNumOf(t) + ' ' + t.task + ' ' + (t.notes||'') + ' ' + (t.deliverable||'') + ' ' + tagsOf(t).join(' ')).toLowerCase().includes(qq))
+  );
 }
 
-/* render */
+/* render router */
 let view = 'overview';
+let teamFocus = 'all';
+let teamTaskFilter = 'all';
+let laneBy = ls.get('laneBy') || 'none';
+$('laneSel').value = laneBy;
+$('laneSel').addEventListener('change', e => { laneBy = e.target.value; ls.set('laneBy', laneBy); renderBoard(); });
+
+function updateNavCounts(T){
+  $('cnt-ov').textContent = T.length ? `${Math.round((earned(T)/(pts(T)||1))*100)}%` : '0%';
+  $('cnt-tm').textContent = PEOPLE.length;
+  $('cnt-bd').textContent = T.filter(t => t.status !== 'Done').length;
+  $('cnt-bl').textContent = STAGES.length || stageIds().length;
+  $('cnt-tb').textContent = T.length;
+  $('cnt-rk').textContent = RISKS.filter(r => r.status === 'Open').length || RISKS.length || '';
+}
+
 function render(){
-  const T = all(), ncount = {}; COMMENTS.forEach(c => { if (c.kind !== 'status') ncount[c.task] = (ncount[c.task] || 0) + 1; }); T.forEach(t => t.nc = ncount[t.id] || 0);
+  const T = all(), ncount = {};
+  COMMENTS.forEach(c => { if (c.kind !== 'status') ncount[c.task] = (ncount[c.task] || 0) + 1; });
+  T.forEach(t => t.nc = ncount[t.id] || 0);
   $('addBtn').disabled = !canWrite;
+  updateNavCounts(T);
   if (view === 'overview') renderOverview(T);
+  if (view === 'team') renderTeam(T);
   if (view === 'board') renderBoard();
+  if (view === 'backlog') renderBacklog();
   if (view === 'table') renderTable();
   if (view === 'risks') renderRisks(T);
 }
+
+const depsOf = t => String(t.depends || '').split(/[,;\s]+/).filter(x => TASKS.has(x));
+const REPO_COL = {Frontend:'#0078d4', Backend:'#1f845a', MCP:'#d97706', Docs:'#6e5dc6', Ops:'#475569'};
+
+function radialRing(pctVal, size, stroke, color, labelTop, labelSub){
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r;
+  const off = c * (1 - Math.max(0, Math.min(100, pctVal)) / 100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
+  </svg>${labelTop !== undefined ? `<div class="ring-lbl"><b>${labelTop}</b>${labelSub ? `<small>${labelSub}</small>` : ''}</div>` : `<span>${pctVal}%</span>`}`;
+}
+
+function buildStageSvgChart(T){
+  const sids = stageIds();
+  if (!sids.length) return '';
+  const maxP = Math.max(1, ...sids.map(s => pts(T.filter(t => t.stage === s))));
+  const W = 540, H = 186, padL = 32, padR = 14, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const bw = Math.min(44, plotW / sids.length * 0.56);
+  const step = plotW / sids.length;
+  const bars = sids.map((s, i) => {
+    const st = T.filter(t => t.stage === s);
+    const tot = pts(st), dn = pts(st.filter(t => t.status === 'Done')), ip = pts(st.filter(t => t.status === 'In progress')), bl = pts(st.filter(t => t.status === 'Blocked'));
+    const ns = Math.max(0, tot - dn - ip - bl);
+    const x = padL + i * step + (step - bw) / 2;
+    const hOf = v => v / maxP * plotH;
+    let y = padT + plotH;
+    const segs = [
+      [dn, 'var(--ok)'],
+      [ip, 'var(--info)'],
+      [bl, 'var(--bad)'],
+      [ns, 'var(--bg3)']
+    ].map(([v, col]) => {
+      const h = hOf(v);
+      y -= h;
+      return h > 0 ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}"/>` : '';
+    }).join('');
+    const topY = padT + plotH - hOf(tot);
+    return `<g class="chart-row-btn" data-stg="${esc(s)}">
+      <title>${esc(s)} · ${esc(stageName(s))}: ${dn}/${tot} pts done</title>
+      ${segs}
+      <rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${bw.toFixed(1)}" height="${hOf(tot).toFixed(1)}" rx="3" fill="none" stroke="var(--line2)" stroke-width="0.8"/>
+      <text x="${(x + bw/2).toFixed(1)}" y="${(topY - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink2)">${tot}p</text>
+      <text x="${(x + bw/2).toFixed(1)}" y="${H - 15}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">${esc(s)}</text>
+      <text x="${(x + bw/2).toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="9.5" fill="var(--ink3)">${Math.round(earned(st)/(tot||1)*100)}%</text>
+    </g>`;
+  }).join('');
+  const grid = [0, 0.5, 1].map(f => {
+    const gy = padT + plotH * (1 - f);
+    return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <text x="${padL - 6}" y="${(gy + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--ink3)">${Math.round(maxP * f)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Story points by stage S0 through S6">${grid}${bars}</svg>`;
+}
+
+function buildRepoDonut(T){
+  const entries = REPOS.map(r => ({repo: r, pts: pts(T.filter(t => t.repo === r)), cnt: T.filter(t => t.repo === r).length})).filter(x => x.cnt > 0);
+  const tot = entries.reduce((s,x) => s + x.pts, 0) || 1;
+  const size = 124, stroke = 16, r = (size - stroke)/2, circ = 2 * Math.PI * r;
+  let acc = 0;
+  const arcs = entries.map(e => {
+    const frac = e.pts / tot;
+    const len = frac * circ;
+    const el = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${REPO_COL[e.repo] || 'var(--accent)'}" stroke-width="${stroke}" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"><title>${esc(e.repo)}: ${e.pts} pts (${e.cnt} tasks)</title></circle>`;
+    acc += len;
+    return el;
+  }).join('');
+  return `<div class="donut-wrap">
+    <div style="position:relative;width:${size}px;height:${size}px;display:grid;place-items:center;margin:auto">
+      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)">
+        <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="${stroke}"/>
+        ${arcs}
+      </svg>
+      <div style="position:absolute;text-align:center;line-height:1.1"><b style="font-size:17px">${tot}</b><small style="display:block;font-size:10.5px;color:var(--ink3)">TOTAL PTS</small></div>
+    </div>
+    <div class="donut-leg">
+      ${entries.map(e => `<div class="dl-row"><span class="dl-dot" style="background:${REPO_COL[e.repo] || 'var(--accent)'}"></span><span><b>${esc(e.repo)}</b> · ${e.cnt} items</span><span class="dl-val">${e.pts} pts (${Math.round(e.pts/tot*100)}%)</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderPersonCard(p, T, compact){
+  const meta = TEAM_META[p] || {role:'Team Member', repos:[], guide:'#', bio:''};
+  const mine = T.filter(t => t.owner === p);
+  const P = pts(mine), E = earned(mine), pc = P ? Math.round(E / P * 100) : 0;
+  const dn = mine.filter(t => t.status === 'Done').length;
+  const ip = mine.filter(t => t.status === 'In progress').length;
+  const bl = mine.filter(t => t.status === 'Blocked').length;
+  const revs = T.filter(t => t.reviewer === p).length;
+  const rks = RISKS.filter(r => r.status !== 'Closed' && String(r.owner || '').toLowerCase().includes(p.toLowerCase())).length;
+  const nextTask = mine.find(t => t.status === 'Blocked') || mine.find(t => t.status === 'In progress') || mine.find(t => t.status !== 'Done');
+  const col = PCOL[p] || 'var(--accent)';
+  const repoTags = [...new Set(mine.map(t => t.repo))];
+  return `<article class="p-card ${myName === p ? 'is-me' : ''}" style="--pcol:${col}">
+    <div class="p-top">
+      <div class="p-av" style="background:${col}">${esc(initials(p))}</div>
+      <div class="p-id">
+        <div class="p-name">${esc(p)} ${myName === p ? '<span class="me-tag">You</span>' : ''}</div>
+        <div class="p-role">${esc(meta.role)}</div>
+      </div>
+      <div class="p-ring" title="${E.toFixed(1)} of ${P} pts earned">${radialRing(pc, 46, 5, col)}</div>
+    </div>
+    ${compact ? '' : `<p class="small muted" style="margin:0;line-height:1.45">${esc(meta.bio)}</p>`}
+    <div class="p-stats">
+      <div><b>${E.toFixed(0)}/${P}</b><span>Pts</span></div>
+      <div><b style="color:var(--ok)">${dn}/${mine.length}</b><span>Done</span></div>
+      <div><b style="color:var(--info)">${ip}</b><span>Active</span></div>
+      <div><b style="color:${bl ? 'var(--bad)' : 'var(--ink2)'}">${bl}</b><span>Blocked</span></div>
+    </div>
+    <div>
+      <div class="p-bar" title="Repo split: ${repoTags.map(r => `${r} ${pts(mine.filter(t=>t.repo===r))}p`).join(', ')}">
+        ${repoTags.map(r => { const w = P ? pts(mine.filter(t => t.repo === r)) / P * 100 : 0; return `<i style="width:${w.toFixed(1)}%;background:${REPO_COL[r]||'var(--accent)'}"></i>`; }).join('')}
+      </div>
+      <div class="p-repos" style="margin-top:6px">
+        ${repoTags.map(r => `<span class="pill">${esc(r)} · ${pts(mine.filter(t=>t.repo===r))}p</span>`).join('')}
+        <span class="pill" title="PR reviews assigned">Reviews · ${revs}</span>
+        ${rks ? `<span class="pill" title="Open risks/decisions owned">RAID · ${rks}</span>` : ''}
+      </div>
+    </div>
+    ${nextTask ? `<div class="p-next" data-open="${esc(nextTask.id)}">
+      <div class="lbl"><span>${nextTask.status === 'Blocked' ? 'Needs unblock' : nextTask.status === 'In progress' ? 'In flight' : 'Next up'}</span><span>${esc(nextTask.id)} · ${nextTask.points}p</span></div>
+      <div class="txt">${esc(nextTask.task)}</div>
+    </div>` : '<div class="p-next"><div class="txt muted">All tasks completed!</div></div>'}
+    <div class="p-foot">
+      <button class="btn pri sm" data-inspect-person="${esc(p)}">Open Profile</button>
+      <button class="btn sm" data-own="${esc(p)}">Board</button>
+      <a class="btn ghost sm" href="${esc(meta.guide)}" target="_blank" rel="noopener">Guide ↗</a>
+    </div>
+  </article>`;
+}
+
+/* 1. Common Team Dashboard / Overview */
 function renderOverview(T){
-  if (!T.length) { $('headline').textContent = 'No tasks yet'; $('kpis').innerHTML = ''; $('byPerson').innerHTML = $('byStage').innerHTML = $('attn').innerHTML = $('activity').innerHTML = ''; return; }
+  if (!T.length) {
+    $('headline').textContent = 'No work items yet';
+    $('ovRing').innerHTML = ''; $('ovMilestones').innerHTML = '';
+    $('kpis').innerHTML = ''; $('teamTrio').innerHTML = '';
+    $('stageChart').innerHTML = $('byStage').innerHTML = $('repoSplit').innerHTML = $('handoffPulse').innerHTML = '';
+    $('attn').innerHTML = $('ovRisks').innerHTML = $('activity').innerHTML = '';
+    return;
+  }
   const P = pts(T), E = earned(T), pc = P ? Math.round(E / P * 100) : 0;
   const done = T.filter(t => t.status === 'Done'), ip = T.filter(t => t.status === 'In progress'), bl = T.filter(t => t.status === 'Blocked'), od = T.filter(overdue);
   const cur = (STAGES.find(s => s.end >= today()) || STAGES[STAGES.length-1] || {});
-  $('headline').textContent = `${pc}% of planned effort complete · ${bl.length} blocked · ${od.length} overdue`;
-  $('sub').textContent = cur.id ? `Current stage ${cur.id} · ${cur.name} (${fmt(cur.start)} – ${fmt(cur.end)}). Exit gate: ${cur.gate || ''}` : 'Status, owners and comments for every CIP task.';
-  $('kpis').innerHTML = `<div><b>${pc}%</b><span>${E.toFixed(1)} of ${P} points earned</span></div><div><b>${done.length}/${T.length}</b><span>tasks done</span></div><div><b>${ip.length}</b><span>in progress</span></div><div class="${bl.length?'bad':''}"><b>${bl.length}</b><span>blocked</span></div><div class="${od.length?'warn':''}"><b>${od.length}</b><span>overdue</span></div>`;
-  const row = (label, arr, click) => { const p = pts(arr) || 1; const seg = s => pts(arr.filter(t => t.status === s)) / p * 100; const e = earned(arr) / p * 100;
-    return `<div class="prog"><span>${click}</span><span class="tr"><i style="width:${seg('Done')}%;background:var(--ok)"></i><i style="width:${seg('In progress')}%;background:var(--info);opacity:.55"></i><i style="width:${seg('Blocked')}%;background:var(--bad);opacity:.6"></i></span><span class="v">${Math.round(e)}% · ${pts(arr)} pts</span></div>`; };
-  $('byPerson').innerHTML = PEOPLE.map(p => row(p, T.filter(t => t.owner === p), `<button data-own="${p}">${avatar(p)} ${p}</button>`)).join('');
-  $('byStage').innerHTML = stageIds().map(s => row(s, T.filter(t => t.stage === s), `<button data-stg="${esc(s)}">${esc(s)} · ${esc(stageName(s).split(' ').slice(0,2).join(' '))}</button>`)).join('');
-  document.querySelectorAll('[data-own]').forEach(b => b.addEventListener('click', () => { F.owner = b.dataset.own; ls.set('f.owner', F.owner); location.hash = 'table'; }));
-  document.querySelectorAll('[data-stg]').forEach(b => b.addEventListener('click', () => { F.stage = b.dataset.stg; location.hash = 'table'; }));
+  const daysToCur = cur.end ? Math.ceil((new Date(cur.end + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000) : null;
+  const openRisks = RISKS.filter(r => r.status === 'Open').length;
+
+  $('ovRing').innerHTML = radialRing(pc, 88, 8, 'var(--ok)', `${pc}%`, 'complete');
+  $('headline').textContent = `${done.length} of ${T.length} work items done · ${E.toFixed(1)} / ${P} pts`;
+  $('sub').textContent = cur.id
+    ? `Active Stage ${cur.id} · ${cur.name} (${fmt(cur.start)} – ${fmt(cur.end)}). Exit gate: ${cur.gate || ''}`
+    : 'Common live dashboard across all 3 team profiles and 7 delivery stages.';
+  $('ovMilestones').innerHTML = `
+    ${cur.id ? `<span class="ms-chip">Active Stage <b>${esc(cur.id)}</b>${daysToCur !== null ? ` · ${daysToCur >= 0 ? daysToCur + 'd left' : Math.abs(daysToCur) + 'd past'}` : ''}</span>` : ''}
+    <span class="ms-chip">PubMed v0.1 Demo <b>19 Feb 2027</b></span>
+    <span class="ms-chip">Full S6 Target <b>14 May 2027</b></span>
+    <span class="ms-chip">Open RAID <b>${openRisks} / ${RISKS.length}</b></span>`;
+
+  $('ovGoTeam').onclick = () => { teamFocus = 'all'; location.hash = 'team'; };
+  $('ovGoBoard').onclick = () => { F.owner = ''; ls.set('f.owner', ''); location.hash = 'board'; };
+
+  $('kpis').innerHTML = `
+    <div class="kpi ok"><b>${pc}%</b><span>${E.toFixed(1)} of ${P} story pts earned</span></div>
+    <div class="kpi"><b>${done.length}/${T.length}</b><span>Work items done</span></div>
+    <div class="kpi"><b>${ip.length}</b><span>In progress</span></div>
+    <div class="kpi ${bl.length?'bad':''}"><b>${bl.length}</b><span>Blocked</span></div>
+    <div class="kpi ${od.length?'warn':''}"><b>${od.length}</b><span>Overdue</span></div>`;
+
+  $('teamTrio').innerHTML = PEOPLE.map(p => renderPersonCard(p, T, true)).join('');
+
+  $('stageChart').innerHTML = buildStageSvgChart(T);
+  const row = (arr, click) => {
+    const p = pts(arr) || 1;
+    const seg = s => pts(arr.filter(t => t.status === s)) / p * 100;
+    const e = earned(arr) / p * 100;
+    return `<div class="prog"><span>${click}</span><span class="tr"><i style="width:${seg('Done')}%;background:var(--ok)"></i><i style="width:${seg('In progress')}%;background:var(--info);opacity:.7"></i><i style="width:${seg('Blocked')}%;background:var(--bad);opacity:.75"></i></span><span class="v">${Math.round(e)}% · ${pts(arr)} pts</span></div>`;
+  };
+  $('byStage').innerHTML = stageIds().map(s => row(T.filter(t => t.stage === s), `<button data-stg="${esc(s)}"><b>${esc(s)}</b> ${esc(stageName(s).split(' ').slice(0,2).join(' '))}</button>`)).join('');
+
+  $('repoSplit').innerHTML = buildRepoDonut(T);
+
+  const crossHandoffs = [];
+  T.forEach(t => {
+    depsOf(t).forEach(did => {
+      const dep = TASKS.get(did);
+      if (dep && dep.owner && t.owner && dep.owner !== t.owner && t.status !== 'Done') {
+        crossHandoffs.push({from: dep, to: t});
+      }
+    });
+  });
+  $('handoffPulse').innerHTML = crossHandoffs.length
+    ? crossHandoffs.slice(0, 6).map(({from, to}) => `<div class="handoff-pill" data-open="${esc(to.id)}">
+        ${avatar(from.owner)}
+        <button class="id" data-open="${esc(from.id)}">${esc(from.id)}</button>
+        <span class="arrow">→</span>
+        ${avatar(to.owner)}
+        <span class="id">${esc(to.id)}</span>
+        <span class="small muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(to.task)}</span>
+        <span class="st ${SCLS[from.status]}">${esc(from.status)}</span>
+      </div>`).join('') + (crossHandoffs.length > 6 ? `<button class="btn ghost sm" id="moreHandoffs">See all ${crossHandoffs.length} cross-team hand-offs in Team &amp; Profiles →</button>` : '')
+    : '<p class="small muted">No pending cross-team hand-offs.</p>';
+  $('moreHandoffs')?.addEventListener('click', () => { teamFocus = 'all'; location.hash = 'team'; });
+
+  document.querySelectorAll('[data-own]').forEach(b => b.addEventListener('click', () => { F.owner = b.dataset.own; ls.set('f.owner', F.owner); location.hash = 'board'; }));
+  document.querySelectorAll('[data-stg]').forEach(b => b.addEventListener('click', () => { F.stage = b.dataset.stg; location.hash = 'board'; }));
+  document.querySelectorAll('[data-inspect-person]').forEach(b => b.addEventListener('click', () => { teamFocus = b.dataset.inspectPerson; location.hash = 'team/' + encodeURIComponent(teamFocus); }));
+
   const att = bl.concat(od.filter(t => t.status !== 'Blocked'));
-  $('attn').innerHTML = att.length ? att.slice(0,12).map(t => `<li>${avatar(t.owner)}<div><button class="id" data-open="${esc(t.id)}">${esc(t.id)}</button> ${esc(t.task)}<div class="small muted">${t.status === 'Blocked' ? '<span class="st bl">Blocked</span>' : ''} ${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : ''}</div></div></li>`).join('') : '<li class="muted">Nothing blocked or overdue.</li>';
-  $('activity').innerHTML = COMMENTS.length ? COMMENTS.slice(0,10).map(c => `<li><div><b>${esc(nameOf(c))}</b> ${c.kind === 'status' ? '' : 'commented on'} <button class="id" data-open="${esc(c.task)}">${esc(c.task)}</button><div class="small ${c.kind === 'status' ? 'muted' : ''}">${esc(String(c.text).slice(0,140))}</div></div><span class="when">${ago(c.at)}</span></li>`).join('') : '<li class="muted">No activity yet. Open a task to change its status or add a comment.</li>';
+  $('attn').innerHTML = att.length ? att.slice(0,10).map(t => `<li>${typeBadge(typeOf(t))}<div><button class="id" data-open="${esc(t.id)}">${esc(t.id)}</button> ${esc(t.task)}<div class="small muted" style="margin-top:2px">${t.owner ? esc(t.owner) + ' · ' : ''}${t.status === 'Blocked' ? '<span class="st bl">Blocked</span>' : ''} ${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : ''}</div></div></li>`).join('') : '<li class="muted">Nothing blocked or overdue right now.</li>';
+
+  const topRisks = RISKS.filter(r => r.status !== 'Closed').slice(0, 6);
+  $('ovRisks').innerHTML = topRisks.length ? topRisks.map(r => `<li><span class="id">${esc(r.id)}</span><div><b>${esc(r.type)}:</b> ${esc(r.item)}<div class="small muted">${esc(r.owner)}${r.needed_by ? ' · Needed by ' + fmt(r.needed_by) : ''} · Blocks ${esc(r.blocks || '—')}</div></div><span class="st ${r.status==='Open'?'bl':r.status==='Mitigated'?'dn':'ip'}">${esc(r.status)}</span></li>`).join('') : '<li class="muted">No open risks or decisions.</li>';
+
+  $('activity').innerHTML = COMMENTS.length ? COMMENTS.slice(0,12).map(c => `<li>${avatar(nameOf(c))}<div><b>${esc(nameOf(c))}</b> ${c.kind === 'status' ? '' : 'commented on'} <button class="id" data-open="${esc(c.task)}">${esc(c.task)}</button><div class="small ${c.kind === 'status' ? 'muted' : ''}">${esc(String(c.text).slice(0,140))}</div></div><span class="when">${ago(c.at)}</span></li>`).join('') : '<li class="muted">No activity yet.</li>';
   bindOpen();
 }
+
+/* 1b. Team & Profiles View (3-Person Matrix + Individual Dashboards) */
+function buildHandoffTriangleSvg(T){
+  const pairs = [];
+  PEOPLE.forEach(a => PEOPLE.forEach(b => {
+    if (a === b) return;
+    const cnt = T.filter(t => t.owner === b && depsOf(t).some(d => TASKS.get(d)?.owner === a)).length;
+    pairs.push({from: a, to: b, cnt});
+  }));
+  const pos = {
+    Ruthravarshan: {x: 240, y: 46, sub: 'Frontend Owner'},
+    Gopikasri:     {x: 92,  y: 196, sub: 'Backend Owner'},
+    Dharshini:     {x: 388, y: 196, sub: 'MCP Owner'}
+  };
+  const edge = (a, b, curve) => {
+    const p1 = pos[a], p2 = pos[b];
+    const cnt = pairs.find(x => x.from === a && x.to === b)?.cnt || 0;
+    const mx = (p1.x + p2.x) / 2 + curve * (p2.y - p1.y);
+    const my = (p1.y + p2.y) / 2 + curve * (p1.x - p2.x);
+    return `<path d="M ${p1.x} ${p1.y} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2.x} ${p2.y}" fill="none" stroke="${cnt ? PCOL[a] : 'var(--line2)'}" stroke-width="${cnt ? 2.2 : 1.2}" stroke-dasharray="${cnt ? 'none' : '4 4'}" opacity="${cnt ? .85 : .45}"/>
+      ${cnt ? `<g><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="var(--bg)" stroke="${PCOL[a]}" stroke-width="1.8"/><text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${cnt}</text><title>${esc(a)} → ${esc(b)}: ${cnt} hand-offs</title></g>` : ''}`;
+  };
+  const edges = [
+    edge('Gopikasri', 'Ruthravarshan', 0.16),
+    edge('Ruthravarshan', 'Gopikasri', -0.06),
+    edge('Dharshini', 'Gopikasri', 0.16),
+    edge('Gopikasri', 'Dharshini', -0.06),
+    edge('Dharshini', 'Ruthravarshan', -0.16),
+    edge('Ruthravarshan', 'Dharshini', 0.06),
+  ].join('');
+  const nodes = PEOPLE.map(p => {
+    const {x, y, sub} = pos[p];
+    return `<g style="cursor:pointer" data-inspect-person="${esc(p)}">
+      <circle cx="${x}" cy="${y}" r="28" fill="${PCOL[p]}" stroke="var(--bg)" stroke-width="3"/>
+      <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${esc(initials(p))}</text>
+      <rect x="${x - 58}" y="${y + 32}" width="116" height="30" rx="6" fill="var(--bg)" stroke="var(--line)"/>
+      <text x="${x}" y="${y + 45}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">${esc(p)}</text>
+      <text x="${x}" y="${y + 57}" text-anchor="middle" font-size="9.5" fill="var(--ink3)">${esc(sub)}</text>
+    </g>`;
+  }).join('');
+  return `<svg viewBox="0 0 480 272" role="img" aria-label="Cross-team dependency graph">${edges}${nodes}</svg>`;
+}
+
+function renderTeam(T){
+  $('teamTabs').innerHTML = `
+    <button class="${teamFocus === 'all' ? 'on' : ''}" data-tf="all">All 3 Side-by-Side</button>
+    ${PEOPLE.map(p => `<button class="${teamFocus === p ? 'on' : ''}" data-tf="${esc(p)}">${avatar(p)} ${esc(p)} <span class="small muted">(${TEAM_META[p].short})</span></button>`).join('')}`;
+  $('teamTabs').querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => {
+    teamFocus = b.dataset.tf;
+    location.hash = teamFocus === 'all' ? 'team' : 'team/' + encodeURIComponent(teamFocus);
+  }));
+
+  if (teamFocus === 'all' || !PEOPLE.includes(teamFocus)) {
+    const sids = stageIds();
+    const hmRows = sids.map(sid => `<tr>
+      <td><button class="id" data-stg="${esc(sid)}">${esc(sid)}</button> <span class="small muted hide-sm">${esc(stageName(sid))}</span></td>
+      ${PEOPLE.map(p => {
+        const ts = T.filter(t => t.stage === sid && t.owner === p);
+        const tot = pts(ts), e = earned(ts), pc = tot ? Math.round(e/tot*100) : 0;
+        const bg = pc >= 100 ? 'color-mix(in srgb,var(--ok) 18%,var(--bg))' : pc > 0 ? 'color-mix(in srgb,var(--info) 14%,var(--bg))' : 'var(--bg2)';
+        return `<td><button class="hm-cell" style="background:${bg}" data-hm-stg="${esc(sid)}" data-hm-own="${esc(p)}" title="${esc(p)} in ${esc(sid)}: ${ts.length} tasks, ${tot} pts (${pc}%)"><b>${tot} pts</b><small>${ts.length} tasks · ${pc}%</small></button></td>`;
+      }).join('')}
+      <td class="n"><b>${pts(T.filter(t => t.stage === sid))} pts</b></td>
+    </tr>`).join('');
+
+    const handoffs = [];
+    T.forEach(t => depsOf(t).forEach(d => {
+      const dt = TASKS.get(d);
+      if (dt && dt.owner && t.owner && dt.owner !== t.owner) handoffs.push({from: dt, to: t});
+    }));
+
+    $('teamBody').innerHTML = `
+      <div class="trio-grid">${PEOPLE.map(p => renderPersonCard(p, T, false)).join('')}</div>
+      <div class="cols">
+        <div class="card">
+          <h2>Stage × Person Effort Heatmap</h2>
+          <p class="small muted" style="margin-top:-4px">Click any cell to inspect that person's sprint items.</p>
+          <div class="tw" style="margin-bottom:0"><table>
+            <thead><tr><th>Stage</th>${PEOPLE.map(p => `<th>${avatar(p)} ${esc(p)}</th>`).join('')}<th class="n">Total</th></tr></thead>
+            <tbody>${hmRows}</tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h2>Cross-Team Dependency Network</h2>
+          <p class="small muted" style="margin-top:-4px">Numbers on lines show how many tasks depend on that person's deliverable. Click a node to open their profile.</p>
+          <div class="svg-box">${buildHandoffTriangleSvg(T)}</div>
+          <div style="margin-top:8px;max-height:220px;overflow:auto">
+            ${handoffs.slice(0, 12).map(({from, to}) => `<div class="handoff-pill" data-open="${esc(to.id)}">
+              ${avatar(from.owner)} <button class="id" data-open="${esc(from.id)}">${esc(from.id)}</button>
+              <span class="arrow">→</span>
+              ${avatar(to.owner)} <span class="id">${esc(to.id)}</span>
+              <span class="small muted" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(to.task)}</span>
+              <span class="st ${SCLS[to.status]}">${esc(to.status)}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    $('teamBody').querySelectorAll('[data-hm-stg]').forEach(b => b.addEventListener('click', () => {
+      F.stage = b.dataset.hmStg; F.owner = b.dataset.hmOwn; ls.set('f.owner', F.owner); location.hash = 'board';
+    }));
+  } else {
+    const p = teamFocus, meta = TEAM_META[p];
+    const mine = T.filter(t => t.owner === p);
+    const P = pts(mine), E = earned(mine), pc = P ? Math.round(E/P*100) : 0;
+    const dn = mine.filter(t => t.status === 'Done'), ip = mine.filter(t => t.status === 'In progress'), bl = mine.filter(t => t.status === 'Blocked');
+    const reviews = T.filter(t => t.reviewer === p);
+    const myRisks = RISKS.filter(r => String(r.owner || '').toLowerCase().includes(p.toLowerCase()));
+    const waitOnMe = T.filter(t => t.owner !== p && depsOf(t).some(d => TASKS.get(d)?.owner === p));
+    const iWaitOn = mine.filter(t => depsOf(t).some(d => TASKS.get(d)?.owner && TASKS.get(d).owner !== p));
+    const sids = stageIds();
+    const listItems = mine.filter(t => teamTaskFilter === 'all' || t.status === teamTaskFilter);
+
+    $('teamBody').innerHTML = `
+      <div class="prof-hero" style="--pcol:${PCOL[p]}">
+        <div class="p-av" style="background:${PCOL[p]}">${esc(initials(p))}</div>
+        <div style="flex:1;min-width:220px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2 style="margin:0;font-size:20px">${esc(p)}</h2>
+            <span class="pill">${esc(meta.role)}</span>
+            ${myName === p ? '<span class="me-tag">Active profile</span>' : ''}
+          </div>
+          <p class="small muted" style="margin:5px 0 0;max-width:72ch">${esc(meta.bio)}</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          ${myName !== p ? `<button class="btn pri sm" id="setMeBtn">Set as my profile</button>` : ''}
+          <button class="btn sm" data-own="${esc(p)}">Open Sprint Board</button>
+          <a class="btn sm" href="${esc(meta.guide)}" target="_blank" rel="noopener">Static Guide ↗</a>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi ok"><b>${pc}%</b><span>${E.toFixed(1)} of ${P} pts earned</span></div>
+        <div class="kpi"><b>${dn.length}/${mine.length}</b><span>Tasks done</span></div>
+        <div class="kpi"><b>${ip.length}</b><span>In progress</span></div>
+        <div class="kpi ${bl.length?'bad':''}"><b>${bl.length}</b><span>Blocked</span></div>
+        <div class="kpi"><b>${reviews.length}</b><span>PRs to review</span></div>
+      </div>
+
+      <div class="cols" style="margin-bottom:16px">
+        <div class="card">
+          <h2>Stage-by-Stage Progress (${esc(p)})</h2>
+          ${sids.map(sid => {
+            const st = mine.filter(t => t.stage === sid), sp = pts(st), se = earned(st), spc = sp ? Math.round(se/sp*100) : 0;
+            return `<div class="prog"><button data-hm-stg="${esc(sid)}" data-hm-own="${esc(p)}"><b>${esc(sid)}</b> ${esc(stageName(sid).split(' ').slice(0,2).join(' '))}</button><span class="tr"><i style="width:${sp ? pts(st.filter(t=>t.status==='Done'))/sp*100 : 0}%;background:var(--ok)"></i><i style="width:${sp ? pts(st.filter(t=>t.status==='In progress'))/sp*100 : 0}%;background:var(--info);opacity:.75"></i><i style="width:${sp ? pts(st.filter(t=>t.status==='Blocked'))/sp*100 : 0}%;background:var(--bad)"></i></span><span class="v">${spc}% · ${sp} pts</span></div>`;
+          }).join('')}
+        </div>
+        <div class="card">
+          <h2>Hand-offs &amp; Ownership</h2>
+          <div class="small" style="font-weight:600;margin-bottom:6px;color:var(--ink2)">Others wait on ${esc(p)} (${waitOnMe.length})</div>
+          ${waitOnMe.length ? waitOnMe.slice(0,5).map(t => `<div class="handoff-pill" data-open="${esc(t.id)}">${avatar(t.owner)} <span class="id">${esc(t.id)}</span> <span class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.task)}</span> <span class="st ${SCLS[t.status]}">${esc(t.status)}</span></div>`).join('') : '<p class="small muted">None</p>'}
+          <div class="small" style="font-weight:600;margin:12px 0 6px;color:var(--ink2)">${esc(p)} waits on others (${iWaitOn.length})</div>
+          ${iWaitOn.length ? iWaitOn.slice(0,5).map(t => `<div class="handoff-pill" data-open="${esc(t.id)}"><span class="id">${esc(t.id)}</span> <span class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">needs ${esc(t.depends)}</span> <span class="st ${SCLS[t.status]}">${esc(t.status)}</span></div>`).join('') : '<p class="small muted">None</p>'}
+          ${myRisks.length ? `<div class="small" style="font-weight:600;margin:12px 0 6px;color:var(--ink2)">Owned Risks / Decisions (${myRisks.length})</div>` + myRisks.map(r => `<div class="small" style="padding:4px 0"><span class="id">${esc(r.id)}</span> ${esc(r.item)} <span class="pill">${esc(r.status)}</span></div>`).join('') : ''}
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+          <h2 style="margin:0">${esc(p)}'s Work Items (${listItems.length})</h2>
+          <div class="q-presets" style="margin:0">
+            ${['all','Not started','In progress','Blocked','Done'].map(st => `<button class="${teamTaskFilter===st?'on':''}" data-ttf="${esc(st)}">${st==='all'?'All ('+mine.length+')':esc(st)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="tw" style="margin:0"><table>
+          <thead><tr><th>Type</th><th>Key</th><th>Summary</th><th>Sprint</th><th>Repo</th><th>Status</th><th class="n">Pts</th><th class="hide-sm">Due</th></tr></thead>
+          <tbody>${listItems.map(t => `<tr class="clickable" data-open="${esc(t.id)}">
+            <td>${typeBadge(typeOf(t))}</td>
+            <td class="nowrap"><span class="id">${esc(t.id)}</span></td>
+            <td>${esc(t.task)}</td>
+            <td class="nowrap">${esc(t.stage)}</td>
+            <td><span class="pill">${esc(t.repo)}</span></td>
+            <td><span class="st ${SCLS[t.status]}">${esc(t.status)}</span></td>
+            <td class="n">${+t.points || 0}</td>
+            <td class="hide-sm nowrap">${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : fmt(t.end)}</td>
+          </tr>`).join('') || '<tr><td colspan="8" class="empty">No tasks in this status.</td></tr>'}</tbody>
+        </table></div>
+      </div>`;
+
+    $('setMeBtn')?.addEventListener('click', () => { myName = p; ls.set('me', p); updateMeFoot(); render(); toast(`Active profile set to ${p}`); });
+    $('teamBody').querySelectorAll('[data-ttf]').forEach(b => b.addEventListener('click', () => { teamTaskFilter = b.dataset.ttf; renderTeam(T); }));
+    $('teamBody').querySelectorAll('[data-hm-stg]').forEach(b => b.addEventListener('click', () => { F.stage = b.dataset.hmStg; F.owner = b.dataset.hmOwn; ls.set('f.owner', F.owner); location.hash = 'board'; }));
+  }
+
+  $('teamBody').querySelectorAll('[data-own]').forEach(b => b.addEventListener('click', () => { F.owner = b.dataset.own; ls.set('f.owner', F.owner); location.hash = 'board'; }));
+  $('teamBody').querySelectorAll('[data-stg]').forEach(b => b.addEventListener('click', () => { F.stage = b.dataset.stg; location.hash = 'board'; }));
+  $('teamBody').querySelectorAll('[data-inspect-person]').forEach(b => b.addEventListener('click', () => { teamFocus = b.dataset.inspectPerson; location.hash = 'team/' + encodeURIComponent(teamFocus); }));
+  bindOpen();
+}
+
+/* 2. Sprint Board (ADO / Jira Kanban + Swimlanes + Inline Auto-ID Add) */
 let boardInit = 0;
+const collapsedLanes = new Set();
+
 function renderBoard(){
-  if (!boardInit && TASKS.size && STAGES.length) { boardInit = 1; if (!F.stage) F.stage = (STAGES.find(s => s.end >= today()) || STAGES[0]).id; $('fb').innerHTML = ''; }
-  if (!$('fb').childElementCount) filterBar($('fb'));
+  if (!boardInit && TASKS.size && STAGES.length) {
+    boardInit = 1;
+    if (!F.stage) F.stage = (STAGES.find(s => s.end >= today()) || STAGES[0]).id;
+    $('fb').innerHTML = '';
+  }
+  if (!$('fb').childElementCount) filterBar($('fb'), {hideStatus: true, keepStage: true});
+  syncFilters();
+
+  const curStageId = F.stage;
+  const stgObj = STAGES.find(s => s.id === curStageId);
   const T = filtered();
-  $('board').innerHTML = STATUSES.map(s => { const a = T.filter(t => t.status === s); return `<div class="colm" data-s="${s}"><h3>${s} <span>${a.length} · ${pts(a)} pts</span></h3>${a.map(card).join('') || '<div class="small muted" style="padding:6px">No tasks</div>'}</div>`; }).join('');
+  const P = pts(T), E = earned(T), pc = P ? Math.round(E / P * 100) : 0;
+  if (stgObj) {
+    const daysLeft = Math.ceil((new Date(stgObj.end + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
+    const dayTxt = daysLeft > 0 ? `${daysLeft}d remaining` : daysLeft === 0 ? 'Ends today' : `${Math.abs(daysLeft)}d past end`;
+    $('sprintBanner').innerHTML = `
+      <div class="sprint-bar">
+        <div class="s-meta">
+          <div class="s-title"><span>${esc(stgObj.id)} · ${esc(stgObj.name)}</span><span class="pill">${fmt(stgObj.start)} – ${fmt(stgObj.end)}</span><span class="pill">${dayTxt}</span></div>
+          <div class="s-goal"><b>Goal:</b> ${esc(stgObj.goal)}</div>
+        </div>
+        <div class="s-prog">
+          <div class="small" style="display:flex;justify-content:space-between"><span>Sprint progress</span><b>${pc}% (${E.toFixed(1)}/${P} pts)</b></div>
+          <div class="tr"><i style="width:${pc}%"></i></div>
+        </div>
+      </div>`;
+  } else {
+    $('sprintBanner').innerHTML = `
+      <div class="sprint-bar">
+        <div class="s-meta"><div class="s-title">All Sprints · ${T.length} work items</div><div class="s-goal">Select a Sprint in the filter bar to focus on a single iteration.</div></div>
+        <div class="s-prog"><div class="small" style="display:flex;justify-content:space-between"><span>Overall</span><b>${pc}% (${P} pts)</b></div><div class="tr"><i style="width:${pc}%"></i></div></div>
+      </div>`;
+  }
+
+  let lanes = [{key: 'all', label: '', items: T}];
+  if (laneBy === 'owner') {
+    const groups = PEOPLE.concat(['Unassigned']);
+    lanes = groups.map(p => ({key: p, label: p, av: p === 'Unassigned' ? '' : p, items: T.filter(t => (t.owner || 'Unassigned') === p)}));
+  } else if (laneBy === 'repo') {
+    lanes = REPOS.map(r => ({key: r, label: r, items: T.filter(t => t.repo === r)}));
+  } else if (laneBy === 'priority') {
+    lanes = PRIORITIES.map(p => ({key: p, label: p, prio: p, items: T.filter(t => prioOf(t) === p)}));
+  }
+
+  $('boardWrap').innerHTML = lanes.map(lane => {
+    const isCol = collapsedLanes.has(lane.key);
+    const colsHtml = isCol ? '' : `<div class="board">${STATUSES.map(s => {
+      const a = lane.items.filter(t => t.status === s);
+      const qKey = `${lane.key}::${s}`;
+      return `<div class="colm" data-s="${esc(s)}" data-lane="${esc(lane.key)}">
+        <h3><span>${esc(s)}</span><span>${a.length} · ${pts(a)} pts</span></h3>
+        ${a.map(card).join('') || '<div class="small muted" style="padding:4px 6px">No items</div>'}
+        ${canWrite ? `<button class="qadd-btn" data-qadd="${esc(qKey)}" data-qs="${esc(s)}" data-qlane="${esc(lane.key)}">+ Add item</button>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+    if (laneBy === 'none') return colsHtml;
+    return `<div>
+      <div class="lane-head" data-toggle-lane="${esc(lane.key)}">
+        <span>${isCol ? '▸' : '▾'}</span>
+        ${lane.av ? avatar(lane.av) : ''}
+        ${lane.prio ? prioBadge(lane.prio) : `<span>${esc(lane.label)}</span>`}
+        <span class="cnt">${lane.items.length} items · ${pts(lane.items)} pts</span>
+      </div>
+      ${colsHtml}
+    </div>`;
+  }).join('');
+
+  $('boardWrap').querySelectorAll('[data-toggle-lane]').forEach(el => {
+    el.addEventListener('click', () => {
+      const k = el.dataset.toggleLane;
+      if (collapsedLanes.has(k)) collapsedLanes.delete(k); else collapsedLanes.add(k);
+      renderBoard();
+    });
+  });
+
+  $('boardWrap').querySelectorAll('[data-qadd]').forEach(btn => {
+    btn.addEventListener('click', () => openInlineAdd(btn, btn.dataset.qs, btn.dataset.qlane));
+  });
+
   bindOpen();
   if (!canWrite) return;
-  $('board').querySelectorAll('.tc').forEach(c => c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', c.dataset.open); }));
-  $('board').querySelectorAll('.colm').forEach(col => {
+
+  $('boardWrap').querySelectorAll('.tc').forEach(c => {
+    c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', c.dataset.open); });
+  });
+  $('boardWrap').querySelectorAll('.colm').forEach(col => {
     col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drop'); });
     col.addEventListener('dragleave', () => col.classList.remove('drop'));
-    col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drop'); const id = e.dataTransfer.getData('text/plain'); setStatus(id, col.dataset.s); });
+    col.addEventListener('drop', e => {
+      e.preventDefault(); col.classList.remove('drop');
+      const id = e.dataTransfer.getData('text/plain');
+      dropCard(id, col.dataset.s, col.dataset.lane);
+    });
   });
 }
-const card = t => `<div class="tc" data-open="${esc(t.id)}" draggable="${canWrite}" tabindex="0"><div class="m"><span class="id">${esc(t.id)}</span><span class="sp"></span>${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : `<span>${fmt(t.end)}</span>`}</div><div class="t">${esc(t.task)}</div>${t.status === 'In progress' || t.status === 'Blocked' ? `<div class="bar"><i style="width:${+t.pct||0}%"></i></div>` : ''}<div class="m">${avatar(t.owner)}<span>${esc(t.owner || 'Unassigned')}</span><span class="sp"></span><span>${t.points} pts</span>${t.nc ? `<span>${t.nc} comment${t.nc>1?"s":""}</span>` : ''}</div></div>`;
+
+function dropCard(id, status, laneKey){
+  const t = TASKS.get(id); if (!t) return;
+  const patch = {};
+  const notes = [];
+  if (t.status !== status) {
+    patch.status = status;
+    if (status === 'Done') { patch.pct = 100; patch.actual_end = t.actual_end || today(); }
+    if (status === 'Not started') patch.pct = 0;
+    notes.push(`Status: ${t.status} → ${status}`);
+  }
+  if (laneBy === 'owner' && laneKey !== 'all') {
+    const nextOwner = laneKey === 'Unassigned' ? '' : laneKey;
+    if ((t.owner || '') !== nextOwner) {
+      patch.owner = nextOwner;
+      notes.push(`Assignee: ${t.owner || 'Unassigned'} → ${nextOwner || 'Unassigned'}`);
+    }
+  } else if (laneBy === 'repo' && laneKey !== 'all' && t.repo !== laneKey) {
+    patch.repo = laneKey;
+    notes.push(`Repo: ${t.repo} → ${laneKey}`);
+  } else if (laneBy === 'priority' && laneKey !== 'all' && prioOf(t) !== laneKey) {
+    patch.priority = laneKey;
+    notes.push(`Priority: ${prioOf(t)} → ${laneKey}`);
+  }
+  if (Object.keys(patch).length) saveTask(id, patch, notes.join(' · '));
+}
+
+function openInlineAdd(btn, status, laneKey){
+  const defaultStage = F.stage || (STAGES.find(s => s.end >= today()) || STAGES[0] || {}).id || 'S0';
+  const defaultRepo = (laneBy === 'repo' && laneKey && laneKey !== 'all') ? laneKey : (F.repo || 'Frontend');
+  const defaultOwner = (laneBy === 'owner' && laneKey && laneKey !== 'all') ? (laneKey === 'Unassigned' ? '' : laneKey) : (F.owner && F.owner !== 'Unassigned' ? F.owner : '');
+  const defaultPrio = (laneBy === 'priority' && laneKey && laneKey !== 'all') ? laneKey : (F.priority || 'Medium');
+  const defaultType = F.type || 'Task';
+
+  const box = document.createElement('div');
+  box.className = 'qadd-box';
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="qadd-preview" data-qprev>Auto ID: ${esc(nextTaskId(defaultRepo, defaultStage))}</span>
+      <span class="small muted">#${nextWiNum()}</span>
+    </div>
+    <input type="text" placeholder="What needs to be done? (Enter to add)" data-qtitle>
+    <div class="qrow">
+      <select data-qtype aria-label="Type">${TYPES.map(t => `<option${t === defaultType ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <select data-qrepo aria-label="Repo">${REPOS.map(r => `<option${r === defaultRepo ? ' selected' : ''}>${r}</option>`).join('')}</select>
+      <span class="sp"></span>
+      <button class="btn sm" type="button" data-qcancel>✕</button>
+      <button class="btn pri sm" type="button" data-qsave>Add</button>
+    </div>`;
+  btn.replaceWith(box);
+  const titleEl = box.querySelector('[data-qtitle]');
+  const repoEl = box.querySelector('[data-qrepo]');
+  const typeEl = box.querySelector('[data-qtype]');
+  const prevEl = box.querySelector('[data-qprev]');
+  titleEl.focus();
+  repoEl.addEventListener('change', () => { prevEl.textContent = 'Auto ID: ' + nextTaskId(repoEl.value, defaultStage); });
+  const cancel = () => renderBoard();
+  const submit = async () => {
+    const task = titleEl.value.trim();
+    if (!task) { titleEl.focus(); return; }
+    const st = STAGES.find(s => s.id === defaultStage) || {};
+    await createTask({
+      task,
+      stage: defaultStage,
+      repo: repoEl.value,
+      type: typeEl.value,
+      priority: defaultPrio,
+      owner: defaultOwner,
+      reviewer: '',
+      points: 2,
+      start: st.start || today(),
+      end: st.end || '',
+      status,
+      pct: status === 'Done' ? 100 : 0,
+      depends: '',
+      deliverable: '',
+      notes: '',
+      tags: []
+    });
+  };
+  box.querySelector('[data-qcancel]').addEventListener('click', cancel);
+  box.querySelector('[data-qsave]').addEventListener('click', submit);
+  titleEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    if (e.key === 'Escape') { e.stopPropagation(); cancel(); }
+  });
+}
+
+const card = t => {
+  const tp = typeOf(t), pr = prioOf(t), tags = tagsOf(t);
+  return `<div class="tc" data-open="${esc(t.id)}" data-type="${esc(tp)}" draggable="${canWrite}" tabindex="0">
+    <div class="toprow">
+      ${typeBadge(tp)}
+      <span class="id">${esc(t.id)}</span>
+      <span class="muted small">#${esc(wiNumOf(t))}</span>
+      <span class="sp"></span>
+      <span class="pill">${esc(t.repo)}</span>
+    </div>
+    <div class="t">${esc(t.task)}</div>
+    ${tags.length ? `<div class="tags">${tags.slice(0,3).map(g => `<span class="tag">${esc(g)}</span>`).join('')}</div>` : ''}
+    ${t.status === 'In progress' || t.status === 'Blocked' ? `<div class="bar"><i style="width:${+t.pct||0}%"></i></div>` : ''}
+    <div class="m">
+      ${prioBadge(pr)}
+      <span class="sp"></span>
+      ${t.nc ? `<span>💬 ${t.nc}</span>` : ''}
+      ${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : (t.end ? `<span>${fmt(t.end)}</span>` : '')}
+      <span class="pts-b" title="Story points">${+t.points || 0}</span>
+      ${avatar(t.owner)}
+    </div>
+  </div>`;
+};
+
+/* 3. Backlog & Sprints View */
+const collapsedSprints = new Set();
+function renderBacklog(){
+  if (!$('fbl').childElementCount) filterBar($('fbl'), {hideStage: true});
+  syncFilters();
+  const sids = stageIds();
+  const activeStage = (STAGES.find(s => s.end >= today()) || {}).id;
+  $('backlogWrap').innerHTML = sids.map(sid => {
+    const stg = STAGES.find(s => s.id === sid) || {id: sid, name: sid, start: '', end: '', goal: ''};
+    const items = filtered(sid);
+    const isCol = collapsedSprints.has(sid);
+    const totalPts = pts(items), donePts = pts(items.filter(t => t.status === 'Done'));
+    const badge = sid === activeStage ? '<span class="st ip">Active Sprint</span>' : (stg.end && stg.end < today() ? '<span class="st dn">Past</span>' : '<span class="st ns">Planned</span>');
+    return `<div class="sprint-sec">
+      <div class="sprint-hd" data-toggle-sprint="${esc(sid)}">
+        <span class="caret">${isCol ? '▸' : '▾'}</span>
+        <b>${esc(sid)} · ${esc(stg.name)}</b>
+        ${badge}
+        <span class="small muted">${fmt(stg.start)} – ${fmt(stg.end)}</span>
+        <span class="sp"></span>
+        <span class="small muted">${items.length} items · ${donePts}/${totalPts} pts</span>
+      </div>
+      ${isCol ? '' : `
+        <div class="sprint-rows">
+          ${items.map(t => {
+            const tp = typeOf(t), pr = prioOf(t);
+            return `<div class="b-row" data-open="${esc(t.id)}">
+              ${typeBadge(tp)}
+              <span class="id">${esc(t.id)}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.task)}</span>
+              <span class="hide-md">${prioBadge(pr)}</span>
+              <span class="pill hide-md">${esc(t.repo)}</span>
+              <span class="hide-md" style="display:flex;align-items:center;gap:6px">${avatar(t.owner)}<span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.owner || 'Unassigned')}</span></span>
+              <span><span class="st ${SCLS[t.status]}">${esc(t.status)}</span></span>
+              <span class="pts-b" style="justify-self:end">${+t.points || 0}</span>
+            </div>`;
+          }).join('') || '<div class="small muted" style="padding:12px 14px">No work items match filters in this sprint.</div>'}
+        </div>
+        ${canWrite ? `<div class="b-foot"><button class="btn ghost sm" data-add-sprint="${esc(sid)}">+ Create work item in ${esc(sid)} (auto ID)</button></div>` : ''}
+      `}
+    </div>`;
+  }).join('');
+
+  $('backlogWrap').querySelectorAll('[data-toggle-sprint]').forEach(el => {
+    el.addEventListener('click', () => {
+      const sid = el.dataset.toggleSprint;
+      if (collapsedSprints.has(sid)) collapsedSprints.delete(sid); else collapsedSprints.add(sid);
+      renderBacklog();
+    });
+  });
+  $('backlogWrap').querySelectorAll('[data-add-sprint]').forEach(btn => {
+    btn.addEventListener('click', () => openCreateModal({stage: btn.dataset.addSprint}));
+  });
+  bindOpen();
+}
+
+/* 4. Work Items Table / Queries */
+const PRESETS = [
+  {id:'all', label:'All items', fn: () => { Object.assign(F, {owner:'',status:'',stage:''}); }},
+  {id:'mine', label:'My items', fn: () => { F.owner = myName && PEOPLE.includes(myName) ? myName : PEOPLE[0]; F.status = ''; }},
+  {id:'active', label:'In progress & Blocked', fn: () => { F.owner = ''; F.status = ''; }},
+  {id:'blocked', label:'Blocked', fn: () => { F.status = 'Blocked'; }},
+  {id:'overdue', label:'Overdue', fn: () => { F.status = 'overdue'; }},
+  {id:'unassigned', label:'Unassigned', fn: () => { F.owner = 'Unassigned'; F.status = ''; }}
+];
 function renderTable(){
+  $('qPresets').innerHTML = PRESETS.map(p => `<button class="${F.preset === p.id ? 'on' : ''}" data-preset="${p.id}">${esc(p.label)}</button>`).join('');
+  $('qPresets').querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    F.preset = b.dataset.preset;
+    PRESETS.find(p => p.id === F.preset)?.fn();
+    syncFilters(); renderTable();
+  }));
   if (!$('ft').childElementCount) filterBar($('ft'));
   syncFilters();
-  const T = filtered().sort((a,b) => { const k = F.sort; let x = a[k], y = b[k]; if (k === 'points' || k === 'pct' || k === 'nc') { x = +x || 0; y = +y || 0; } else { x = String(x ?? ''); y = String(y ?? ''); } return (x > y ? 1 : x < y ? -1 : 0) * F.dir; });
+
+  let list = filtered();
+  if (F.preset === 'active') list = list.filter(t => t.status === 'In progress' || t.status === 'Blocked');
+  const T = list.sort((a,b) => {
+    const k = F.sort;
+    let x = k === 'type' ? typeOf(a) : k === 'priority' ? PRIO_META[prioOf(a)].rank : a[k];
+    let y = k === 'type' ? typeOf(b) : k === 'priority' ? PRIO_META[prioOf(b)].rank : b[k];
+    if (k === 'points' || k === 'pct' || k === 'nc') { x = +x || 0; y = +y || 0; }
+    else if (k !== 'priority') { x = String(x ?? ''); y = String(y ?? ''); }
+    return (x > y ? 1 : x < y ? -1 : 0) * F.dir;
+  });
+
   $('tbl').querySelectorAll('th').forEach(th => th.setAttribute('aria-sort', th.dataset.k === F.sort ? (F.dir > 0 ? 'ascending' : 'descending') : 'none'));
-  $('tbl').querySelector('tbody').innerHTML = T.map(t => `<tr class="clickable" data-open="${esc(t.id)}"><td><span class="id">${esc(t.id)}</span></td><td>${esc(t.task)}</td><td class="nowrap">${avatar(t.owner)} <span class="hide-sm">${esc(t.owner || 'Unassigned')}</span></td><td class="hide-sm nowrap">${esc(t.stage)}</td>
-    <td>${canWrite ? `<select data-st="${esc(t.id)}" aria-label="Status of ${esc(t.id)}">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>` : `<span class="st ${SCLS[t.status]}">${esc(t.status)}</span>`}</td>
-    <td class="n">${t.status === 'Done' ? 100 : (+t.pct || 0)}</td><td class="n hide-sm">${t.points}</td><td class="hide-sm nowrap">${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : fmt(t.end)}</td><td class="n hide-sm">${t.nc || ''}</td></tr>`).join('') || `<tr><td colspan="9" class="empty">No tasks match these filters.</td></tr>`;
-  $('count').textContent = `${T.length} of ${TASKS.size} tasks · ${pts(T)} points`;
+  $('tbl').querySelector('tbody').innerHTML = T.map(t => {
+    const tp = typeOf(t), pr = prioOf(t);
+    return `<tr class="clickable" data-open="${esc(t.id)}">
+      <td>${typeBadge(tp)}</td>
+      <td class="nowrap"><span class="id">${esc(t.id)}</span> <span class="small muted">#${esc(wiNumOf(t))}</span></td>
+      <td>${esc(t.task)} ${tagsOf(t).map(g => `<span class="tag">${esc(g)}</span>`).join('')}</td>
+      <td class="hide-sm nowrap">${prioBadge(pr)}</td>
+      <td class="nowrap">${avatar(t.owner)} <span class="hide-sm">${esc(t.owner || 'Unassigned')}</span></td>
+      <td class="hide-sm nowrap">${esc(t.stage)}</td>
+      <td class="hide-sm nowrap"><span class="pill">${esc(t.repo)}</span></td>
+      <td>${canWrite ? `<select data-st="${esc(t.id)}" aria-label="Status of ${esc(t.id)}">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>` : `<span class="st ${SCLS[t.status]}">${esc(t.status)}</span>`}</td>
+      <td class="n">${t.status === 'Done' ? 100 : (+t.pct || 0)}%</td>
+      <td class="n hide-sm">${+t.points || 0}</td>
+      <td class="hide-sm nowrap">${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : fmt(t.end)}</td>
+      <td class="n hide-sm">${t.nc || ''}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="12" class="empty">No work items match these filters.</td></tr>`;
+
+  $('count').textContent = `${T.length} of ${TASKS.size} work items · ${pts(T)} story points`;
   $('tbl').querySelectorAll('[data-st]').forEach(s => { s.addEventListener('click', e => e.stopPropagation()); s.addEventListener('change', () => setStatus(s.dataset.st, s.value)); });
   bindOpen();
 }
+$('tbl').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+  if (F.sort === th.dataset.k) F.dir *= -1; else { F.sort = th.dataset.k; F.dir = 1; }
+  renderTable();
+}));
+
+/* 5. Stages & Risks */
 function renderRisks(T){
   $('stbl').querySelector('tbody').innerHTML = STAGES.map((s, idx) => {
     const st = T.filter(t => t.stage === s.id);
@@ -643,35 +1919,48 @@ function renderRisks(T){
   $('stbl').querySelectorAll('[data-gs]').forEach(el => el.addEventListener('change', () => { STAGES[+el.dataset.gs].gate_status = el.value; markDirty(); }));
   $('stbl').querySelectorAll('[data-gd]').forEach(el => el.addEventListener('change', () => { STAGES[+el.dataset.gd].signoff_date = el.value || undefined; markDirty(); }));
 
-  $('rtbl').querySelector('tbody').innerHTML = RISKS.map((r, idx) => `<tr>
-    <td><span class="id">${esc(r.id)}</span></td><td>${esc(r.type)}</td><td>${esc(r.item)}</td>
-    <td class="hide-sm">${esc(r.blocks)}</td><td>${esc(r.owner)}</td><td class="hide-sm nowrap">${fmt(r.needed_by)}</td>
-    <td><select data-rs="${idx}">${RISK_STATUSES.map(s => `<option${r.status===s?' selected':''}>${s}</option>`).join('')}</select></td>
-    <td><input type="text" data-rn="${idx}" value="${esc(r.notes||'')}" placeholder="Add note…"></td></tr>`).join('');
+  $('rtbl').querySelector('tbody').innerHTML = RISKS.map((r, idx) => {
+    const refs = String(r.blocks || '').split(/[\s,;]+/).filter(x => TASKS.has(x));
+    const blkHtml = refs.length ? refs.map(id => `<button class="id" data-open="${esc(id)}">${esc(id)}</button>`).join(' ') : esc(r.blocks || '—');
+    return `<tr>
+      <td><span class="id">${esc(r.id)}</span></td><td>${esc(r.type)}</td><td>${esc(r.item)}</td>
+      <td class="hide-sm">${blkHtml}</td><td>${esc(r.owner)}</td><td class="hide-sm nowrap">${fmt(r.needed_by)}</td>
+      <td><select data-rs="${idx}">${RISK_STATUSES.map(s => `<option${r.status===s?' selected':''}>${s}</option>`).join('')}</select></td>
+      <td><input type="text" data-rn="${idx}" value="${esc(r.notes||'')}" placeholder="Add note…"></td></tr>`;
+  }).join('');
   $('rtbl').querySelectorAll('[data-rs]').forEach(el => el.addEventListener('change', () => { RISKS[+el.dataset.rs].status = el.value; markDirty(); }));
   $('rtbl').querySelectorAll('[data-rn]').forEach(el => el.addEventListener('change', () => { RISKS[+el.dataset.rn].notes = el.value.trim(); markDirty(); }));
+  bindOpen();
 }
-$('addRiskBtn').addEventListener('click', () => modal(`<h2>New Decision or Risk</h2><div class="fields" style="margin-top:12px">
-  <label>ID<input type="text" id="rkId" placeholder="e.g. R7 or Q11"></label>
+$('addRiskBtn').addEventListener('click', () => modal(`<h2>New Decision or Risk</h2>
+  <div class="autoid-bar"><span class="id" id="rkAuto">${esc(nextRiskId('Risk'))}</span><span class="small muted">Auto-assigned ID</span></div>
+  <div class="fields" style="margin-top:12px">
   <label>Type<select id="rkType"><option>Risk</option><option>Decision</option></select></label>
-  <label class="full">Item & Mitigation<input type="text" id="rkItem"></label>
+  <label>Status<select id="rkSt">${RISK_STATUSES.map(s => `<option>${s}</option>`).join('')}</select></label>
+  <label class="full">Item &amp; Mitigation<input type="text" id="rkItem"></label>
   <label>Blocks<input type="text" id="rkBlk" placeholder="e.g. S3 or BE-3.1"></label>
   <label>Owner<input type="text" id="rkOwn" value="${esc(myName||'Team')}"></label>
   <label>Needed by<input type="date" id="rkNeed"></label>
-  <label>Status<select id="rkSt">${RISK_STATUSES.map(s => `<option>${s}</option>`).join('')}</select></label>
   </div><p class="small" id="rkErr" style="color:var(--bad)"></p><div class="toolbar"><button class="btn" id="rkNo">Cancel</button><button class="btn pri" id="rkOk">Add</button></div>`, () => {
+  $('rkType').addEventListener('change', () => { $('rkAuto').textContent = nextRiskId($('rkType').value); });
+  $('rkItem').focus();
   $('rkNo').onclick = closeModal;
   $('rkOk').onclick = () => {
-    const id = $('rkId').value.trim(), item = $('rkItem').value.trim();
-    if (!id || !item) return $('rkErr').textContent = 'Enter both an ID and description.';
-    if (RISKS.some(x => x.id === id)) return $('rkErr').textContent = 'That ID already exists.';
-    RISKS.push({id, type: $('rkType').value, item, blocks: $('rkBlk').value.trim() || '—', owner: $('rkOwn').value.trim() || 'Team', needed_by: $('rkNeed').value || null, status: $('rkSt').value, notes: ''});
-    markDirty(); closeModal(); render();
+    const type = $('rkType').value, id = nextRiskId(type), item = $('rkItem').value.trim();
+    if (!item) return $('rkErr').textContent = 'Enter a description.';
+    RISKS.push({id, type, item, blocks: $('rkBlk').value.trim() || '—', owner: $('rkOwn').value.trim() || 'Team', needed_by: $('rkNeed').value || null, status: $('rkSt').value, notes: ''});
+    markDirty(); closeModal(); render(); toast(`Added ${id}`);
   };
 }));
 
-$('tbl').querySelectorAll('th').forEach(th => th.addEventListener('click', () => { if (F.sort === th.dataset.k) F.dir *= -1; else { F.sort = th.dataset.k; F.dir = 1; } renderTable(); }));
-function bindOpen(){ document.querySelectorAll('[data-open]').forEach(el => { if (el._b) return; el._b = 1; el.addEventListener('click', e => { if (e.target.closest('select')) return; openTask(el.dataset.open); }); el.addEventListener('keydown', e => { if (e.key === 'Enter' && el.tagName !== 'BUTTON') openTask(el.dataset.open); }); }); }
+function bindOpen(){
+  document.querySelectorAll('[data-open]').forEach(el => {
+    if (el._b) return;
+    el._b = 1;
+    el.addEventListener('click', e => { if (e.target.closest('select')) return; openTask(el.dataset.open); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && el.tagName !== 'BUTTON') openTask(el.dataset.open); });
+  });
+}
 function setStatus(id, s){
   const t = TASKS.get(id); if (!t || t.status === s) return;
   const patch = {status: s};
@@ -680,83 +1969,287 @@ function setStatus(id, s){
   saveTask(id, patch, `Status: ${t.status} → ${s}`);
 }
 
-/* drawer */
-let openId = null;
+/* ADO / Jira Work Item Inspector Drawer */
+let openId = null, actTab = 'all';
 function openTask(id, refresh){
   const t = TASKS.get(id); if (!t) return;
   openId = id;
   const dis = canWrite ? '' : ' disabled';
-  const thread = COMMENTS.filter(c => c.task === id).slice().sort((a,b) => a.at < b.at ? -1 : 1);
+  const tp = typeOf(t), pr = prioOf(t), tags = tagsOf(t);
+  const allThread = COMMENTS.filter(c => c.task === id).slice().sort((a,b) => a.at < b.at ? -1 : 1);
+  const thread = actTab === 'comments' ? allThread.filter(c => c.kind !== 'status') : actTab === 'history' ? allThread.filter(c => c.kind === 'status') : allThread;
   const keepDraft = refresh ? ($('cmt')?.value || '') : '';
-  $('dh').innerHTML = `<div class="small muted">${esc(t.id)} · ${esc(t.stage)} ${esc(stageName(t.stage))} · ${esc(t.repo)}</div><h2 style="margin:4px 0 0;font-size:19px">${esc(t.task)}</h2>`;
-  $('db').innerHTML = `
-    <div class="fields">
-      <label>Status<select id="fStatus"${dis}>${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
-      <label>% complete<span class="range"><input type="range" id="fPct" min="0" max="100" step="5" value="${t.status === 'Done' ? 100 : (+t.pct || 0)}"${dis}><b id="pctV">${t.status === 'Done' ? 100 : (+t.pct || 0)}%</b></span></label>
-      <label>Owner<select id="fOwner"${dis}><option value="">Unassigned</option>${PEOPLE.map(p => `<option${p === t.owner ? ' selected' : ''}>${p}</option>`).join('')}${t.owner && !PEOPLE.includes(t.owner) ? `<option selected>${esc(t.owner)}</option>` : ''}</select></label>
-      <label>Reviewer<select id="fRev"${dis}><option value="">None</option>${PEOPLE.map(p => `<option${p === t.reviewer ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+
+  $('dtop').innerHTML = `
+    ${typeBadge(tp)}
+    <span class="id" style="font-size:13px">${esc(t.id)}</span>
+    <span class="small muted">#${esc(wiNumOf(t))}</span>
+    <button class="btn ghost sm" id="copyId" title="Copy ID">Copy key</button>
+    <span class="sp"></span>
+    ${canWrite ? `<button class="btn sm" id="cloneT" title="Clone with new auto-assigned ID">Clone</button>` : ''}
+    ${canWrite ? `<button class="btn ghost sm" id="delT" style="color:var(--bad)">Delete</button>` : ''}
+    <button class="iconbtn" id="dclose2" aria-label="Close">✕</button>`;
+
+  $('dh').innerHTML = `
+    <div class="small muted" style="margin-bottom:6px">${esc(t.stage)} · ${esc(stageName(t.stage))} · ${esc(t.repo)}</div>
+    <input class="title-edit" id="fTitle" value="${esc(t.task)}"${dis} aria-label="Work item title">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
+      <select id="fStatus"${dis} style="min-height:30px;font-weight:600">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>
+      <span class="st ${SCLS[t.status]}">${esc(t.status)}</span>
+      <span class="range" style="min-width:170px;margin-left:8px"><input type="range" id="fPct" min="0" max="100" step="5" value="${t.status === 'Done' ? 100 : (+t.pct || 0)}"${dis}><b id="pctV" class="small">${t.status === 'Done' ? 100 : (+t.pct || 0)}%</b></span>
+    </div>`;
+
+  const depIds = String(t.depends || '').split(/[\s,;]+/).filter(Boolean);
+  $('dmain').innerHTML = `
+    <label style="display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:14px">
+      Deliverable / Acceptance Criteria
+      <input type="text" id="fDel" value="${esc(t.deliverable || '')}" placeholder="What is demonstrable when Done?"${dis}>
+    </label>
+    <label style="display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:14px">
+      Description &amp; Notes (synced to Excel col R)
+      <textarea id="fNotes" placeholder="Add implementation details, links, or blockers…"${dis}>${esc(t.notes || '')}</textarea>
+    </label>
+    <div style="margin-bottom:18px">
+      <div style="font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:5px">Linked Dependencies (Depends on)</div>
+      <input type="text" id="fDep" value="${esc(t.depends || '')}" placeholder="Comma-separated IDs e.g. FE-0.1, BE-0.1"${dis} style="width:100%">
+      ${depIds.length ? `<div class="dep-list">${depIds.map(d => {
+        const dt = TASKS.get(d);
+        return dt ? `<button class="dep-chip" data-jump="${esc(d)}">${typeBadge(typeOf(dt))} <span class="id">${esc(d)}</span> <span class="st ${SCLS[dt.status]}">${esc(dt.status)}</span></button>` : `<span class="dep-chip muted">${esc(d)} (unknown)</span>`;
+      }).join('')}</div>` : ''}
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+      <h2 style="margin:0">Activity</h2>
+      <div class="tabs-sm" id="actTabs">
+        <button data-tab="all" class="${actTab==='all'?'on':''}">All (${allThread.length})</button>
+        <button data-tab="comments" class="${actTab==='comments'?'on':''}">Comments (${allThread.filter(c=>c.kind!=='status').length})</button>
+        <button data-tab="history" class="${actTab==='history'?'on':''}">History (${allThread.filter(c=>c.kind==='status').length})</button>
+      </div>
+    </div>
+    ${canWrite ? `<textarea id="cmt" placeholder="Add a comment (PR link, progress, blocker)… Ctrl+Enter to post">${esc(keepDraft)}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri sm" id="cmtOk">Save comment</button></div>` : ''}
+    <ul class="thread">${thread.length ? thread.map(c => `<li class="${c.kind === 'status' ? 'sys' : ''}">${avatar(nameOf(c))}<div><div class="who">${esc(nameOf(c))}<span>${ago(c.at)}</span></div><div class="tx">${esc(c.text)}</div></div></li>`).join('') : '<li style="display:block" class="muted small">No entries in this tab.</li>'}</ul>`;
+
+  $('dside').innerHTML = `
+    <div class="side-box">
+      <label>Work Item Type
+        <select id="fType"${dis}>${TYPES.map(x => `<option${x === tp ? ' selected' : ''}>${x}</option>`).join('')}</select>
+      </label>
+      <label>Assignee
+        <select id="fOwner"${dis}><option value="">Unassigned</option>${PEOPLE.map(p => `<option${p === t.owner ? ' selected' : ''}>${p}</option>`).join('')}${t.owner && !PEOPLE.includes(t.owner) ? `<option selected>${esc(t.owner)}</option>` : ''}</select>
+      </label>
+      <label>Reviewer
+        <select id="fRev"${dis}><option value="">None</option>${PEOPLE.map(p => `<option${p === t.reviewer ? ' selected' : ''}>${p}</option>`).join('')}</select>
+      </label>
+      <label>Priority
+        <select id="fPrio"${dis}>${PRIORITIES.map(p => `<option${p === pr ? ' selected' : ''}>${p}</option>`).join('')}</select>
+      </label>
+      <label>Story Points
+        <input type="number" id="fPts" min="0" max="20" value="${+t.points || 0}"${dis}>
+        <div class="pts-chips" id="ptsChips">${[1,2,3,5,8].map(n => `<button type="button" class="${+t.points===n?'on':''}" data-pt="${n}"${dis}>${n}</button>`).join('')}</div>
+      </label>
+      <label>Sprint / Stage
+        <select id="fStage"${dis}>${stageIds().map(s => `<option value="${esc(s)}"${s === t.stage ? ' selected' : ''}>${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select>
+      </label>
+      <label>Repo / Area
+        <select id="fRepo"${dis}>${REPOS.map(r => `<option${r === t.repo ? ' selected' : ''}>${r}</option>`).join('')}</select>
+      </label>
+      <div>
+        <div style="font-size:12px;color:var(--ink2);font-weight:600;margin-bottom:5px">Tags / Labels</div>
+        <div class="tag-wrap">${tags.map(g => `<span class="tag-rm">${esc(g)}${canWrite ? `<button type="button" data-rmtag="${esc(g)}" aria-label="Remove ${esc(g)}">×</button>` : ''}</span>`).join('')}</div>
+        ${canWrite ? `<input type="text" id="addTag" placeholder="+ Add tag (Enter)" style="margin-top:6px;width:100%">` : ''}
+      </div>
+      <label>Planned start<input type="date" id="fStart" value="${esc(t.start || '')}"${dis}></label>
       <label>Planned end<input type="date" id="fEnd" value="${esc(t.end || '')}"${dis}></label>
       <label>Actual end<input type="date" id="fAct" value="${esc(t.actual_end || '')}"${dis}></label>
-      <label>Points<input type="number" id="fPts" min="0" max="20" value="${+t.points || 0}"${dis}></label>
-      <label>Depends on<input type="text" id="fDep" value="${esc(t.depends || '')}"${dis}></label>
-      <label class="full">Deliverable<input type="text" id="fDel" value="${esc(t.deliverable || '')}"${dis}></label>
-      <label class="full">Excel Notes (synced to Workbook col R)<textarea id="fNotes"${dis} placeholder="Summary note or blocker shown in Excel Notes column…">${esc(t.notes || '')}</textarea></label>
-    </div>
-    <p class="small muted" style="margin:10px 0 0">Planned ${fmt(t.start)} – ${fmt(t.end)}${overdue(t) ? ' · <span class="od">overdue</span>' : ''}${t.updated_at ? ` · last change ${ago(t.updated_at)}${t.updated_by ? ' by ' + esc(names[t.updated_by] || 'someone') : t.updated_by_name ? ' by ' + esc(t.updated_by_name) : ''}` : ''}</p>
-    <h2 style="margin-top:22px">Comments and history</h2>
-    ${canWrite ? `<textarea id="cmt" placeholder="Add a comment: progress, a PR link, why it is blocked…">${esc(keepDraft)}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" id="cmtOk">Comment</button>${canWrite ? '<span style="flex:1"></span><button class="btn ghost" id="delT" style="color:var(--bad)">Delete task</button>' : ''}</div>` : ''}
-    <ul class="thread">${thread.length ? thread.map(c => `<li class="${c.kind === 'status' ? 'sys' : ''}">${avatar(nameOf(c))}<div><div class="who">${esc(nameOf(c))}<span>${ago(c.at)}</span></div><div class="tx">${esc(c.text)}</div></div></li>`).join('') : '<li style="display:block" class="muted small">No comments yet.</li>'}</ul>`;
-  if (!refresh) { $('drawer').classList.add('open'); $('scrim').classList.add('open'); $('drawer').setAttribute('aria-hidden','false'); $('dclose').focus(); }
+      <div class="small muted" style="border-top:1px solid var(--line);padding-top:10px;line-height:1.5">
+        <div>Key: <span class="id">${esc(t.id)}</span> (#${esc(wiNumOf(t))})</div>
+        ${t.created_at ? `<div>Created ${ago(t.created_at)}</div>` : ''}
+        ${t.updated_at ? `<div>Updated ${ago(t.updated_at)}${t.updated_by ? ' by ' + esc(names[t.updated_by] || 'someone') : t.updated_by_name ? ' by ' + esc(t.updated_by_name) : ''}</div>` : ''}
+      </div>
+    </div>`;
+
+  if (!refresh) { $('drawer').classList.add('open'); $('scrim').classList.add('open'); $('drawer').setAttribute('aria-hidden','false'); }
+  $('dclose2').onclick = closeDrawer;
+  $('copyId').onclick = async () => { try { await navigator.clipboard.writeText(t.id); toast('Copied ' + t.id); } catch(e){ toast(t.id); } };
+  $('actTabs').querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { actTab = b.dataset.tab; openTask(id, true); }));
+  $('dmain').querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => openTask(b.dataset.jump)));
+
   if (!canWrite) return;
-  const on = (id2, ev, fn) => $(id2).addEventListener(ev, fn);
+  const on = (elId, ev, fn) => $(elId)?.addEventListener(ev, fn);
+  on('fTitle','change', e => { const v = e.target.value.trim(); if (v && v !== t.task) saveTask(id, {task: v}, 'Updated title'); });
   on('fStatus','change', e => setStatus(id, e.target.value));
   on('fPct','input', e => $('pctV').textContent = e.target.value + '%');
   on('fPct','change', e => { const v = +e.target.value; const p = {pct: v}; if (v > 0 && t.status === 'Not started') p.status = 'In progress'; saveTask(id, p); });
-  on('fOwner','change', e => saveTask(id, {owner: e.target.value}, `Owner: ${t.owner || 'Unassigned'} → ${e.target.value || 'Unassigned'}`));
+  on('fType','change', e => saveTask(id, {type: e.target.value}, `Type: ${tp} → ${e.target.value}`));
+  on('fOwner','change', e => saveTask(id, {owner: e.target.value}, `Assignee: ${t.owner || 'Unassigned'} → ${e.target.value || 'Unassigned'}`));
   on('fRev','change', e => saveTask(id, {reviewer: e.target.value}));
+  on('fPrio','change', e => saveTask(id, {priority: e.target.value}, `Priority: ${pr} → ${e.target.value}`));
+  on('fPts','change', e => saveTask(id, {points: Math.max(0, +e.target.value || 0)}));
+  $('ptsChips').querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => saveTask(id, {points: +b.dataset.pt})));
+  on('fStage','change', e => saveTask(id, {stage: e.target.value}, `Sprint: ${t.stage} → ${e.target.value}`));
+  on('fRepo','change', e => saveTask(id, {repo: e.target.value}, `Repo: ${t.repo} → ${e.target.value}`));
+  on('fStart','change', e => saveTask(id, {start: e.target.value}));
   on('fEnd','change', e => saveTask(id, {end: e.target.value}, `Planned end moved to ${fmt(e.target.value)}`));
   on('fAct','change', e => saveTask(id, {actual_end: e.target.value}));
-  on('fPts','change', e => saveTask(id, {points: Math.max(0, +e.target.value || 0)}));
   on('fDep','change', e => saveTask(id, {depends: e.target.value.trim()}));
   on('fDel','change', e => saveTask(id, {deliverable: e.target.value.trim()}));
   on('fNotes','change', e => saveTask(id, {notes: e.target.value.trim()}));
-  on('cmtOk','click', () => { const v = $('cmt').value.trim(); if (!v) return; $('cmt').value = ''; addComment(id, v.slice(0, 4000)); });
-  on('delT','click', () => modal(`<h2>Delete ${esc(id)}?</h2><p>The task disappears for everyone. Its comments stay in the history.</p><div class="toolbar"><button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mYes" style="background:var(--bad);border-color:var(--bad)">Delete</button></div>`, () => { $('mNo').onclick = closeModal; $('mYes').onclick = () => { closeModal(); deleteTask(id); }; }));
+  $('dside').querySelectorAll('[data-rmtag]').forEach(b => b.addEventListener('click', () => {
+    saveTask(id, {tags: tags.filter(x => x !== b.dataset.rmtag)});
+  }));
+  on('addTag','keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const g = e.target.value.trim().toLowerCase().replace(/\s+/g,'-');
+      if (g && !tags.includes(g)) saveTask(id, {tags: tags.concat(g)});
+    }
+  });
+  const postCmt = () => { const v = $('cmt').value.trim(); if (!v) return; $('cmt').value = ''; addComment(id, v.slice(0, 4000)); };
+  on('cmtOk','click', postCmt);
+  on('cmt','keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') postCmt(); });
+  on('cloneT','click', async () => {
+    const cloned = await createTask({
+      task: `${t.task} (copy)`,
+      stage: t.stage,
+      repo: t.repo,
+      type: tp,
+      priority: pr,
+      owner: t.owner || '',
+      reviewer: t.reviewer || '',
+      points: +t.points || 0,
+      start: t.start || today(),
+      end: t.end || '',
+      status: 'Not started',
+      pct: 0,
+      depends: t.depends || '',
+      deliverable: t.deliverable || '',
+      notes: t.notes || '',
+      tags: [...tags]
+    });
+    openTask(cloned.id);
+  });
+  on('delT','click', () => modal(`<h2>Delete ${esc(id)}?</h2><p class="small muted">This removes work item <b>${esc(id)}</b> for everyone.</p><div class="toolbar"><button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mYes" style="background:var(--bad);border-color:var(--bad)">Delete</button></div>`, () => { $('mNo').onclick = closeModal; $('mYes').onclick = () => { closeModal(); deleteTask(id); }; }));
 }
-function closeDrawer(){ openId = null; $('drawer').classList.remove('open'); $('scrim').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true'); }
-$('dclose').addEventListener('click', closeDrawer); $('scrim').addEventListener('click', closeDrawer);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
+function closeDrawer(){
+  openId = null;
+  $('drawer').classList.remove('open');
+  $('sidebar').classList.remove('open');
+  $('scrim').classList.remove('open');
+  $('drawer').setAttribute('aria-hidden','true');
+}
+$('scrim').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeDrawer(); }
+  if (e.target.matches('input,textarea,select')) return;
+  if (e.key === '/') { e.preventDefault(); $('gSearch').focus(); }
+  if ((e.key === 'c' || e.key === 'C') && canWrite) { e.preventDefault(); openCreateModal(); }
+});
 
-/* modal, add, export */
+/* Modal & Auto-ID Create Work Item (ADO / Jira style) */
 function modal(html, after){ $('mbox').innerHTML = html; $('modal').classList.add('open'); after && after(); }
 function closeModal(){ $('modal').classList.remove('open'); }
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
-$('addBtn').addEventListener('click', () => modal(`<h2>New task</h2><div class="fields" style="margin-top:12px">
-  <label>Task ID<input type="text" id="nId" placeholder="e.g. FE-2.4"></label>
-  <label>Stage<select id="nStage">${stageIds().map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
-  <label class="full">Task<input type="text" id="nTask"></label>
-  <label>Repo<select id="nRepo">${REPOS.map(r => `<option>${r}</option>`).join('')}</select></label>
-  <label>Owner<select id="nOwner"><option value="">Unassigned</option>${PEOPLE.map(p => `<option>${p}</option>`).join('')}</select></label>
-  <label>Points<input type="number" id="nPts" value="2" min="0" max="20"></label>
-  <label>Planned end<input type="date" id="nEnd"></label></div>
-  <p class="small" id="nErr" style="color:var(--bad)"></p><div class="toolbar"><button class="btn" id="nNo">Cancel</button><button class="btn pri" id="nOk">Add task</button></div>`, () => {
-  $('nNo').onclick = closeModal;
-  $('nOk').onclick = () => {
-    const id = $('nId').value.trim().replace(/\s+/g,'-'), task = $('nTask').value.trim();
-    if (!/^[A-Za-z0-9._-]{2,40}$/.test(id)) return $('nErr').textContent = 'Use letters, digits, dot, dash or underscore for the ID.';
-    if (TASKS.has(id)) return $('nErr').textContent = 'That ID already exists.';
-    if (!task) return $('nErr').textContent = 'Describe the task.';
-    const st = STAGES.find(s => s.id === $('nStage').value) || {};
-    createTask({id, task, stage: $('nStage').value, repo: $('nRepo').value, owner: $('nOwner').value, reviewer: '', points: +$('nPts').value || 0, start: st.start || today(), end: $('nEnd').value || st.end || '', status: 'Not started', pct: 0, depends: '', deliverable: '', notes: ''});
-    closeModal(); openTask(id);
-  };
-}));
-function toCSV(){ const cols = ['id','stage','task','repo','owner','reviewer','points','start','end','status','pct','actual_end','depends','deliverable','notes']; const q2 = v => '"' + String(v ?? '').replace(/"/g,'""') + '"'; return cols.join(',') + '\n' + all().map(t => cols.map(c => q2(t[c])).join(',')).join('\n'); }
-function toJSON(){ return JSON.stringify({tasks: all().map(t => { const o = {...t}; ['nc','updated_by','order'].forEach(k => delete o[k]); return o; })}, null, 1) + '\n'; }
+
+function openCreateModal(prefill = {}){
+  const defStage = prefill.stage || F.stage || (STAGES.find(s => s.end >= today()) || STAGES[0] || {}).id || 'S0';
+  const defRepo = prefill.repo || F.repo || 'Frontend';
+  const defOwner = prefill.owner || (F.owner && F.owner !== 'Unassigned' ? F.owner : '');
+  const defType = prefill.type || F.type || 'Task';
+  const defPrio = prefill.priority || F.priority || 'Medium';
+  const defStObj = STAGES.find(s => s.id === defStage) || {};
+
+  modal(`
+    <h2 style="margin-bottom:4px">Create work item</h2>
+    <p class="small muted" style="margin:0">ID and work item number are assigned automatically like Azure DevOps &amp; Jira.</p>
+    <div class="autoid-bar">
+      <span id="nTypeIc">${typeBadge(defType)}</span>
+      <span class="id" id="nAutoId">${esc(nextTaskId(defRepo, defStage))}</span>
+      <span class="small muted">#${nextWiNum()}</span>
+      <span class="sp"></span>
+      <span class="small muted">Auto-assigned on create</span>
+    </div>
+    <div class="fields" style="margin-top:12px">
+      <label>Work Item Type<select id="nType">${TYPES.map(t => `<option${t === defType ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Priority<select id="nPrio">${PRIORITIES.map(p => `<option${p === defPrio ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+      <label class="full">Summary / Title<input type="text" id="nTask" placeholder="Short action-oriented title…"></label>
+      <label>Sprint / Stage<select id="nStage">${stageIds().map(s => `<option value="${esc(s)}"${s === defStage ? ' selected' : ''}>${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select></label>
+      <label>Repo / Area<select id="nRepo">${REPOS.map(r => `<option${r === defRepo ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
+      <label>Assignee<select id="nOwner"><option value="">Unassigned</option>${PEOPLE.map(p => `<option${p === defOwner ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+      <label>Story Points<input type="number" id="nPts" value="2" min="0" max="20"></label>
+      <label>Planned end<input type="date" id="nEnd" value="${esc(defStObj.end || '')}"></label>
+      <label>Depends on<input type="text" id="nDep" placeholder="e.g. FE-0.1"></label>
+      <label class="full">Deliverable / Acceptance Criteria<input type="text" id="nDel" placeholder="What can be demoed when done?"></label>
+      <label class="full">Description / Notes<textarea id="nNotes" placeholder="Optional context, links, acceptance notes…" style="min-height:64px"></textarea></label>
+    </div>
+    <p class="small" id="nErr" style="color:var(--bad);margin:8px 0 0"></p>
+    <div class="toolbar" style="margin-top:14px;margin-bottom:0;justify-content:flex-end">
+      <button class="btn" id="nNo">Cancel</button>
+      <button class="btn pri" id="nOk">Create work item</button>
+    </div>`, () => {
+      const updatePreview = () => {
+        $('nAutoId').textContent = nextTaskId($('nRepo').value, $('nStage').value);
+        $('nTypeIc').innerHTML = typeBadge($('nType').value);
+      };
+      $('nRepo').addEventListener('change', updatePreview);
+      $('nStage').addEventListener('change', () => {
+        updatePreview();
+        const st = STAGES.find(s => s.id === $('nStage').value);
+        if (st && st.end) $('nEnd').value = st.end;
+      });
+      $('nType').addEventListener('change', updatePreview);
+      $('nTask').focus();
+      $('nNo').onclick = closeModal;
+      const submit = async () => {
+        const task = $('nTask').value.trim();
+        if (!task) { $('nErr').textContent = 'Enter a summary/title for the work item.'; $('nTask').focus(); return; }
+        const stage = $('nStage').value, repo = $('nRepo').value;
+        const st = STAGES.find(s => s.id === stage) || {};
+        const created = await createTask({
+          id: nextTaskId(repo, stage),
+          wi: nextWiNum(),
+          task,
+          stage,
+          repo,
+          type: $('nType').value,
+          priority: $('nPrio').value,
+          owner: $('nOwner').value,
+          reviewer: '',
+          points: +$('nPts').value || 0,
+          start: st.start || today(),
+          end: $('nEnd').value || st.end || '',
+          status: 'Not started',
+          pct: 0,
+          depends: $('nDep').value.trim(),
+          deliverable: $('nDel').value.trim(),
+          notes: $('nNotes').value.trim(),
+          tags: []
+        });
+        closeModal();
+        openTask(created.id);
+      };
+      $('nOk').onclick = submit;
+      $('nTask').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    });
+}
+$('addBtn').addEventListener('click', () => openCreateModal());
+
+/* export & links */
+function toCSV(){
+  const cols = ['id','wi','type','priority','stage','task','repo','owner','reviewer','points','start','end','status','pct','actual_end','depends','deliverable','notes'];
+  const q2 = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  return cols.join(',') + '\n' + all().map(t => cols.map(c => q2(c === 'type' ? typeOf(t) : c === 'priority' ? prioOf(t) : c === 'wi' ? wiNumOf(t) : t[c])).join(',')).join('\n');
+}
+function toJSON(){
+  return JSON.stringify({tasks: all().map(t => {
+    const o = {...t};
+    ['nc','updated_by','order'].forEach(k => delete o[k]);
+    return o;
+  })}, null, 1) + '\n';
+}
 $('expBtn').addEventListener('click', () => {
   const cfg = ghCfg();
   const repoUrl = `https://github.com/${cfg.repo}`;
-  modal(`<h2>Export & Project Links</h2>
+  modal(`<h2>Export &amp; Project Links</h2>
     <p class="small muted">Quick links to the synced Excel workbook, GitHub Wiki, Team Guide, and raw JSON.</p>
     <div class="toolbar">
       <a class="btn pri" href="exports/CIP_Project_Tracker.xlsx" download>Download Excel (.xlsx)</a>
@@ -773,17 +2266,35 @@ $('expBtn').addEventListener('click', () => {
     </div><pre id="eP"></pre>`, () => {
     $('eP').textContent = toJSON().slice(0, 4000) + '\n…';
     const cp = async (txt, b) => { try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch(e){ $('eP').textContent = txt; b.textContent = 'Select below'; } };
-    $('cJ').onclick = e => cp(toJSON(), e.target); $('cC').onclick = e => cp(toCSV(), e.target); $('eNo').onclick = closeModal;
+    $('cJ').onclick = e => cp(toJSON(), e.target);
+    $('cC').onclick = e => cp(toCSV(), e.target);
+    $('eNo').onclick = closeModal;
     $('dJ').href = URL.createObjectURL(new Blob([toJSON()], {type:'application/json'}));
     $('rst').onclick = () => { closeModal(); discardLocal(); };
   });
 });
 
 /* routing */
-function route(){ const h = location.hash.slice(1); view = ['overview','board','table','risks'].includes(h) ? h : 'overview';
+function route(){
+  const raw = location.hash.slice(1);
+  const [h, sub] = raw.split('/');
+  view = ['overview','team','board','backlog','table','risks'].includes(h) ? h : 'overview';
+  if (view === 'team') {
+    const who = sub ? decodeURIComponent(sub) : 'all';
+    if (who === 'all' || PEOPLE.includes(who)) teamFocus = who;
+    teamTaskFilter = 'all';
+  }
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('hide', v.id !== 'v-' + view));
-  document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === view)); document.querySelectorAll('.nav a[aria-current]').forEach(a => a.setAttribute('aria-current','page'));
-  if (view !== 'overview') { $('fb').innerHTML = ''; $('ft').innerHTML = ''; } render(); }
+  document.querySelectorAll('#snav a').forEach(a => {
+    const cur = a.dataset.v === view;
+    a.toggleAttribute('aria-current', cur);
+    if (cur) a.setAttribute('aria-current','page');
+  });
+  $('sidebar').classList.remove('open');
+  if (!openId) $('scrim').classList.remove('open');
+  if (view !== 'board' && view !== 'backlog' && view !== 'table') { $('fb').innerHTML = ''; $('fbl').innerHTML = ''; $('ft').innerHTML = ''; }
+  render();
+}
 addEventListener('hashchange', route); route();
 
 /* start */

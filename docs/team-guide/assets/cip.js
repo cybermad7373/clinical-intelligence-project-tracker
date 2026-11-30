@@ -14,8 +14,9 @@
       ["09-platform-catalogue.html", "Platform catalogue (16 servers)"],
     ]],
     ["Delivery", [
+      ["../../index.html#overview", "Common Team Dashboard", true],
+      ["../../index.html#team", "Team & Profiles (3)", true],
       ["03-delivery-plan.html", "Delivery plan"],
-      [TRACKER_URL, "Project tracker (live)", true],
       ["04-tasks-ruthravarshan.html", "Tasks: Ruthravarshan"],
       ["05-tasks-gopikasri.html", "Tasks: Gopikasri"],
       ["06-tasks-dharshini.html", "Tasks: Dharshini"],
