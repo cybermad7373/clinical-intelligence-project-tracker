@@ -3,387 +3,366 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CIP Boards · Project Tracker</title>
+<title>CIP · Project Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/*
-ADO Boards + Jira style replica for CIP (Clinical Intelligence Platform)
-Synced across GitHub, Excel, Wiki, and live/local UI.
-*/
 :root{
   color-scheme:light dark;
-  --accent:#0078d4;
-  --acc-ink:#fff;
-  --bg:light-dark(#ffffff,#11161c);
-  --bg2:light-dark(#f4f5f7,#171d24);
-  --bg3:light-dark(#ebecf0,#202832);
-  --ink:light-dark(#172b4d,#e6edf3);
-  --ink2:light-dark(#42526e,#9fb0c2);
-  --ink3:light-dark(#6b778c,#7d8d9e);
-  --line:light-dark(#dfe1e6,#2a3441);
-  --line2:light-dark(#c1c7d0,#3b4757);
-  --acc-soft:color-mix(in srgb,var(--accent) 11%,var(--bg));
-  --acc-mid:color-mix(in srgb,var(--accent) 26%,var(--bg));
-  --acc-text:color-mix(in srgb,var(--accent) 82%,var(--ink));
-  --ok:light-dark(#1f845a,#4bce97);
-  --warn:light-dark(#b65c02,#f5cd47);
-  --bad:light-dark(#c9372c,#f87168);
-  --info:light-dark(#0c66e4,#579dff);
-  --purple:light-dark(#6e5dc6,#9f8fef);
+  --accent:#2563eb;
+  --acc-ink:#ffffff;
+  --bg:light-dark(#ffffff,#0b0d10);
+  --bg2:light-dark(#f9fafb,#111418);
+  --bg3:light-dark(#f3f4f6,#181c22);
+  --ink:light-dark(#111827,#f3f4f6);
+  --ink2:light-dark(#4b5563,#9ca3af);
+  --ink3:light-dark(#6b7280,#6b7280);
+  --line:light-dark(#e5e7eb,#1f242c);
+  --line2:light-dark(#d1d5db,#2d3440);
+  --acc-soft:color-mix(in srgb,var(--accent) 8%,var(--bg));
+  --acc-mid:color-mix(in srgb,var(--accent) 20%,var(--bg));
+  --acc-text:color-mix(in srgb,var(--accent) 84%,var(--ink));
+  --ok:light-dark(#15803d,#4ade80);
+  --warn:light-dark(#b45309,#fbbf24);
+  --bad:light-dark(#b91c1c,#f87171);
+  --info:light-dark(#1d4ed8,#60a5fa);
   --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
-  --shadow:0 4px 16px rgb(9 30 66/.12);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --r:6px;
+  --shadow:0 8px 24px rgb(0 0 0/.08);
 }
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark;--shadow:0 6px 24px rgb(0 0 0/.4)}
+:root[data-theme=dark]{color-scheme:dark;--shadow:0 12px 32px rgb(0 0 0/.45)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg2);color:var(--ink);font:14px/1.45 var(--sans);overflow-x:clip}
+body{margin:0;background:var(--bg2);color:var(--ink);font:13.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* Top header bar */
-.topbar{position:sticky;top:0;z-index:40;height:52px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px}
-.brand{display:flex;gap:9px;align-items:center;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
-.brand small{font-weight:500;color:var(--ink3);font-size:12.5px}
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:40;height:48px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 16px}
+.brand{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px;letter-spacing:-.01em;white-space:nowrap}
+.brand small{font-weight:400;color:var(--ink3);font-size:12.5px}
 .navbtn-mob{display:none}
-.search-global{position:relative;flex:0 1 300px;margin-left:6px}
-.search-global input{width:100%;height:34px;min-height:34px;padding:0 28px 0 30px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);font-size:13.5px}
-.search-global input:focus{background:var(--bg);border-color:var(--accent)}
+.search-global{position:relative;flex:0 1 280px;margin-left:12px}
+.search-global input{width:100%;height:30px;min-height:30px;padding:0 26px 0 28px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg2);font-size:12.5px;transition:border-color .12s,background .12s}
+.search-global input:focus{background:var(--bg);border-color:var(--line2);outline:none}
 .search-global .s-ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
-.search-global kbd{position:absolute;right:7px;top:50%;transform:translateY(-50%);font:500 11px var(--mono);color:var(--ink3);border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--bg)}
+.search-global kbd{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:500 10.5px var(--mono);color:var(--ink3);border:1px solid var(--line);border-radius:3px;padding:0 4px;background:var(--bg)}
 .sp{flex:1}
-.mode{font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap;cursor:pointer}
-.mode:hover{background:var(--bg3);border-color:var(--line2)}
-.mode i{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
-.mode.live i{background:var(--ok)}
-.mode.dirty i{background:var(--warn)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);font-weight:500;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--ink);text-decoration:none}
+
+/* Buttons & Controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 11px;border-radius:var(--r);border:1px solid var(--line2);background:var(--bg);font-weight:500;font-size:12.5px;cursor:pointer;white-space:nowrap;color:var(--ink);text-decoration:none;transition:background .1s,border-color .1s}
 .btn:hover{background:var(--bg3)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--acc-ink);font-weight:600}
-.btn.pri:hover{filter:brightness(.94)}
-.btn.ghost{border-color:transparent;background:transparent}
-.btn.ghost:hover{background:var(--bg3)}
-.btn.sm{min-height:28px;padding:0 9px;font-size:12.5px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--acc-ink);font-weight:500}
+.btn.pri:hover{filter:brightness(.93)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn.ghost:hover{background:var(--bg3);color:var(--ink)}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
 .btn:disabled{opacity:.45;cursor:default}
-.iconbtn{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;color:var(--ink2)}
+.iconbtn{width:30px;height:30px;display:inline-grid;place-items:center;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);cursor:pointer;color:var(--ink2)}
 .iconbtn:hover{background:var(--bg3);color:var(--ink)}
 
-/* Shell: Left Sidebar + Main */
-.shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:calc(100vh - 52px)}
-.sidebar{background:var(--bg);border-right:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto}
-.proj-card{display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.proj-badge{width:30px;height:30px;border-radius:7px;background:var(--accent);color:var(--acc-ink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-.proj-card b{display:block;font-size:13.5px;line-height:1.2}
+.mode{font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 9px;border-radius:var(--r);background:var(--bg);border:1px solid var(--line);white-space:nowrap;cursor:pointer}
+.mode:hover{background:var(--bg2);border-color:var(--line2)}
+.mode i{width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+.mode.live i{background:var(--ok)}
+.mode.dirty i{background:var(--warn)}
+
+.prof-pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 9px 0 6px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap}
+.prof-pill:hover{background:var(--bg2);border-color:var(--line2)}
+.prof-pill .av{width:19px;height:19px;font-size:9px}
+.prof-pill .caret{font-size:10px;color:var(--ink3)}
+
+/* App Shell */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 48px)}
+.sidebar{background:var(--bg);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:48px;height:calc(100vh - 48px);overflow-y:auto}
+.proj-card{display:flex;align-items:center;gap:9px;padding:4px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.proj-badge{width:24px;height:24px;border-radius:5px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:11px;letter-spacing:.02em;flex:none}
+.proj-card b{display:block;font-size:13px;font-weight:600;line-height:1.2}
 .proj-card span{font-size:11.5px;color:var(--ink3)}
-.nav-sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);padding:10px 10px 4px}
-.snav{display:flex;flex-direction:column;gap:2px}
-.snav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:13.5px}
+.nav-sec{font-size:11px;font-weight:600;color:var(--ink3);padding:10px 8px 4px;letter-spacing:.01em}
+.snav{display:flex;flex-direction:column;gap:1px}
+.snav a{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:13px;transition:background .1s,color .1s}
+.snav a svg{flex:none;opacity:.72}
 .snav a:hover{background:var(--bg2);color:var(--ink)}
-.snav a[aria-current=page]{background:var(--acc-soft);color:var(--acc-text);font-weight:600}
-.snav a .cnt{margin-left:auto;font:500 11.5px var(--mono);color:var(--ink3);background:var(--bg2);padding:1px 6px;border-radius:99px}
-.snav a[aria-current=page] .cnt{background:var(--acc-mid);color:var(--acc-text)}
-.side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);padding-inline:8px}
+.snav a[aria-current=page]{background:var(--bg3);color:var(--ink);font-weight:600}
+.snav a[aria-current=page] svg{opacity:1;color:var(--accent)}
+.snav a .cnt{margin-left:auto;font:500 11px var(--mono);color:var(--ink3);font-variant-numeric:tabular-nums}
+.side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3);padding-inline:8px;line-height:1.5}
 
-main{padding:20px 24px 72px;min-width:0}
-.page-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
-.crumbs{font-size:12.5px;color:var(--ink3);margin-bottom:4px}
-h1{font-size:22px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
-h2{font-size:15.5px;margin:0 0 10px;font-weight:600}
-.lede{color:var(--ink2);margin:4px 0 0;font-size:13.5px;max-width:78ch}
-.banner{border:1px solid var(--line);border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--bg));border-radius:6px;padding:9px 13px;margin-bottom:14px;font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.banner.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+main{padding:24px 28px 64px;min-width:0;max-width:1400px}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.crumbs{font-size:12px;color:var(--ink3);margin-bottom:4px}
+h1{font-size:20px;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:14px;margin:0 0 10px;font-weight:600;letter-spacing:-.01em}
+.lede{color:var(--ink2);margin:4px 0 0;font-size:13px;max-width:80ch}
+.head-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:12px;color:var(--ink3)}
+.head-meta b{color:var(--ink2);font-weight:500}
+.head-actions{display:flex;gap:8px;align-items:center}
 
-/* KPIs & Cards */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
-.kpi b{display:block;font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
-.kpi span{font-size:12.5px;color:var(--ink2)}
-.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}.kpi.ok b{color:var(--ok)}
-.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
-.card{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--bg)}
-.prog{display:grid;grid-template-columns:155px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
-.prog .tr{height:10px;border-radius:99px;background:var(--bg3);overflow:hidden;display:flex}
-.prog .tr i{display:block;height:100%}
-.prog .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12.5px;white-space:nowrap}
-.prog button{all:unset;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
-.prog button:hover{color:var(--acc-text);text-decoration:underline}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-bottom:8px}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.banner{border:1px solid var(--line);border-left:2px solid var(--warn);background:var(--bg);border-radius:var(--r);padding:9px 13px;margin-bottom:16px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+/* Unified Segmented Metric Strip */
+.stats-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border:1px solid var(--line);border-radius:var(--r);margin-bottom:18px;overflow:hidden}
+.stat-cell{padding:13px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.stat-cell:last-child{border-right:0}
+.stat-cell .k{font-size:11.5px;color:var(--ink3);font-weight:500;display:flex;align-items:center;gap:6px}
+.stat-cell .k i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.stat-cell b{font-size:21px;font-weight:600;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat-cell .sub{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+/* Grid & Flat Cards */
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 10px}
+.sec-head h2{margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card-hd h2{margin:0}
+
+/* Team Summary Cards (Minimal Enterprise) */
+.trio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.p-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;display:flex;flex-direction:column;gap:11px;transition:border-color .12s}
+.p-card:hover{border-color:var(--line2)}
+.p-card.is-me{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.p-top{display:flex;align-items:center;gap:10px}
+.p-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:11.5px;flex:none;border:1px solid transparent}
+.p-id{min-width:0;flex:1}
+.p-id .p-name{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.2}
+.p-id .p-role{font-size:11.5px;color:var(--ink3);margin-top:1px}
+.p-pct{font:600 13px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.p-prog-row{display:flex;flex-direction:column;gap:5px}
+.p-bar{height:4px;border-radius:99px;background:var(--bg3);overflow:hidden;display:flex}
+.p-bar i{display:block;height:100%}
+.p-prog-meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.p-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 0;font-size:12px}
+.p-metrics div{display:flex;align-items:baseline;gap:5px}
+.p-metrics b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p-metrics span{color:var(--ink3);font-size:11.5px}
+.p-next{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);cursor:pointer;padding:4px 6px;margin:-2px -6px;border-radius:4px}
+.p-next:hover{background:var(--bg2);color:var(--ink)}
+.p-next .lbl{font-size:11px;color:var(--ink3);flex:none}
+.p-next .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.p-foot{display:flex;gap:6px;margin-top:auto;padding-top:2px;align-items:center}
+.me-tag{font-size:10.5px;font-weight:500;padding:1px 6px;border-radius:4px;background:var(--acc-soft);color:var(--acc-text);border:1px solid var(--acc-mid)}
+
+/* Progress bars & Lists */
+.prog-row{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(90px,1.4fr) 96px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.prog-row:last-child{border-bottom:0;padding-bottom:0}
+.prog-row button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;min-width:0;color:var(--ink)}
+.prog-row button:hover .stg-name{color:var(--acc-text);text-decoration:underline}
+.prog-row .stg-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.prog-row .tr{height:5px;border-radius:99px;background:var(--bg3);overflow:hidden;display:flex}
+.prog-row .tr i{display:block;height:100%}
+.prog-row .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px;white-space:nowrap}
+
+.alloc-bar{height:8px;border-radius:4px;background:var(--bg3);overflow:hidden;display:flex;gap:1px;margin-bottom:12px}
+.alloc-bar i{display:block;height:100%}
+
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.list li:last-child{border-bottom:0}
-.list .when{margin-left:auto;color:var(--ink3);font-size:12px;white-space:nowrap}
+.list li{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.list li:last-child{border-bottom:0;padding-bottom:0}
+.list .when{margin-left:auto;color:var(--ink3);font-size:11.5px;white-space:nowrap}
 
-/* Badges, Work Item Types, Priority, Avatars */
-.id{font:600 12px var(--mono);color:var(--acc-text);white-space:nowrap}
-a.id,button.id{all:unset;cursor:pointer;font:600 12px var(--mono);color:var(--acc-text);white-space:nowrap}
-a.id:hover,button.id:hover{text-decoration:underline}
-.wi-ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;font-size:11px;font-weight:700;flex:none;color:#fff}
-.wi-Task{background:#0c66e4}
-.wi-Story{background:#1f845a}
-.wi-Bug{background:#c9372c}
-.wi-Spike{background:#6e5dc6}
-.prio{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.handoff-row{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer}
+.handoff-row:last-child{border-bottom:0}
+.handoff-row:hover{background:var(--bg2)}
+
+/* Keys, Icons, Status Indicators */
+.id{font:500 12px var(--mono);color:var(--ink2);white-space:nowrap}
+a.id,button.id{all:unset;cursor:pointer;font:500 12px var(--mono);color:var(--ink);white-space:nowrap}
+a.id:hover,button.id:hover{color:var(--acc-text);text-decoration:underline}
+.wi-ic{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none}
+.prio{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink2);white-space:nowrap}
 .prio-Critical{color:var(--bad)}
-.prio-High{color:#d95b00}
-.prio-Medium{color:var(--info)}
-.prio-Low{color:var(--ink3)}
-.st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap;text-transform:uppercase;letter-spacing:.02em}
-.st.ns{background:var(--bg3);color:var(--ink2)}
-.st.ip{background:color-mix(in srgb,var(--info) 16%,var(--bg));color:var(--info)}
-.st.bl{background:color-mix(in srgb,var(--bad) 15%,var(--bg));color:var(--bad)}
-.st.dn{background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok)}
-.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:4px;background:var(--bg3);color:var(--ink2);border:1px solid var(--line)}
-.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:1px 6px;border-radius:4px;background:var(--acc-soft);color:var(--acc-text)}
-.od{font-size:11.5px;font-weight:600;color:var(--bad)}
-.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:10.5px;font-weight:700;color:#fff;flex:none}
-.pts-b{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:var(--bg3);font:600 11.5px var(--mono);color:var(--ink2)}
+.prio-High{color:var(--warn)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--ink2)}
+.st i{width:6px;height:6px;border-radius:50%;background:var(--ink3);flex:none}
+.st.ip{color:var(--ink);border-color:color-mix(in srgb,var(--info) 35%,var(--line))}.st.ip i{background:var(--info)}
+.st.bl{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}.st.bl i{background:var(--bad)}
+.st.dn{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}.st.dn i{background:var(--ok)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:4px;background:var(--bg2);color:var(--ink2);border:1px solid var(--line)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:1px 6px;border-radius:4px;background:var(--bg2);color:var(--ink2);border:1px solid var(--line)}
+.od{font-size:11.5px;font-weight:500;color:var(--bad)}
+.av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:600;flex:none;border:1px solid transparent}
+.pts-b{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 5px;border-radius:4px;background:var(--bg2);border:1px solid var(--line);font:500 11px var(--mono);color:var(--ink2)}
 
-/* Controls */
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-select,input[type=search],input[type=text],input[type=password],input[type=date],input[type=number],textarea{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;min-height:34px;font-size:13.5px}
+/* Filters & Inputs */
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}
+select,input[type=search],input[type=text],input[type=password],input[type=date],input[type=number],textarea{background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:5px 9px;min-height:30px;font-size:12.5px}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);outline:none}
 textarea{width:100%;min-height:80px;resize:vertical}
 
-/* Sprint banner */
-.sprint-bar{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+/* Sprint Banner (Minimal) */
+.sprint-bar{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:11px 15px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .sprint-bar .s-meta{flex:1;min-width:240px}
-.sprint-bar .s-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:14.5px}
-.sprint-bar .s-goal{font-size:12.5px;color:var(--ink2);margin-top:3px}
-.sprint-bar .s-prog{width:190px}
-.sprint-bar .s-prog .tr{height:8px;border-radius:99px;background:var(--bg3);overflow:hidden;margin-top:4px}
+.sprint-bar .s-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:13.5px}
+.sprint-bar .s-goal{font-size:12px;color:var(--ink2);margin-top:2px}
+.sprint-bar .s-prog{width:180px}
+.sprint-bar .s-prog .tr{height:5px;border-radius:99px;background:var(--bg3);overflow:hidden;margin-top:5px}
 .sprint-bar .s-prog .tr i{display:block;height:100%;background:var(--ok)}
 
-/* Kanban Board + Swimlanes */
-.lane-head{display:flex;align-items:center;gap:8px;padding:8px 12px;margin:12px 0 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-weight:600;font-size:13.5px;cursor:pointer}
-.lane-head span.cnt{font:500 12px var(--mono);color:var(--ink3);margin-left:4px}
-.board{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
-.colm{background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:220px;display:flex;flex-direction:column;gap:8px}
+/* Board & Swimlanes */
+.lane-head{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:14px 0 8px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);font-weight:600;font-size:12.5px;cursor:pointer}
+.lane-head span.cnt{font:500 11.5px var(--mono);color:var(--ink3);margin-left:4px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
+.colm{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:8px;min-height:220px;display:flex;flex-direction:column;gap:7px}
 .colm.drop{border-color:var(--accent);background:var(--acc-soft)}
-.colm h3{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 2px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
-.colm h3 span{font:600 11.5px var(--mono);color:var(--ink3)}
+.colm h3{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 4px;font-size:12px;font-weight:600;color:var(--ink2)}
+.colm h3 .c-l{display:inline-flex;align-items:center;gap:6px}
+.colm h3 .c-dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+.colm[data-s="In progress"] h3 .c-dot{background:var(--info)}
+.colm[data-s="Blocked"] h3 .c-dot{background:var(--bad)}
+.colm[data-s="Done"] h3 .c-dot{background:var(--ok)}
+.colm h3 .c-n{font:500 11.5px var(--mono);color:var(--ink3)}
 
-/* Work item card */
-.tc{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--info);border-radius:6px;padding:10px 11px;cursor:pointer;display:grid;gap:7px;box-shadow:0 1px 2px rgb(9 30 66/.06);transition:border-color .12s,box-shadow .12s}
-.tc[data-type=Story]{border-left-color:#1f845a}
-.tc[data-type=Bug]{border-left-color:#c9372c}
-.tc[data-type=Spike]{border-left-color:#6e5dc6}
-.tc[data-type=Task]{border-left-color:#0c66e4}
-.tc:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+/* Clean Work Item Card (No thick colored borders) */
+.tc{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;cursor:pointer;display:grid;gap:7px;transition:border-color .12s}
+.tc:hover{border-color:var(--line2)}
 .tc[draggable=true]{cursor:grab}
-.tc .toprow{display:flex;align-items:center;gap:6px;font-size:12px}
-.tc .t{font-size:13.5px;font-weight:500;line-height:1.35;color:var(--ink)}
+.tc .toprow{display:flex;align-items:center;gap:6px;font-size:11.5px}
+.tc .t{font-size:13px;font-weight:500;line-height:1.38;color:var(--ink)}
 .tc .tags{display:flex;flex-wrap:wrap;gap:4px}
-.tc .m{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+.tc .m{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3)}
 .tc .m .sp{flex:1}
-.bar{height:4px;border-radius:2px;background:var(--bg3);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.bar{height:3px;border-radius:99px;background:var(--bg3);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 
 /* Inline Quick-Add */
-.qadd-btn{border:1px dashed transparent;background:transparent;color:var(--ink2);font-size:13px;font-weight:500;padding:6px 8px;border-radius:6px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px}
+.qadd-btn{border:1px dashed transparent;background:transparent;color:var(--ink3);font-size:12.5px;font-weight:500;padding:6px 8px;border-radius:5px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px}
 .qadd-btn:hover{background:var(--bg);border-color:var(--line2);color:var(--ink)}
-.qadd-box{background:var(--bg);border:1px solid var(--accent);border-radius:6px;padding:8px;display:grid;gap:6px;box-shadow:var(--shadow)}
-.qadd-box input{width:100%;border:1px solid var(--line);min-height:32px;font-size:13px}
+.qadd-box{background:var(--bg);border:1px solid var(--accent);border-radius:var(--r);padding:8px;display:grid;gap:6px}
+.qadd-box input{width:100%;border:1px solid var(--line);min-height:30px;font-size:12.5px}
 .qadd-box .qrow{display:flex;gap:6px;align-items:center}
-.qadd-box select{min-height:28px;padding:2px 6px;font-size:12px}
-.qadd-preview{font:600 11px var(--mono);color:var(--acc-text);background:var(--acc-soft);padding:2px 6px;border-radius:4px}
+.qadd-box select{min-height:26px;padding:2px 6px;font-size:12px}
+.qadd-preview{font:500 11px var(--mono);color:var(--acc-text)}
 
 /* Backlog */
-.sprint-sec{background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
-.sprint-hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 14px;background:var(--bg2);border-bottom:1px solid var(--line);cursor:pointer}
+.sprint-sec{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.sprint-hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
 .sprint-hd:hover{background:var(--bg3)}
-.sprint-hd .caret{font-size:11px;color:var(--ink3);width:14px}
+.sprint-hd .caret{font-size:11px;color:var(--ink3);width:12px}
 .sprint-rows{display:flex;flex-direction:column}
-.b-row{display:grid;grid-template-columns:22px 86px minmax(180px,1fr) 90px 80px 120px 115px 46px;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.b-row{display:grid;grid-template-columns:20px 80px minmax(180px,1fr) 86px 78px 124px 115px 42px;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
 .b-row:last-child{border-bottom:0}
 .b-row:hover{background:var(--bg2)}
-.b-foot{padding:8px 14px;background:var(--bg);border-top:1px solid var(--line)}
+.b-foot{padding:7px 14px;background:var(--bg);border-top:1px solid var(--line)}
 
-/* Tables & Queries */
+/* Underline Tabs & Queries */
+.tabs-line{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs-line button{border:0;border-bottom:2px solid transparent;background:transparent;padding:7px 12px;margin-bottom:-1px;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tabs-line button:hover{color:var(--ink)}
+.tabs-line button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+
 .q-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.q-presets button{border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:500;cursor:pointer}
-.q-presets button:hover{background:var(--bg3);color:var(--ink)}
-.q-presets button.on{background:var(--acc-soft);border-color:var(--accent);color:var(--acc-text);font-weight:600}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:14px}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{background:var(--bg2);font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+.q-presets button{border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:var(--r);padding:4px 10px;font-size:12px;font-weight:500;cursor:pointer}
+.q-presets button:hover{background:var(--bg2);color:var(--ink)}
+.q-presets button.on{background:var(--bg3);border-color:var(--line2);color:var(--ink);font-weight:600}
+
+/* Tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);margin-bottom:14px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--bg2);font-size:11.5px;color:var(--ink3);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
 th[aria-sort=ascending]::after{content:" ↑"}th[aria-sort=descending]::after{content:" ↓"}
 tr:last-child td{border-bottom:0}
 tbody tr.clickable{cursor:pointer}
 tbody tr.clickable:hover td{background:var(--bg2)}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
 .nowrap{white-space:nowrap}
 .muted{color:var(--ink3)}
-.small{font-size:12.5px}
+.small{font-size:12px}
 
-/* Inspector Drawer (Split Pane) */
-.drawer{position:fixed;inset:0 0 0 auto;width:min(880px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgb(0 0 0/.22);z-index:60;transform:translateX(105%);transition:transform .18s ease;display:flex;flex-direction:column}
+/* Profile Hero (Flat, Minimal) */
+.prof-hero{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.prof-hero .p-av{width:44px;height:44px;font-size:15px}
+
+/* Inspector Drawer */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(860px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-16px 0 48px rgb(0 0 0/.14);z-index:60;transform:translateX(105%);transition:transform .16s ease;display:flex;flex-direction:column}
 .drawer.open{transform:none}
-.drawer-top{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.drawer-top{display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--bg2)}
 .drawer-head{padding:14px 18px 12px;border-bottom:1px solid var(--line)}
-.title-edit{width:100%;font-size:18px;font-weight:700;border:1px solid transparent;border-radius:6px;padding:5px 8px;margin:-4px -8px;background:transparent}
+.title-edit{width:100%;font-size:17px;font-weight:600;letter-spacing:-.01em;border:1px solid transparent;border-radius:5px;padding:4px 7px;margin:-4px -7px;background:transparent}
 .title-edit:hover{background:var(--bg2)}
 .title-edit:focus{background:var(--bg);border-color:var(--accent);outline:none}
-.drawer-split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);flex:1;overflow:hidden}
+.drawer-split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);flex:1;overflow:hidden}
 .drawer-main{overflow-y:auto;padding:16px 18px 40px;border-right:1px solid var(--line)}
 .drawer-side{overflow-y:auto;padding:16px;background:var(--bg2)}
-.side-box{display:grid;gap:11px}
-.side-box label{display:grid;gap:4px;font-size:12px;color:var(--ink2);font-weight:600}
-.side-box select,.side-box input{width:100%;min-height:32px;font-size:13px}
+.side-box{display:grid;gap:10px}
+.side-box label{display:grid;gap:4px;font-size:11.5px;color:var(--ink3);font-weight:600}
+.side-box select,.side-box input{width:100%;min-height:30px;font-size:12.5px}
 .pts-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
-.pts-chips button{border:1px solid var(--line2);background:var(--bg);border-radius:5px;padding:2px 8px;font:600 12px var(--mono);cursor:pointer}
+.pts-chips button{border:1px solid var(--line2);background:var(--bg);border-radius:4px;padding:2px 8px;font:500 11.5px var(--mono);cursor:pointer}
 .pts-chips button.on{background:var(--accent);border-color:var(--accent);color:var(--acc-ink)}
 .dep-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.dep-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:5px;background:var(--bg2);border:1px solid var(--line);font-size:12px;cursor:pointer}
-.dep-chip:hover{border-color:var(--accent)}
+.dep-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;background:var(--bg2);border:1px solid var(--line);font-size:12px;cursor:pointer}
+.dep-chip:hover{border-color:var(--line2)}
 .tag-wrap{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.tag-rm{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;background:var(--acc-soft);color:var(--acc-text);font-size:12px;font-weight:500}
-.tag-rm button{all:unset;cursor:pointer;font-weight:700;opacity:.7}
+.tag-rm{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);font-size:11.5px}
+.tag-rm button{all:unset;cursor:pointer;font-weight:600;opacity:.65}
 .tag-rm button:hover{opacity:1}
 .range{display:flex;gap:10px;align-items:center}
 .range input{flex:1;accent-color:var(--accent)}
-.tabs-sm{display:inline-flex;gap:2px;background:var(--bg2);padding:3px;border-radius:6px;border:1px solid var(--line);margin-bottom:10px}
-.tabs-sm button{border:0;background:transparent;padding:4px 10px;border-radius:4px;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer}
-.tabs-sm button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.1)}
+.tabs-sm{display:inline-flex;gap:2px;background:var(--bg2);padding:2px;border-radius:5px;border:1px solid var(--line)}
+.tabs-sm button{border:0;background:transparent;padding:3px 9px;border-radius:4px;font-size:12px;font-weight:500;color:var(--ink2);cursor:pointer}
+.tabs-sm button.on{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .thread{list-style:none;padding:0;margin:12px 0 0}
-.thread li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.thread .who{font-size:12.5px;font-weight:600}
+.thread li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.thread .who{font-size:12px;font-weight:600}
 .thread .who span{font-weight:400;color:var(--ink3);margin-left:6px}
-.thread .tx{font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
-.thread .sys .tx{color:var(--ink2);font-size:12.5px}
+.thread .tx{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.thread .sys .tx{color:var(--ink3);font-size:12px}
 
-.scrim{position:fixed;inset:0;background:rgb(9 30 66/.42);z-index:50;display:none}.scrim.open{display:block}
-.pop{position:absolute;right:14px;top:56px;width:280px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px;display:none;z-index:70}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:50;display:none}.scrim.open{display:block}
+.pop{position:absolute;right:14px;top:52px;width:268px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:14px;display:none;z-index:70}
 .pop.open{display:block}
-.pop h5{margin:0 0 8px;font-size:12.5px;color:var(--ink2)}
-.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;padding:3px;background:var(--bg2);gap:2px;margin-bottom:12px}
-.seg button{border:0;background:none;padding:5px 11px;border-radius:5px;cursor:pointer;color:var(--ink2);font-size:13px}
-.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
-.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line2);cursor:pointer}
+.pop h5{margin:0 0 8px;font-size:12px;color:var(--ink2);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);padding:2px;background:var(--bg2);gap:2px;margin-bottom:12px}
+.seg button{border:0;background:none;padding:4px 10px;border-radius:4px;cursor:pointer;color:var(--ink2);font-size:12px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:500;border:1px solid var(--line)}
+.sw{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sw button{width:22px;height:22px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line2);cursor:pointer}
 .sw button[aria-pressed=true]{outline:2px solid var(--ink)}
-.sw input{width:32px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+.sw input{width:28px;height:22px;padding:0;border:1px solid var(--line);border-radius:4px;background:none}
 
 /* Modal */
-.modal{position:fixed;inset:0;display:none;place-items:center;z-index:90;background:rgb(9 30 66/.45);padding:16px}
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:90;background:rgb(0 0 0/.42);padding:16px}
 .modal.open{display:grid}
-.modal .box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
-.modal pre{font:12px/1.5 var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:10px;max-height:260px;overflow:auto;white-space:pre}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fields label{display:grid;gap:4px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.modal .box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:20px;width:min(600px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.modal pre{font:11.5px/1.5 var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:10px;max-height:240px;overflow:auto;white-space:pre}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fields label{display:grid;gap:4px;font-size:12px;color:var(--ink2);font-weight:600}
 .fields .full{grid-column:1/-1}
 .fields select,.fields input,.fields textarea{width:100%}
-.autoid-bar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--acc-soft);border:1px solid var(--acc-mid);border-radius:7px;margin-top:10px}
-.autoid-bar .id{font-size:14px}
-.empty{text-align:center;padding:42px 20px;color:var(--ink2)}
+.autoid-bar{display:flex;align-items:center;gap:10px;padding:8px 11px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);margin-top:10px}
+.autoid-bar .id{font-size:13px;color:var(--ink)}
+.empty{text-align:center;padding:36px 20px;color:var(--ink3);font-size:13px}
 .hide{display:none!important}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13.5px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:var(--r);font-size:12.5px;font-weight:500;z-index:99;opacity:0;transition:opacity .15s;pointer-events:none}
 .toast.on{opacity:1}
-
-/* Profile Pill in Topbar */
-.prof-pill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 6px;border-radius:99px;border:1px solid var(--line2);background:var(--bg2);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;transition:border-color .15s,background .15s}
-.prof-pill:hover{background:var(--bg3);border-color:var(--accent)}
-.prof-pill .av{width:22px;height:22px;font-size:9.5px}
-.prof-pill .caret{font-size:10px;color:var(--ink3)}
-
-/* Common Team Command Hero */
-.hero-cmd{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,var(--bg)) 0%,var(--bg) 52%,color-mix(in srgb,#1f845a 7%,var(--bg)) 100%);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px 22px;align-items:center;box-shadow:0 2px 12px rgb(9 30 66/.05)}
-.ring-wrap{position:relative;width:88px;height:88px;display:grid;place-items:center;flex:none}
-.ring-wrap svg{transform:rotate(-90deg)}
-.ring-wrap .ring-lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
-.ring-wrap .ring-lbl b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.ring-wrap .ring-lbl small{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
-.hero-meta .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--acc-text);margin-bottom:4px}
-.hero-meta .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
-.hero-meta h1{font-size:22px;margin:0}
-.hero-meta .lede{margin-top:5px;font-size:13.5px}
-.hero-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.hero-actions{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
-.milestone-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.ms-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:12px;color:var(--ink2)}
-.ms-chip b{color:var(--ink)}
-
-/* 3-Person Profile Spotlight Cards */
-.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px}
-.sec-head h2{margin:0}
-.trio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
-.p-card{position:relative;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--pcol,var(--accent));border-radius:10px;padding:15px 16px;display:flex;flex-direction:column;gap:12px;transition:transform .14s,box-shadow .14s,border-color .14s}
-.p-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--pcol,var(--accent)) 55%,var(--line))}
-.p-card.is-me{box-shadow:0 0 0 1px var(--pcol,var(--accent)),var(--shadow)}
-.p-top{display:flex;align-items:center;gap:11px}
-.p-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none;box-shadow:0 2px 8px rgb(0 0 0/.15)}
-.p-id{min-width:0;flex:1}
-.p-id .p-name{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:700;line-height:1.2}
-.p-id .p-role{font-size:12px;color:var(--ink2);margin-top:2px}
-.p-ring{position:relative;width:46px;height:46px;display:grid;place-items:center;flex:none}
-.p-ring svg{transform:rotate(-90deg)}
-.p-ring span{position:absolute;font:700 11.5px var(--mono);font-variant-numeric:tabular-nums}
-.p-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center}
-.p-stats div b{display:block;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
-.p-stats div span{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.03em}
-.p-repos{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.p-bar{height:7px;border-radius:99px;background:var(--bg3);overflow:hidden;display:flex}
-.p-bar i{display:block;height:100%}
-.p-next{background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12.5px;cursor:pointer;transition:border-color .12s}
-.p-next:hover{border-color:var(--accent)}
-.p-next .lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);display:flex;justify-content:space-between;margin-bottom:3px}
-.p-next .txt{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px;align-items:center}
-.me-tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--acc-soft);color:var(--acc-text);border:1px solid var(--acc-mid)}
-
-/* Charts, Heatmap & Hand-off Matrix */
-.svg-box{width:100%;overflow-x:auto}
-.svg-box svg{display:block;width:100%;height:auto;font-family:var(--sans)}
-.chart-row-btn{cursor:pointer;transition:opacity .12s}
-.chart-row-btn:hover{opacity:.82}
-.donut-wrap{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center}
-.donut-leg{display:grid;gap:7px;font-size:12.5px}
-.donut-leg .dl-row{display:flex;align-items:center;gap:8px}
-.donut-leg .dl-dot{width:10px;height:10px;border-radius:3px;flex:none}
-.donut-leg .dl-val{margin-left:auto;font:600 12px var(--mono);color:var(--ink2)}
-.handoff-pill{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);font-size:12.5px;margin-bottom:6px;cursor:pointer}
-.handoff-pill:hover{border-color:var(--accent)}
-.handoff-pill .arrow{color:var(--ink3);font-weight:700}
-
-/* Team & Profiles View */
-.team-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:4px;margin-bottom:16px}
-.team-tabs button{border:0;background:transparent;padding:7px 13px;border-radius:6px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center;gap:7px}
-.team-tabs button:hover{background:var(--bg2);color:var(--ink)}
-.team-tabs button.on{background:var(--acc-soft);color:var(--acc-text);font-weight:600}
-.team-tabs .av{width:20px;height:20px;font-size:9px}
-.prof-hero{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--pcol,var(--accent));border-radius:10px;padding:18px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-.prof-hero .p-av{width:56px;height:56px;font-size:20px}
-.hm-cell{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:68px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;transition:border-color .12s,transform .1s}
-.hm-cell:hover{border-color:var(--accent);transform:translateY(-1px)}
-.hm-cell b{font:700 13px var(--mono)}
-.hm-cell small{font-size:11px;color:var(--ink3)}
 
 @media(max-width:1100px){
   .trio-grid{grid-template-columns:1fr}
-  .hero-cmd{grid-template-columns:1fr}
-  .hero-actions{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .stats-strip{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 }
 @media(max-width:960px){
   .shell{grid-template-columns:1fr}
-  .sidebar{position:fixed;left:0;top:52px;bottom:0;width:240px;z-index:55;transform:translateX(-105%);transition:transform .18s ease}
+  .sidebar{position:fixed;left:0;top:48px;bottom:0;width:236px;z-index:55;transform:translateX(-105%);transition:transform .16s ease}
   .sidebar.open{transform:none;box-shadow:var(--shadow)}
   .navbtn-mob{display:inline-grid}
   .cols{grid-template-columns:1fr}
   .drawer-split{grid-template-columns:1fr;overflow-y:auto}
   .drawer-main{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
   .drawer-side{overflow:visible}
-  .b-row{grid-template-columns:22px 82px minmax(140px,1fr) 90px 44px}
+  .b-row{grid-template-columns:20px 78px minmax(140px,1fr) 96px 40px}
   .b-row .hide-md{display:none}
 }
 @media(max-width:640px){
-  main{padding:14px 12px 64px}
+  main{padding:16px 14px 64px}
   .search-global{display:none}
   .brand small,.mode span,.prof-pill .p-txt{display:none}
-  .prog{grid-template-columns:105px minmax(0,1fr) 74px}
+  .prog-row{grid-template-columns:120px minmax(0,1fr) 76px}
   .fields{grid-template-columns:1fr}
   .hide-sm{display:none}
-  .donut-wrap{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.drawer,.sidebar{transition:none}}
 </style>
@@ -391,29 +370,31 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
 <body>
 
 <header class="topbar">
-  <button class="iconbtn navbtn-mob" id="mobNav" aria-label="Toggle navigation">☰</button>
+  <button class="iconbtn navbtn-mob" id="mobNav" aria-label="Toggle navigation">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+  </button>
   <div class="brand">
-    <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="var(--accent)"/><path d="M7.5 13.5l3.5 3.5L18.5 9.5" stroke="var(--acc-ink)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    CIP Boards <small>· ADO / Jira Workspace</small>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="4" fill="var(--ink)"/><path d="M6 10.2l2.6 2.6L14 7.4" stroke="var(--bg)" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>CIP</span> <small>Project Tracker</small>
   </div>
   <div class="search-global">
-    <svg class="s-ic" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18"/></svg>
-    <input type="search" id="gSearch" placeholder="Search work items, IDs, tags…" aria-label="Global search">
+    <svg class="s-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14 14"/></svg>
+    <input type="search" id="gSearch" placeholder="Search items, keys, tags…" aria-label="Global search">
     <kbd>/</kbd>
   </div>
   <span class="sp"></span>
   <button class="prof-pill" id="profBtn" title="Switch active profile"><span id="profPillInner">All Team</span><span class="caret">▾</span></button>
   <button class="mode" id="mode" title="Configure GitHub Sync"><i></i><span>Loading…</span></button>
-  <button class="btn" id="syncBtn" title="Sync with GitHub">GitHub Sync</button>
-  <button class="btn pri" id="addBtn" title="Create work item (shortcut: C)">+ Create</button>
-  <button class="btn" id="expBtn">Export / Links</button>
+  <button class="btn" id="syncBtn" title="Sync with GitHub">Sync</button>
+  <button class="btn" id="expBtn">Export</button>
+  <button class="btn pri" id="addBtn" title="New work item (shortcut: C)">+ New item</button>
   <button class="iconbtn" id="apprBtn" aria-label="Appearance" aria-expanded="false">
-    <svg width="17" height="17" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg>
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" fill="currentColor" stroke="none"/></svg>
   </button>
   <div class="pop" id="pop">
     <h5>Theme</h5>
     <div class="seg" id="themeSeg"><button data-t="system">System</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
-    <h5>Accent colour</h5>
+    <h5>Accent</h5>
     <div class="sw" id="sw"></div>
   </div>
 </header>
@@ -421,21 +402,39 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="Project navigation">
     <div class="proj-card">
-      <div class="proj-badge">CIP</div>
-      <div><b>Clinical Intelligence</b><span>Software Project · S0–S6</span></div>
+      <div class="proj-badge">CI</div>
+      <div><b>Clinical Intelligence</b><span>Delivery S0–S6</span></div>
     </div>
-    <div class="nav-sec">Planning</div>
+    <div class="nav-sec">Workspace</div>
     <nav class="snav" id="snav">
-      <a href="#overview" data-v="overview"><span>Common Dashboard</span><span class="cnt" id="cnt-ov"></span></a>
-      <a href="#team" data-v="team"><span>Team &amp; Profiles</span><span class="cnt" id="cnt-tm">3</span></a>
-      <a href="#board" data-v="board"><span>Sprint Board</span><span class="cnt" id="cnt-bd"></span></a>
-      <a href="#backlog" data-v="backlog"><span>Backlog &amp; Sprints</span><span class="cnt" id="cnt-bl"></span></a>
-      <a href="#table" data-v="table"><span>Work Items</span><span class="cnt" id="cnt-tb"></span></a>
-      <div class="nav-sec" style="padding-top:14px">Governance</div>
-      <a href="#risks" data-v="risks"><span>Stages &amp; Risks</span><span class="cnt" id="cnt-rk"></span></a>
+      <a href="#overview" data-v="overview">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        <span>Overview</span><span class="cnt" id="cnt-ov"></span>
+      </a>
+      <a href="#team" data-v="team">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5.2" r="2.2"/><path d="M2.2 13a3.8 3.8 0 0 1 7.6 0"/><circle cx="11.3" cy="5.8" r="1.7"/><path d="M11.3 9.4a3.1 3.1 0 0 1 2.7 3.6"/></svg>
+        <span>Team</span><span class="cnt" id="cnt-tm">3</span>
+      </a>
+      <a href="#board" data-v="board">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="3.2" height="11" rx=".8"/><rect x="6.4" y="2.5" width="3.2" height="7.5" rx=".8"/><rect x="10.8" y="2.5" width="3.2" height="9.5" rx=".8"/></svg>
+        <span>Sprint Board</span><span class="cnt" id="cnt-bd"></span>
+      </a>
+      <a href="#backlog" data-v="backlog">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+        <span>Backlog</span><span class="cnt" id="cnt-bl"></span>
+      </a>
+      <a href="#table" data-v="table">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.2"/><path d="M2 6h12M6 6v7.5"/></svg>
+        <span>Work Items</span><span class="cnt" id="cnt-tb"></span>
+      </a>
+      <div class="nav-sec" style="padding-top:12px">Governance</div>
+      <a href="#risks" data-v="risks">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.5v3M8 11.2v.3"/></svg>
+        <span>Stages &amp; Risks</span><span class="cnt" id="cnt-rk"></span>
+      </a>
     </nav>
     <div class="side-foot">
-      <div>Shortcuts: <b>C</b> create · <b>/</b> search</div>
+      <div><b>C</b> new item &middot; <b>/</b> search</div>
       <div style="margin-top:4px" id="meFoot"></div>
     </div>
   </aside>
@@ -444,56 +443,59 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
     <div id="banner"></div>
 
     <section id="v-overview" class="view">
-      <div class="hero-cmd" id="ovHero">
-        <div class="ring-wrap" id="ovRing"></div>
-        <div class="hero-meta">
-          <div class="eyebrow"><i></i> CIP Common Team Dashboard · S0–S6</div>
-          <h1 id="headline">Loading the plan…</h1>
-          <p class="lede" id="sub">Live delivery command center across Ruthravarshan, Gopikasri &amp; Dharshini — synced with GitHub, Excel &amp; Wiki.</p>
-          <div class="milestone-strip" id="ovMilestones"></div>
+      <div class="page-head">
+        <div>
+          <div class="crumbs">Clinical Intelligence Platform / Overview</div>
+          <h1 id="headline">Loading project data…</h1>
+          <p class="lede" id="sub"></p>
+          <div class="head-meta" id="ovMilestones"></div>
         </div>
-        <div class="hero-actions">
-          <button class="btn pri sm" id="ovGoTeam">Team Profiles (3)</button>
-          <button class="btn sm" id="ovGoBoard">Open Sprint Board</button>
-          <a class="btn sm" href="docs/team-guide/index.html" target="_blank" rel="noopener">Team Guide ↗</a>
+        <div class="head-actions">
+          <button class="btn" id="ovGoTeam">Team Matrix</button>
+          <a class="btn" href="docs/team-guide/index.html" target="_blank" rel="noopener">Team Guide ↗</a>
+          <button class="btn pri" id="ovGoBoard">Sprint Board</button>
         </div>
       </div>
 
-      <div class="kpis" id="kpis"></div>
+      <div class="stats-strip" id="kpis"></div>
 
       <div class="sec-head">
-        <h2>Team Profiles · Live Spotlight</h2>
-        <span class="small muted">Click a profile to inspect tasks, hand-offs &amp; PR reviews, or jump straight to their filtered Sprint Board.</span>
+        <h2>Team Ownership</h2>
+        <span class="small muted">3 owners across Frontend, Backend, and MCP</span>
       </div>
       <div class="trio-grid" id="teamTrio"></div>
 
-      <div class="cols" style="margin-bottom:16px">
+      <div class="cols">
         <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-            <h2 style="margin:0">Stage Velocity &amp; Roadmap (S0–S6)</h2>
-            <span class="small muted">Click a stage to open board</span>
+          <div class="card-hd">
+            <h2>Delivery Stages (S0–S6)</h2>
+            <span class="small muted">Select a stage to open board</span>
           </div>
-          <div class="legend"><span><i style="background:var(--ok)"></i>Done</span><span><i style="background:var(--info)"></i>In progress</span><span><i style="background:var(--bad)"></i>Blocked</span><span><i style="background:var(--bg3);border:1px solid var(--line2)"></i>Planned</span></div>
-          <div class="svg-box" id="stageChart"></div>
-          <div id="byStage" style="margin-top:10px"></div>
+          <div id="byStage"></div>
         </div>
         <div class="card">
-          <h2>Repository &amp; Hand-off Pulse</h2>
+          <div class="card-hd">
+            <h2>Repository Allocation</h2>
+            <span class="small muted" id="repoTotLbl"></span>
+          </div>
           <div id="repoSplit"></div>
-          <h2 style="margin-top:18px">Active Cross-Team Hand-offs</h2>
+          <div class="card-hd" style="margin-top:18px">
+            <h2>Cross-Team Hand-offs</h2>
+            <span class="small muted" id="handoffCnt"></span>
+          </div>
           <div id="handoffPulse"></div>
         </div>
       </div>
 
       <div class="cols">
         <div class="card">
-          <h2>Blocked &amp; Overdue</h2>
+          <div class="card-hd"><h2>Needs Attention</h2><span class="small muted">Blocked, overdue &amp; open RAID</span></div>
           <ul class="list" id="attn"></ul>
-          <h2 style="margin-top:18px">Upcoming Decisions &amp; Risks</h2>
+          <h2 style="margin-top:18px">Open Decisions &amp; Risks</h2>
           <ul class="list" id="ovRisks"></ul>
         </div>
         <div class="card">
-          <h2>Recent Activity</h2>
+          <div class="card-hd"><h2>Recent Activity</h2></div>
           <ul class="list" id="activity"></ul>
         </div>
       </div>
@@ -502,28 +504,28 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
     <section id="v-team" class="view hide">
       <div class="page-head">
         <div>
-          <div class="crumbs">Projects / Clinical Intelligence Platform / Team &amp; Profiles</div>
-          <h1>Team &amp; Profiles</h1>
-          <p class="lede">Switch between the shared 3-person comparison matrix and each team member's live profile, hand-offs, PR review queue, and tasks.</p>
+          <div class="crumbs">Clinical Intelligence Platform / Team</div>
+          <h1>Team &amp; Ownership</h1>
+          <p class="lede">Workload allocation across stages, cross-team dependencies, and individual queues.</p>
         </div>
       </div>
-      <div class="team-tabs" id="teamTabs"></div>
+      <div class="tabs-line" id="teamTabs"></div>
       <div id="teamBody"></div>
     </section>
 
     <section id="v-board" class="view hide">
       <div class="page-head">
         <div>
-          <div class="crumbs">Projects / Clinical Intelligence Platform / Boards</div>
+          <div class="crumbs">Clinical Intelligence Platform / Boards</div>
           <h1>Sprint Board</h1>
         </div>
-        <div style="display:flex;gap:8px;align-items:center">
+        <div class="head-actions">
           <label class="small muted" style="display:flex;align-items:center;gap:6px">Swimlanes
             <select id="laneSel" aria-label="Swimlanes">
               <option value="none">None</option>
-              <option value="owner">By Assignee</option>
-              <option value="repo">By Repo</option>
-              <option value="priority">By Priority</option>
+              <option value="owner">Assignee</option>
+              <option value="repo">Repository</option>
+              <option value="priority">Priority</option>
             </select>
           </label>
         </div>
@@ -531,15 +533,14 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
       <div id="sprintBanner"></div>
       <div class="toolbar" id="fb"></div>
       <div id="boardWrap"></div>
-      <p class="small muted" style="margin-top:10px">Drag cards between columns (or swimlanes) to update status/fields, or use <b>+ Add item</b> inside any column to auto-assign an ID.</p>
     </section>
 
     <section id="v-backlog" class="view hide">
       <div class="page-head">
         <div>
-          <div class="crumbs">Projects / Clinical Intelligence Platform / Backlog</div>
+          <div class="crumbs">Clinical Intelligence Platform / Backlog</div>
           <h1>Backlog &amp; Sprints</h1>
-          <p class="lede">Plan work across stages S0–S6. Creating an item inside any sprint automatically assigns the next work item ID.</p>
+          <p class="lede">Delivery backlog grouped by stage S0–S6.</p>
         </div>
       </div>
       <div class="toolbar" id="fbl"></div>
@@ -549,7 +550,7 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
     <section id="v-table" class="view hide">
       <div class="page-head">
         <div>
-          <div class="crumbs">Projects / Clinical Intelligence Platform / Queries</div>
+          <div class="crumbs">Clinical Intelligence Platform / Queries</div>
           <h1>Work Items</h1>
         </div>
       </div>
@@ -563,13 +564,13 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
             <th data-k="task">Summary</th>
             <th data-k="priority" class="hide-sm">Priority</th>
             <th data-k="owner">Assignee</th>
-            <th data-k="stage" class="hide-sm">Sprint</th>
+            <th data-k="stage" class="hide-sm">Stage</th>
             <th data-k="repo" class="hide-sm">Repo</th>
             <th data-k="status">Status</th>
             <th data-k="pct" class="n">%</th>
             <th data-k="points" class="n hide-sm">Pts</th>
             <th data-k="end" class="hide-sm">Due</th>
-            <th data-k="nc" class="n hide-sm">Cmt</th>
+            <th data-k="nc" class="n hide-sm">Notes</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -580,21 +581,21 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
     <section id="v-risks" class="view hide">
       <div class="page-head">
         <div>
-          <div class="crumbs">Projects / Clinical Intelligence Platform / Governance</div>
-          <h1>Stages &amp; Risks (RAID)</h1>
-          <p class="lede">Track stage exit gates (S0–S6), architecture decisions (Q7–Q10, IDP), and project risks (R1–R6).</p>
+          <div class="crumbs">Clinical Intelligence Platform / Governance</div>
+          <h1>Stages &amp; Risks</h1>
+          <p class="lede">Stage exit gates (S0–S6), architecture decisions (Q7–Q10, IDP), and project risks (R1–R6).</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="addRiskBtn">+ New decision / risk</button>
         </div>
       </div>
       <h2>Stage Exit Gates (S0–S6)</h2>
       <div class="tw"><table id="stbl"><thead><tr>
         <th>Stage</th><th>Name</th><th class="hide-sm">Window</th><th class="hide-sm">Goal &amp; Exit Gate</th><th>Progress</th><th>Gate Status</th><th>Sign-off</th>
       </tr></thead><tbody></tbody></table></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px">
-        <h2 style="margin:0">Decisions &amp; Risks (Q7–Q10, IDP, R1–R6)</h2>
-        <button class="btn" id="addRiskBtn">+ Decision / Risk</button>
-      </div>
+      <h2 style="margin-top:20px">Decisions &amp; Risks</h2>
       <div class="tw"><table id="rtbl"><thead><tr>
-        <th>#</th><th>Type</th><th>Item</th><th class="hide-sm">Blocks</th><th>Owner</th><th class="hide-sm">Needed By</th><th>Status</th><th>Notes</th>
+        <th>ID</th><th>Type</th><th>Item</th><th class="hide-sm">Blocks</th><th>Owner</th><th class="hide-sm">Needed By</th><th>Status</th><th>Notes</th>
       </tr></thead><tbody></tbody></table></div>
     </section>
   </main>
@@ -618,25 +619,15 @@ td select,td input{min-height:28px;padding:2px 6px;font-size:12.5px}
 const DEFAULT_REPO = 'cybermad7373/clinical-intelligence-project-tracker';
 const DEFAULT_BRANCH = 'main';
 const PEOPLE = ['Ruthravarshan','Gopikasri','Dharshini'];
-const PCOL = {Ruthravarshan:'#0078d4',Gopikasri:'#1f845a',Dharshini:'#9a5b00'};
+const PCOL = {Ruthravarshan:'#2563eb',Gopikasri:'#15803d',Dharshini:'#b45309'};
 const STATUSES = ['Not started','In progress','Blocked','Done'];
 const SCLS = {'Not started':'ns','In progress':'ip','Blocked':'bl','Done':'dn'};
 const REPOS = ['Frontend','Backend','MCP','Docs','Ops'];
 const REPO_PREFIX = {Frontend:'FE',Backend:'BE',MCP:'MCP',Docs:'DOC',Ops:'OPS'};
+const REPO_COL = {Frontend:'#2563eb', Backend:'#15803d', MCP:'#b45309', Docs:'#6d28d9', Ops:'#4b5563'};
 const TYPES = ['Task','Story','Bug','Spike'];
-const TYPE_META = {
-  Task:  {ic:'✓', label:'Task'},
-  Story: {ic:'★', label:'Story'},
-  Bug:   {ic:'!', label:'Bug'},
-  Spike: {ic:'⚡', label:'Spike'}
-};
 const PRIORITIES = ['Critical','High','Medium','Low'];
-const PRIO_META = {
-  Critical: {ic:'⇈', rank:1},
-  High:     {ic:'↑', rank:2},
-  Medium:   {ic:'=', rank:3},
-  Low:      {ic:'↓', rank:4}
-};
+const PRIO_META = {Critical:{rank:1}, High:{rank:2}, Medium:{rank:3}, Low:{rank:4}};
 const GATE_STATUSES = ['Open','Passed','Blocked'];
 const RISK_STATUSES = ['Open','In progress','Mitigated','Closed'];
 
@@ -651,12 +642,36 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const fmt = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '—';
 const ago = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + 'm ago'; const h = Math.round(m/60); if (h < 24) return h + 'h ago'; const d = Math.round(h/24); return d < 30 ? d + 'd ago' : new Date(iso).toLocaleDateString('en-GB'); };
 const initials = n => (n || '?').split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
-const avatar = n => `<span class="av" style="background:${PCOL[n] || '#6b778c'}" title="${esc(n || 'Unassigned')}">${esc(initials(n))}</span>`;
-let toastT;
-const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); };
 
-/* appearance */
-const ACC = ['#0078d4','#0b6e78','#0c66e4','#1f845a','#6e5dc6','#a3324a','#9a5b00'];
+function avStyle(n){
+  const c = PCOL[n];
+  if (!c) return 'background:var(--bg3);color:var(--ink2);border-color:var(--line)';
+  return `background:color-mix(in srgb,${c} 11%,var(--bg));color:color-mix(in srgb,${c} 82%,var(--ink));border-color:color-mix(in srgb,${c} 24%,var(--line))`;
+}
+const avatar = (n, cls = 'av') => `<span class="${cls}" style="${avStyle(n)}" title="${esc(n || 'Unassigned')}">${esc(initials(n))}</span>`;
+const statusChip = s => `<span class="st ${SCLS[s]||'ns'}"><i></i>${esc(s)}</span>`;
+
+let toastT;
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2500); };
+
+/* Minimal enterprise SVG icons */
+function typeSvg(tp){
+  if (tp === 'Story') return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--ok)" stroke-width="1.5"><path d="M4 2.5h8a.8.8 0 0 1 .8.8v10.2L8 10.6l-4.8 2.9V3.3a.8.8 0 0 1 .8-.8z"/></svg>`;
+  if (tp === 'Bug') return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--bad)" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5" fill="var(--bad)" stroke="none"/></svg>`;
+  if (tp === 'Spike') return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--warn)" stroke-width="1.5"><path d="M9 2L4.2 8.8H8L7 14l4.8-6.8H8L9 2z" stroke-linejoin="round"/></svg>`;
+  return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--info)" stroke-width="1.5"><rect x="2.5" y="2.5" width="11" height="11" rx="2.2"/><path d="M5.5 8.2l1.8 1.8 3.4-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function prioSvg(pr){
+  const col = pr === 'Critical' ? 'var(--bad)' : pr === 'High' ? 'var(--warn)' : 'var(--ink3)';
+  if (pr === 'Critical') return `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="${col}" stroke-width="1.6"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M8 5v3.6M8 10.7v.3" stroke-linecap="round"/></svg>`;
+  const lvl = pr === 'High' ? 3 : pr === 'Medium' ? 2 : 1;
+  return `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="9.5" width="2.4" height="4" rx=".6" fill="${lvl>=1?col:'var(--line2)'}"/><rect x="6.8" y="6.2" width="2.4" height="7.3" rx=".6" fill="${lvl>=2?col:'var(--line2)'}"/><rect x="11.1" y="2.8" width="2.4" height="10.7" rx=".6" fill="${lvl>=3?col:'var(--line2)'}"/></svg>`;
+}
+const typeBadge = tp => `<span class="wi-ic" title="${esc(tp)}">${typeSvg(tp)}</span>`;
+const prioBadge = pr => `<span class="prio prio-${esc(pr)}" title="Priority: ${esc(pr)}">${prioSvg(pr)}<span>${esc(pr)}</span></span>`;
+
+/* Appearance */
+const ACC = ['#2563eb','#0f766e','#4f46e5','#15803d','#6d28d9','#be123c','#3f3f46'];
 const lum = h => { const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255].map(v => { v/=255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }).reduce((a,v,i) => a + v*[.2126,.7152,.0722][i], 0); };
 function applyAcc(c){ if (!/^#[0-9a-f]{6}$/i.test(c||'')) return; document.documentElement.style.setProperty('--accent', c); document.documentElement.style.setProperty('--acc-ink', lum(c) > .45 ? '#111' : '#fff'); }
 function applyTheme(t){ if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
@@ -670,10 +685,9 @@ $('apprBtn').addEventListener('click', e => { e.stopPropagation(); $('pop').clas
 document.addEventListener('click', e => { if (!$('pop').contains(e.target) && e.target !== $('apprBtn')) $('pop').classList.remove('open'); });
 syncAp();
 
-/* mobile sidebar */
 $('mobNav').addEventListener('click', () => { $('sidebar').classList.toggle('open'); $('scrim').classList.toggle('open'); });
 
-/* state */
+/* State */
 let TASKS = new Map(), COMMENTS = [], STAGES = [], RISKS = [], canWrite = true, live = false, me = null, myName = ls.get('me') || '', names = {};
 let db = null, userCap = null;
 let dirty = ls.get('dirty') === '1', pushing = false, autoTimer = null;
@@ -694,10 +708,8 @@ const nameOf = c => c.by ? (names[c.by] || 'Someone') : (c.by_name || 'Someone')
 const typeOf = t => TYPES.includes(t.type) ? t.type : (/^spike:/i.test(t.task || '') ? 'Spike' : 'Task');
 const prioOf = t => PRIORITIES.includes(t.priority) ? t.priority : 'Medium';
 const tagsOf = t => Array.isArray(t.tags) ? t.tags : [];
-const typeBadge = tp => `<span class="wi-ic wi-${esc(tp)}" title="${esc(tp)}">${(TYPE_META[tp] || TYPE_META.Task).ic}</span>`;
-const prioBadge = pr => `<span class="prio prio-${esc(pr)}" title="Priority: ${esc(pr)}">${(PRIO_META[pr] || PRIO_META.Medium).ic} ${esc(pr)}</span>`;
+const depsOf = t => String(t.depends || '').split(/[,;\s]+/).filter(x => TASKS.has(x));
 
-/* ADO / Jira automatic ID & sequential work-item number generator */
 function nextWiNum() {
   let max = TASKS.size;
   for (const t of TASKS.values()) {
@@ -753,11 +765,11 @@ function markDirty(){
 function setStatusBadge(){
   const cfg = ghCfg();
   const el = $('mode');
-  if (live) { el.className = 'mode live'; el.querySelector('span').textContent = 'Shared · live'; return; }
-  if (pushing) { el.className = 'mode dirty'; el.querySelector('span').textContent = 'Syncing to GitHub…'; return; }
-  if (dirty) { el.className = 'mode dirty'; el.querySelector('span').textContent = cfg.token ? 'Unsynced changes' : 'Local draft (unsynced)'; renderBanner(); return; }
-  if (cfg.token) { el.className = 'mode live'; el.querySelector('span').textContent = 'GitHub · synced'; renderBanner(); return; }
-  el.className = 'mode'; el.querySelector('span').textContent = 'Repo baseline';
+  if (live) { el.className = 'mode live'; el.querySelector('span').textContent = 'Live'; return; }
+  if (pushing) { el.className = 'mode dirty'; el.querySelector('span').textContent = 'Syncing…'; return; }
+  if (dirty) { el.className = 'mode dirty'; el.querySelector('span').textContent = cfg.token ? 'Unsynced' : 'Local draft'; renderBanner(); return; }
+  if (cfg.token) { el.className = 'mode live'; el.querySelector('span').textContent = 'Synced'; renderBanner(); return; }
+  el.className = 'mode'; el.querySelector('span').textContent = 'Baseline';
   renderBanner();
 }
 
@@ -765,7 +777,7 @@ function renderBanner(){
   if (live) return;
   const cfg = ghCfg();
   if (dirty) {
-    $('banner').innerHTML = `<div class="banner"><span>You have local edits not yet pushed to GitHub.</span><span style="display:flex;gap:8px;flex-wrap:wrap">${cfg.token ? `<button class="btn pri sm" id="bPush">Push to GitHub</button>` : `<button class="btn pri sm" id="bConnect">Connect GitHub to sync</button>`}<button class="btn sm" id="bDiscard">Discard local edits</button></span></div>`;
+    $('banner').innerHTML = `<div class="banner"><span>Uncommitted local changes.</span><span style="display:flex;gap:8px;flex-wrap:wrap">${cfg.token ? `<button class="btn pri sm" id="bPush">Push to GitHub</button>` : `<button class="btn pri sm" id="bConnect">Connect GitHub</button>`}<button class="btn sm" id="bDiscard">Discard</button></span></div>`;
     $('bPush')?.addEventListener('click', () => pushToGitHub(false));
     $('bConnect')?.addEventListener('click', openGitHubModal);
     $('bDiscard')?.addEventListener('click', discardLocal);
@@ -774,12 +786,12 @@ function renderBanner(){
   }
 }
 
-/* write queue */
+/* Write queue */
 const q = {};
 function queued(key, fn){
   q[key] = (q[key] || Promise.resolve()).then(fn).catch(e => {
-    if (e && e.code === 'invalid_argument') { canWrite = false; render(); toast('You can view this tracker but not change it.'); }
-    else toast('Could not save: ' + (e && e.message || 'error'));
+    if (e && e.code === 'invalid_argument') { canWrite = false; render(); toast('Read-only access'); }
+    else toast('Save failed: ' + (e && e.message || 'error'));
   });
   return q[key];
 }
@@ -816,7 +828,7 @@ async function createTask(t){
   if (live) await queued('t/' + id, () => db.collection('tasks').doc(id).set(stripMeta(item)));
   else markDirty();
   addComment(id, `Created #${wi} (${item.type}) · ${id}`, 'status');
-  toast(`Created ${id} (#${wi})`);
+  toast(`Created ${id}`);
   return item;
 }
 async function deleteTask(id){
@@ -826,20 +838,18 @@ async function deleteTask(id){
   toast(`Deleted ${id}`);
 }
 
-/* local + GitHub baseline loading */
+/* Baseline & GitHub sync */
 function localSave(){
   ls.set('tasks', JSON.stringify(all()));
   ls.set('comments', JSON.stringify(COMMENTS.slice(0, 500)));
   ls.set('stages', JSON.stringify(STAGES));
   ls.set('risks', JSON.stringify(RISKS));
 }
-
 async function fetchRepoJson(path){
   const r = await fetch(path + '?t=' + Date.now(), {cache: 'no-store'});
   if (!r.ok) throw new Error(path + ' HTTP ' + r.status);
   return r.json();
 }
-
 async function fetchGitHubFile(cfg, path){
   const headers = {'Accept': 'application/vnd.github.raw+json'};
   if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
@@ -847,7 +857,6 @@ async function fetchGitHubFile(cfg, path){
   if (!r.ok) throw new Error(path + ' HTTP ' + r.status);
   return r.json();
 }
-
 function applyBaseline(tData, sData, rData, cData){
   TASKS = new Map();
   (tData.tasks || []).forEach((t, i) => TASKS.set(t.id, {...t, order: i, wi: t.wi || (i + 1)}));
@@ -855,7 +864,6 @@ function applyBaseline(tData, sData, rData, cData){
   RISKS = rData.items || [];
   COMMENTS = cData.comments || [];
 }
-
 async function pullLatestFromGitHub(silent){
   const cfg = ghCfg();
   try {
@@ -880,20 +888,18 @@ async function pullLatestFromGitHub(silent){
     localSave();
     setStatusBadge();
     render();
-    if (!silent) toast('Loaded latest tracker data');
+    if (!silent) toast('Loaded latest data');
     return true;
   } catch(e) {
-    if (!silent) toast('Could not load repo data: ' + e.message);
+    if (!silent) toast('Load failed: ' + e.message);
     return false;
   }
 }
-
 async function discardLocal(){
   dirty = false; ls.del('dirty');
   ls.del('tasks'); ls.del('comments'); ls.del('stages'); ls.del('risks');
   await pullLatestFromGitHub(false);
 }
-
 async function startLocal(){
   live = false;
   if (dirty) {
@@ -908,7 +914,7 @@ async function startLocal(){
   if (!dirty || !TASKS.size) {
     const ok = await pullLatestFromGitHub(true);
     if (!ok) {
-      $('banner').innerHTML = `<div class="banner">Could not read <code>data/tasks.json</code>. Open via GitHub Pages or a local server (<code>python -m http.server 8000</code>), not <code>file://</code>.</div>`;
+      $('banner').innerHTML = `<div class="banner">Cannot read <code>data/tasks.json</code>. Serve via HTTP (<code>python -m http.server 8000</code>) or GitHub Pages.</div>`;
     }
   }
   setStatusBadge();
@@ -916,7 +922,6 @@ async function startLocal(){
   render();
 }
 
-/* Direct atomic GitHub commit via Git Data API */
 async function ghApi(cfg, path, method = 'GET', body = null){
   const opts = {
     method,
@@ -933,7 +938,6 @@ async function ghApi(cfg, path, method = 'GET', body = null){
   if (!r.ok) throw new Error(data.message || ('GitHub HTTP ' + r.status));
   return data;
 }
-
 async function pushToGitHub(silent){
   const cfg = ghCfg();
   if (!cfg.token) { openGitHubModal(); return; }
@@ -964,7 +968,7 @@ async function pushToGitHub(silent){
     await ghApi(cfg, `/git/refs/heads/${encodeURIComponent(cfg.branch)}`, 'PATCH', {sha: commit.sha});
     dirty = false; ls.del('dirty');
     localSave();
-    toast('Pushed to GitHub — Actions will update Excel, README & Wiki');
+    toast('Pushed to GitHub');
   } catch(e) {
     if (!silent) toast('GitHub push failed: ' + e.message);
   } finally {
@@ -972,29 +976,6 @@ async function pushToGitHub(silent){
   }
 }
 
-/* live mode */
-async function startLive(){
-  live = true; setStatusBadge();
-  try { me = await userCap?.id?.() || null; } catch(e){}
-  try { const w = await userCap?.can?.('data.write'); if (w === false) canWrite = false; } catch(e){}
-  let first = false;
-  const timer = setTimeout(() => { if (!first) $('banner').innerHTML = '<div class="banner">The shared data cannot be reached yet.</div>'; }, 10000);
-  db.collection('tasks').onSnapshot(snap => {
-    first = true; clearTimeout(timer); if (!snap.metadata.fromCache) $('banner').innerHTML = '';
-    TASKS = new Map(snap.docs.map((d,i) => [d.id, {...d.data(), id: d.id, wi: d.data().wi || (i + 1)}]));
-    render(); if (openId) openTask(openId, true);
-  }, () => { clearTimeout(timer); });
-  db.collection('comments').orderBy('at','desc').limit(400).onSnapshot(snap => {
-    COMMENTS = snap.docs.map(d => ({...d.data(), _id: d.id}));
-    resolveNames(); render(); if (openId) openTask(openId, true);
-  }, () => {});
-  db.doc('plan/stages').onSnapshot(s => { if (s.exists) { STAGES = s.data().items || []; render(); } }, () => {});
-}
-async function resolveNames(){
-  const ids = [...new Set(COMMENTS.map(c => c.by).concat([...TASKS.values()].map(t => t.updated_by)).filter(Boolean))].filter(id => !(id in names));
-  if (!ids.length || !userCap?.profiles) return;
-  try { const ps = await userCap.profiles(ids); ids.forEach(id => names[id] = (ps[id] && ps[id].name) || 'Someone'); render(); if (openId) openTask(openId, true); } catch(e){}
-}
 
 const TEAM_META = {
   Ruthravarshan: {
@@ -1002,43 +983,43 @@ const TEAM_META = {
     short: 'FE',
     repos: ['Frontend'],
     guide: 'docs/team-guide/04-tasks-ruthravarshan.html',
-    bio: 'Owns clinical-intelligence-frontend from A to Z: React 18 UI, generated TypeScript API client, SSE streaming, clickable PMID citations, tests & Cloudflare Pages deploy.'
+    bio: 'Owns clinical-intelligence-frontend: React 18 UI, generated TypeScript API client, SSE streaming, PMID citations, and Cloudflare Pages deployment.'
   },
   Gopikasri: {
     role: 'Backend Owner · MCP Contributor',
     short: 'BE',
     repos: ['Backend','MCP'],
     guide: 'docs/team-guide/05-tasks-gopikasri.html',
-    bio: 'Owns clinical-intelligence-backend and openapi.yaml: FastAPI orchestrator, planner, LLM adapter & Render deploy. Builds search_pubmed, rate limiting and golden evals in MCP.'
+    bio: 'Owns clinical-intelligence-backend and openapi.yaml: FastAPI orchestrator, planner, LLM adapter, Render deployment, and MCP search_pubmed + golden evals.'
   },
   Dharshini: {
     role: 'MCP Owner · Backend Contributor',
     short: 'MCP',
     repos: ['MCP','Backend'],
     guide: 'docs/team-guide/06-tasks-dharshini.html',
-    bio: 'Owns clinical-intelligence-mcp and cip-contracts: shared HTTP/envelope library, s02 server, registry & probes. Builds the backend MCP client, SSE stream, citation lock & audit log.'
+    bio: 'Owns clinical-intelligence-mcp and cip-contracts: shared HTTP/envelope library, s02 server, registry, and backend MCP client, SSE stream, citation lock & audit log.'
   }
 };
 
 function updateMeFoot(){
   $('meFoot').innerHTML = myName
-    ? `Signed in as <b>${esc(myName)}</b> <button class="btn ghost sm" id="chgMe" style="padding:0 5px">Switch</button>`
-    : `Viewing as <b>All Team</b> <button class="btn ghost sm" id="chgMe" style="padding:0 5px">Sign in</button>`;
+    ? `Profile: <b>${esc(myName)}</b> <button class="btn ghost sm" id="chgMe" style="height:20px;padding:0 5px">Change</button>`
+    : `Viewing: <b>All Team</b> <button class="btn ghost sm" id="chgMe" style="height:20px;padding:0 5px">Select</button>`;
   $('chgMe')?.addEventListener('click', askName);
   const pill = $('profPillInner');
   if (pill) {
     pill.innerHTML = myName
       ? `${avatar(myName)}<span class="p-txt">${esc(myName)}</span>`
-      : `<span class="av" style="background:var(--accent)">3</span><span class="p-txt">All Team</span>`;
+      : `<span class="p-txt">All Team</span>`;
   }
 }
 function askName(){
-  modal(`<h2>Select your profile</h2><p class="small muted">Used to sign your comments and GitHub sync commits, and highlight your spotlight card.</p>
-    <div class="toolbar">
-      ${PEOPLE.map(p => `<button class="btn ${myName===p?'pri':''}" data-p="${p}">${avatar(p)} ${p} <span class="small" style="opacity:.75">(${TEAM_META[p].short})</span></button>`).join('')}
-      <button class="btn ${!myName?'pri':''}" data-p="">All Team (Common)</button>
+  modal(`<h2>Select Profile</h2><p class="small muted">Used to attribute comments, commits, and highlight your queue.</p>
+    <div class="toolbar" style="margin-top:12px">
+      ${PEOPLE.map(p => `<button class="btn ${myName===p?'pri':''}" data-p="${p}">${avatar(p)} ${p}</button>`).join('')}
+      <button class="btn ${!myName?'pri':''}" data-p="">All Team</button>
     </div>
-    <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="otherName" placeholder="Or type another name" value="${esc(myName)}"> <button class="btn pri" id="nameOk">Continue</button></div>`, () => {
+    <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="otherName" placeholder="Custom display name" value="${esc(myName)}" style="flex:1"> <button class="btn pri" id="nameOk">Save</button></div>`, () => {
     $('mbox').querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
       myName = b.dataset.p;
       if (myName) ls.set('me', myName); else ls.del('me');
@@ -1056,19 +1037,19 @@ $('profBtn').addEventListener('click', askName);
 function openGitHubModal(){
   const cfg = ghCfg();
   modal(`<h2>GitHub Sync</h2>
-    <p class="small muted">Connect a fine-grained GitHub PAT (<code>Contents: Read and write</code>) to push changes straight to GitHub. Your token stays in this browser's <code>localStorage</code> only.</p>
+    <p class="small muted">Connect a fine-grained GitHub PAT (<code>Contents: Read and write</code>) to commit directly to <code>data/*.json</code>. Stored in browser <code>localStorage</code> only.</p>
     <div class="fields" style="margin-top:12px">
       <label class="full">Repository (owner/name)<input type="text" id="ghRepo" value="${esc(cfg.repo)}"></label>
       <label>Branch<input type="text" id="ghBranch" value="${esc(cfg.branch)}"></label>
-      <label>Your name<input type="text" id="ghMe" value="${esc(myName)}"></label>
-      <label class="full">GitHub Personal Access Token<input type="password" id="ghTok" value="${esc(cfg.token)}" placeholder="github_pat_..."></label>
-      <label class="full" style="display:flex;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="ghAuto" style="width:auto;min-height:auto"${cfg.auto ? ' checked' : ''}> Auto-push edits to GitHub (debounced 1.2s)</label>
+      <label>Author name<input type="text" id="ghMe" value="${esc(myName)}"></label>
+      <label class="full">Personal Access Token<input type="password" id="ghTok" value="${esc(cfg.token)}" placeholder="github_pat_..."></label>
+      <label class="full" style="display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="ghAuto" style="width:auto;min-height:auto"${cfg.auto ? ' checked' : ''}> Auto-commit edits after 1.2s</label>
     </div>
-    <div class="toolbar" style="margin-top:16px">
-      <button class="btn pri" id="ghSavePush">${dirty ? 'Save & Push changes' : 'Save settings'}</button>
-      <button class="btn" id="ghPull">Pull latest from GitHub</button>
-      ${cfg.token ? '<button class="btn" id="ghClear" style="color:var(--bad)">Disconnect</button>' : ''}
-      <button class="btn ghost" id="ghClose">Close</button>
+    <div class="toolbar" style="margin-top:16px;margin-bottom:0;justify-content:flex-end">
+      ${cfg.token ? '<button class="btn ghost" id="ghClear" style="color:var(--bad);margin-right:auto">Disconnect</button>' : ''}
+      <button class="btn" id="ghPull">Pull latest</button>
+      <button class="btn" id="ghClose">Cancel</button>
+      <button class="btn pri" id="ghSavePush">${dirty ? 'Save & Push' : 'Save'}</button>
     </div>`, () => {
     const saveCfg = () => {
       ls.set('gh.repo', $('ghRepo').value.trim() || DEFAULT_REPO);
@@ -1078,16 +1059,16 @@ function openGitHubModal(){
       if ($('ghMe').value.trim()) { myName = $('ghMe').value.trim(); ls.set('me', myName); updateMeFoot(); }
       setStatusBadge();
     };
-    $('ghSavePush').onclick = async () => { saveCfg(); closeModal(); if (dirty && ghCfg().token) await pushToGitHub(false); else toast('GitHub settings saved'); };
+    $('ghSavePush').onclick = async () => { saveCfg(); closeModal(); if (dirty && ghCfg().token) await pushToGitHub(false); else toast('Settings saved'); };
     $('ghPull').onclick = async () => { saveCfg(); closeModal(); await pullLatestFromGitHub(false); };
-    $('ghClear')?.addEventListener('click', () => { ls.del('gh.token'); ls.del('gh.auto'); setStatusBadge(); closeModal(); toast('GitHub token removed'); });
+    $('ghClear')?.addEventListener('click', () => { ls.del('gh.token'); ls.del('gh.auto'); setStatusBadge(); closeModal(); toast('Disconnected'); });
     $('ghClose').onclick = closeModal;
   });
 }
 $('syncBtn').addEventListener('click', () => { if (dirty && ghCfg().token) pushToGitHub(false); else openGitHubModal(); });
 $('mode').addEventListener('click', openGitHubModal);
 
-/* filters & queries */
+/* Filters & Queries */
 const F = { owner: ls.get('f.owner') || '', stage: '', status: '', repo: '', type: '', priority: '', q: '', sort: 'id', dir: 1, preset: 'all' };
 const stageIds = () => STAGES.length ? STAGES.map(s => s.id) : [...new Set(all().map(t => t.stage))];
 const stageName = id => (STAGES.find(s => s.id === id) || {}).name || '';
@@ -1096,12 +1077,12 @@ function filterBar(el, opts = {}){
   const hideStage = opts.hideStage;
   el.innerHTML = `
     <select data-f="owner" aria-label="Assignee"><option value="">All assignees</option>${PEOPLE.concat(['Unassigned']).map(p => `<option>${p}</option>`).join('')}</select>
-    ${hideStage ? '' : `<select data-f="stage" aria-label="Sprint"><option value="">All sprints</option>${stageIds().map(s => `<option value="${esc(s)}">${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select>`}
+    ${hideStage ? '' : `<select data-f="stage" aria-label="Stage"><option value="">All stages</option>${stageIds().map(s => `<option value="${esc(s)}">${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select>`}
     ${opts.hideStatus ? '' : `<select data-f="status" aria-label="Status"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}<option value="overdue">Overdue</option></select>`}
     <select data-f="repo" aria-label="Repo"><option value="">All repos</option>${REPOS.map(r => `<option>${r}</option>`).join('')}</select>
     <select data-f="type" aria-label="Type"><option value="">All types</option>${TYPES.map(t => `<option>${t}</option>`).join('')}</select>
     <select data-f="priority" aria-label="Priority"><option value="">All priorities</option>${PRIORITIES.map(p => `<option>${p}</option>`).join('')}</select>
-    <input type="search" data-f="q" placeholder="Filter by key, summary, tags…" aria-label="Filter">
+    <input type="search" data-f="q" placeholder="Filter by key, summary, tag…" aria-label="Filter">
     <button class="btn ghost sm" data-clear>Reset</button>`;
   el.querySelectorAll('[data-f]').forEach(i => {
     i.value = F[i.dataset.f] || '';
@@ -1142,7 +1123,7 @@ function filtered(overrideStage){
   );
 }
 
-/* render router */
+/* Router */
 let view = 'overview';
 let teamFocus = 'all';
 let teamTaskFilter = 'all';
@@ -1173,144 +1154,54 @@ function render(){
   if (view === 'risks') renderRisks(T);
 }
 
-const depsOf = t => String(t.depends || '').split(/[,;\s]+/).filter(x => TASKS.has(x));
-const REPO_COL = {Frontend:'#0078d4', Backend:'#1f845a', MCP:'#d97706', Docs:'#6e5dc6', Ops:'#475569'};
-
-function radialRing(pctVal, size, stroke, color, labelTop, labelSub){
-  const r = (size - stroke) / 2, c = 2 * Math.PI * r;
-  const off = c * (1 - Math.max(0, Math.min(100, pctVal)) / 100);
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
-    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="${stroke}"/>
-    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
-  </svg>${labelTop !== undefined ? `<div class="ring-lbl"><b>${labelTop}</b>${labelSub ? `<small>${labelSub}</small>` : ''}</div>` : `<span>${pctVal}%</span>`}`;
-}
-
-function buildStageSvgChart(T){
-  const sids = stageIds();
-  if (!sids.length) return '';
-  const maxP = Math.max(1, ...sids.map(s => pts(T.filter(t => t.stage === s))));
-  const W = 540, H = 186, padL = 32, padR = 14, padT = 18, padB = 34;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  const bw = Math.min(44, plotW / sids.length * 0.56);
-  const step = plotW / sids.length;
-  const bars = sids.map((s, i) => {
-    const st = T.filter(t => t.stage === s);
-    const tot = pts(st), dn = pts(st.filter(t => t.status === 'Done')), ip = pts(st.filter(t => t.status === 'In progress')), bl = pts(st.filter(t => t.status === 'Blocked'));
-    const ns = Math.max(0, tot - dn - ip - bl);
-    const x = padL + i * step + (step - bw) / 2;
-    const hOf = v => v / maxP * plotH;
-    let y = padT + plotH;
-    const segs = [
-      [dn, 'var(--ok)'],
-      [ip, 'var(--info)'],
-      [bl, 'var(--bad)'],
-      [ns, 'var(--bg3)']
-    ].map(([v, col]) => {
-      const h = hOf(v);
-      y -= h;
-      return h > 0 ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}"/>` : '';
-    }).join('');
-    const topY = padT + plotH - hOf(tot);
-    return `<g class="chart-row-btn" data-stg="${esc(s)}">
-      <title>${esc(s)} · ${esc(stageName(s))}: ${dn}/${tot} pts done</title>
-      ${segs}
-      <rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${bw.toFixed(1)}" height="${hOf(tot).toFixed(1)}" rx="3" fill="none" stroke="var(--line2)" stroke-width="0.8"/>
-      <text x="${(x + bw/2).toFixed(1)}" y="${(topY - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink2)">${tot}p</text>
-      <text x="${(x + bw/2).toFixed(1)}" y="${H - 15}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">${esc(s)}</text>
-      <text x="${(x + bw/2).toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="9.5" fill="var(--ink3)">${Math.round(earned(st)/(tot||1)*100)}%</text>
-    </g>`;
-  }).join('');
-  const grid = [0, 0.5, 1].map(f => {
-    const gy = padT + plotH * (1 - f);
-    return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
-      <text x="${padL - 6}" y="${(gy + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--ink3)">${Math.round(maxP * f)}</text>`;
-  }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Story points by stage S0 through S6">${grid}${bars}</svg>`;
-}
-
-function buildRepoDonut(T){
-  const entries = REPOS.map(r => ({repo: r, pts: pts(T.filter(t => t.repo === r)), cnt: T.filter(t => t.repo === r).length})).filter(x => x.cnt > 0);
-  const tot = entries.reduce((s,x) => s + x.pts, 0) || 1;
-  const size = 124, stroke = 16, r = (size - stroke)/2, circ = 2 * Math.PI * r;
-  let acc = 0;
-  const arcs = entries.map(e => {
-    const frac = e.pts / tot;
-    const len = frac * circ;
-    const el = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${REPO_COL[e.repo] || 'var(--accent)'}" stroke-width="${stroke}" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"><title>${esc(e.repo)}: ${e.pts} pts (${e.cnt} tasks)</title></circle>`;
-    acc += len;
-    return el;
-  }).join('');
-  return `<div class="donut-wrap">
-    <div style="position:relative;width:${size}px;height:${size}px;display:grid;place-items:center;margin:auto">
-      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)">
-        <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="${stroke}"/>
-        ${arcs}
-      </svg>
-      <div style="position:absolute;text-align:center;line-height:1.1"><b style="font-size:17px">${tot}</b><small style="display:block;font-size:10.5px;color:var(--ink3)">TOTAL PTS</small></div>
-    </div>
-    <div class="donut-leg">
-      ${entries.map(e => `<div class="dl-row"><span class="dl-dot" style="background:${REPO_COL[e.repo] || 'var(--accent)'}"></span><span><b>${esc(e.repo)}</b> · ${e.cnt} items</span><span class="dl-val">${e.pts} pts (${Math.round(e.pts/tot*100)}%)</span></div>`).join('')}
-    </div>
-  </div>`;
-}
-
-function renderPersonCard(p, T, compact){
-  const meta = TEAM_META[p] || {role:'Team Member', repos:[], guide:'#', bio:''};
+function renderPersonCard(p, T){
+  const meta = TEAM_META[p] || {role:'Owner', repos:[], guide:'#', bio:''};
   const mine = T.filter(t => t.owner === p);
   const P = pts(mine), E = earned(mine), pc = P ? Math.round(E / P * 100) : 0;
   const dn = mine.filter(t => t.status === 'Done').length;
   const ip = mine.filter(t => t.status === 'In progress').length;
   const bl = mine.filter(t => t.status === 'Blocked').length;
   const revs = T.filter(t => t.reviewer === p).length;
-  const rks = RISKS.filter(r => r.status !== 'Closed' && String(r.owner || '').toLowerCase().includes(p.toLowerCase())).length;
   const nextTask = mine.find(t => t.status === 'Blocked') || mine.find(t => t.status === 'In progress') || mine.find(t => t.status !== 'Done');
   const col = PCOL[p] || 'var(--accent)';
-  const repoTags = [...new Set(mine.map(t => t.repo))];
-  return `<article class="p-card ${myName === p ? 'is-me' : ''}" style="--pcol:${col}">
+  return `<article class="p-card ${myName === p ? 'is-me' : ''}">
     <div class="p-top">
-      <div class="p-av" style="background:${col}">${esc(initials(p))}</div>
+      ${avatar(p, 'p-av')}
       <div class="p-id">
         <div class="p-name">${esc(p)} ${myName === p ? '<span class="me-tag">You</span>' : ''}</div>
         <div class="p-role">${esc(meta.role)}</div>
       </div>
-      <div class="p-ring" title="${E.toFixed(1)} of ${P} pts earned">${radialRing(pc, 46, 5, col)}</div>
+      <span class="p-pct">${pc}%</span>
     </div>
-    ${compact ? '' : `<p class="small muted" style="margin:0;line-height:1.45">${esc(meta.bio)}</p>`}
-    <div class="p-stats">
-      <div><b>${E.toFixed(0)}/${P}</b><span>Pts</span></div>
-      <div><b style="color:var(--ok)">${dn}/${mine.length}</b><span>Done</span></div>
-      <div><b style="color:var(--info)">${ip}</b><span>Active</span></div>
-      <div><b style="color:${bl ? 'var(--bad)' : 'var(--ink2)'}">${bl}</b><span>Blocked</span></div>
+    <div class="p-prog-row">
+      <div class="p-bar"><i style="width:${pc}%;background:${col}"></i></div>
+      <div class="p-prog-meta"><span>${E.toFixed(1)} / ${P} pts</span><span>${revs} reviews</span></div>
     </div>
-    <div>
-      <div class="p-bar" title="Repo split: ${repoTags.map(r => `${r} ${pts(mine.filter(t=>t.repo===r))}p`).join(', ')}">
-        ${repoTags.map(r => { const w = P ? pts(mine.filter(t => t.repo === r)) / P * 100 : 0; return `<i style="width:${w.toFixed(1)}%;background:${REPO_COL[r]||'var(--accent)'}"></i>`; }).join('')}
-      </div>
-      <div class="p-repos" style="margin-top:6px">
-        ${repoTags.map(r => `<span class="pill">${esc(r)} · ${pts(mine.filter(t=>t.repo===r))}p</span>`).join('')}
-        <span class="pill" title="PR reviews assigned">Reviews · ${revs}</span>
-        ${rks ? `<span class="pill" title="Open risks/decisions owned">RAID · ${rks}</span>` : ''}
-      </div>
+    <div class="p-metrics">
+      <div><b>${dn}/${mine.length}</b><span>Done</span></div>
+      <div><b>${ip}</b><span>Active</span></div>
+      <div><b style="${bl ? 'color:var(--bad)' : ''}">${bl}</b><span>Blocked</span></div>
     </div>
     ${nextTask ? `<div class="p-next" data-open="${esc(nextTask.id)}">
-      <div class="lbl"><span>${nextTask.status === 'Blocked' ? 'Needs unblock' : nextTask.status === 'In progress' ? 'In flight' : 'Next up'}</span><span>${esc(nextTask.id)} · ${nextTask.points}p</span></div>
-      <div class="txt">${esc(nextTask.task)}</div>
-    </div>` : '<div class="p-next"><div class="txt muted">All tasks completed!</div></div>'}
+      <span class="lbl">${nextTask.status === 'Blocked' ? 'Blocked' : 'Next'}</span>
+      <span class="id">${esc(nextTask.id)}</span>
+      <span class="txt">${esc(nextTask.task)}</span>
+    </div>` : `<div class="p-next" style="cursor:default"><span class="txt muted">All assigned items complete</span></div>`}
     <div class="p-foot">
-      <button class="btn pri sm" data-inspect-person="${esc(p)}">Open Profile</button>
+      <button class="btn sm" data-inspect-person="${esc(p)}">Profile</button>
       <button class="btn sm" data-own="${esc(p)}">Board</button>
-      <a class="btn ghost sm" href="${esc(meta.guide)}" target="_blank" rel="noopener">Guide ↗</a>
+      <a class="btn ghost sm" href="${esc(meta.guide)}" target="_blank" rel="noopener" style="margin-left:auto">Guide ↗</a>
     </div>
   </article>`;
 }
 
-/* 1. Common Team Dashboard / Overview */
+/* 1. Overview */
 function renderOverview(T){
   if (!T.length) {
-    $('headline').textContent = 'No work items yet';
-    $('ovRing').innerHTML = ''; $('ovMilestones').innerHTML = '';
-    $('kpis').innerHTML = ''; $('teamTrio').innerHTML = '';
-    $('stageChart').innerHTML = $('byStage').innerHTML = $('repoSplit').innerHTML = $('handoffPulse').innerHTML = '';
+    $('headline').textContent = 'No work items';
+    $('sub').textContent = '';
+    $('ovMilestones').innerHTML = $('kpis').innerHTML = $('teamTrio').innerHTML = '';
+    $('byStage').innerHTML = $('repoSplit').innerHTML = $('handoffPulse').innerHTML = '';
     $('attn').innerHTML = $('ovRisks').innerHTML = $('activity').innerHTML = '';
     return;
   }
@@ -1320,39 +1211,54 @@ function renderOverview(T){
   const daysToCur = cur.end ? Math.ceil((new Date(cur.end + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000) : null;
   const openRisks = RISKS.filter(r => r.status === 'Open').length;
 
-  $('ovRing').innerHTML = radialRing(pc, 88, 8, 'var(--ok)', `${pc}%`, 'complete');
-  $('headline').textContent = `${done.length} of ${T.length} work items done · ${E.toFixed(1)} / ${P} pts`;
+  $('headline').textContent = `${done.length} of ${T.length} work items complete`;
   $('sub').textContent = cur.id
-    ? `Active Stage ${cur.id} · ${cur.name} (${fmt(cur.start)} – ${fmt(cur.end)}). Exit gate: ${cur.gate || ''}`
-    : 'Common live dashboard across all 3 team profiles and 7 delivery stages.';
+    ? `Active Stage ${cur.id} · ${cur.name} (${fmt(cur.start)} – ${fmt(cur.end)}). Gate: ${cur.gate || ''}`
+    : 'Delivery tracking across S0–S6.';
   $('ovMilestones').innerHTML = `
-    ${cur.id ? `<span class="ms-chip">Active Stage <b>${esc(cur.id)}</b>${daysToCur !== null ? ` · ${daysToCur >= 0 ? daysToCur + 'd left' : Math.abs(daysToCur) + 'd past'}` : ''}</span>` : ''}
-    <span class="ms-chip">PubMed v0.1 Demo <b>19 Feb 2027</b></span>
-    <span class="ms-chip">Full S6 Target <b>14 May 2027</b></span>
-    <span class="ms-chip">Open RAID <b>${openRisks} / ${RISKS.length}</b></span>`;
+    ${cur.id ? `<span>Stage <b>${esc(cur.id)}</b>${daysToCur !== null ? ` (${daysToCur >= 0 ? daysToCur + 'd left' : Math.abs(daysToCur) + 'd past'})` : ''}</span>` : ''}
+    <span>PubMed v0.1 Demo <b>19 Feb 2027</b></span>
+    <span>Full S6 Target <b>14 May 2027</b></span>
+    <span>Open RAID <b>${openRisks}/${RISKS.length}</b></span>`;
 
   $('ovGoTeam').onclick = () => { teamFocus = 'all'; location.hash = 'team'; };
   $('ovGoBoard').onclick = () => { F.owner = ''; ls.set('f.owner', ''); location.hash = 'board'; };
 
   $('kpis').innerHTML = `
-    <div class="kpi ok"><b>${pc}%</b><span>${E.toFixed(1)} of ${P} story pts earned</span></div>
-    <div class="kpi"><b>${done.length}/${T.length}</b><span>Work items done</span></div>
-    <div class="kpi"><b>${ip.length}</b><span>In progress</span></div>
-    <div class="kpi ${bl.length?'bad':''}"><b>${bl.length}</b><span>Blocked</span></div>
-    <div class="kpi ${od.length?'warn':''}"><b>${od.length}</b><span>Overdue</span></div>`;
+    <div class="stat-cell"><span class="k"><i style="background:var(--ok)"></i>Completion</span><b>${pc}%</b><span class="sub">${E.toFixed(1)} / ${P} pts</span></div>
+    <div class="stat-cell"><span class="k">Completed</span><b>${done.length}/${T.length}</b><span class="sub">work items</span></div>
+    <div class="stat-cell"><span class="k"><i style="background:var(--info)"></i>In progress</span><b>${ip.length}</b><span class="sub">${pts(ip)} pts active</span></div>
+    <div class="stat-cell"><span class="k"><i style="background:${bl.length?'var(--bad)':'var(--ink3)'}"></i>Blocked</span><b style="${bl.length?'color:var(--bad)':''}">${bl.length}</b><span class="sub">${bl.length?'action required':'clear'}</span></div>
+    <div class="stat-cell"><span class="k"><i style="background:${od.length?'var(--warn)':'var(--ink3)'}"></i>Overdue</span><b style="${od.length?'color:var(--warn)':''}">${od.length}</b><span class="sub">${od.length?'past target':'on schedule'}</span></div>`;
 
-  $('teamTrio').innerHTML = PEOPLE.map(p => renderPersonCard(p, T, true)).join('');
+  $('teamTrio').innerHTML = PEOPLE.map(p => renderPersonCard(p, T)).join('');
 
-  $('stageChart').innerHTML = buildStageSvgChart(T);
-  const row = (arr, click) => {
+  $('byStage').innerHTML = stageIds().map(s => {
+    const arr = T.filter(t => t.stage === s);
     const p = pts(arr) || 1;
-    const seg = s => pts(arr.filter(t => t.status === s)) / p * 100;
+    const seg = st => pts(arr.filter(t => t.status === st)) / p * 100;
     const e = earned(arr) / p * 100;
-    return `<div class="prog"><span>${click}</span><span class="tr"><i style="width:${seg('Done')}%;background:var(--ok)"></i><i style="width:${seg('In progress')}%;background:var(--info);opacity:.7"></i><i style="width:${seg('Blocked')}%;background:var(--bad);opacity:.75"></i></span><span class="v">${Math.round(e)}% · ${pts(arr)} pts</span></div>`;
-  };
-  $('byStage').innerHTML = stageIds().map(s => row(T.filter(t => t.stage === s), `<button data-stg="${esc(s)}"><b>${esc(s)}</b> ${esc(stageName(s).split(' ').slice(0,2).join(' '))}</button>`)).join('');
+    return `<div class="prog-row">
+      <button data-stg="${esc(s)}"><span class="id">${esc(s)}</span><span class="stg-name">${esc(stageName(s))}</span></button>
+      <span class="tr"><i style="width:${seg('Done')}%;background:var(--ok)"></i><i style="width:${seg('In progress')}%;background:var(--info)"></i><i style="width:${seg('Blocked')}%;background:var(--bad)"></i></span>
+      <span class="v">${Math.round(e)}% · ${pts(arr)} pts</span>
+    </div>`;
+  }).join('');
 
-  $('repoSplit').innerHTML = buildRepoDonut(T);
+  const repoEntries = REPOS.map(r => ({repo: r, pts: pts(T.filter(t => t.repo === r)), cnt: T.filter(t => t.repo === r).length})).filter(x => x.cnt > 0);
+  const totPts = repoEntries.reduce((s,x) => s + x.pts, 0) || 1;
+  $('repoTotLbl').textContent = `${totPts} pts total`;
+  $('repoSplit').innerHTML = `
+    <div class="alloc-bar">${repoEntries.map(e => `<i style="width:${(e.pts/totPts*100).toFixed(2)}%;background:${REPO_COL[e.repo]||'var(--ink3)'}" title="${esc(e.repo)}: ${e.pts} pts"></i>`).join('')}</div>
+    <div class="tw" style="margin:0"><table>
+      <thead><tr><th>Repository</th><th class="n">Items</th><th class="n">Points</th><th class="n">Share</th></tr></thead>
+      <tbody>${repoEntries.map(e => `<tr>
+        <td><span style="display:inline-flex;align-items:center;gap:7px"><i style="width:7px;height:7px;border-radius:2px;background:${REPO_COL[e.repo]||'var(--ink3)'}"></i>${esc(e.repo)}</span></td>
+        <td class="n">${e.cnt}</td>
+        <td class="n">${e.pts}</td>
+        <td class="n muted">${Math.round(e.pts/totPts*100)}%</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
 
   const crossHandoffs = [];
   T.forEach(t => {
@@ -1363,17 +1269,16 @@ function renderOverview(T){
       }
     });
   });
+  $('handoffCnt').textContent = crossHandoffs.length ? `${crossHandoffs.length} active` : 'None';
   $('handoffPulse').innerHTML = crossHandoffs.length
-    ? crossHandoffs.slice(0, 6).map(({from, to}) => `<div class="handoff-pill" data-open="${esc(to.id)}">
-        ${avatar(from.owner)}
+    ? crossHandoffs.slice(0, 5).map(({from, to}) => `<div class="handoff-row" data-open="${esc(to.id)}">
         <button class="id" data-open="${esc(from.id)}">${esc(from.id)}</button>
-        <span class="arrow">→</span>
-        ${avatar(to.owner)}
+        <span class="muted">→</span>
         <span class="id">${esc(to.id)}</span>
         <span class="small muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(to.task)}</span>
-        <span class="st ${SCLS[from.status]}">${esc(from.status)}</span>
-      </div>`).join('') + (crossHandoffs.length > 6 ? `<button class="btn ghost sm" id="moreHandoffs">See all ${crossHandoffs.length} cross-team hand-offs in Team &amp; Profiles →</button>` : '')
-    : '<p class="small muted">No pending cross-team hand-offs.</p>';
+        ${statusChip(from.status)}
+      </div>`).join('') + (crossHandoffs.length > 5 ? `<div style="margin-top:8px"><button class="btn ghost sm" id="moreHandoffs">View all ${crossHandoffs.length} hand-offs →</button></div>` : '')
+    : '<p class="small muted" style="margin:0">No pending cross-team hand-offs.</p>';
   $('moreHandoffs')?.addEventListener('click', () => { teamFocus = 'all'; location.hash = 'team'; });
 
   document.querySelectorAll('[data-own]').forEach(b => b.addEventListener('click', () => { F.owner = b.dataset.own; ls.set('f.owner', F.owner); location.hash = 'board'; }));
@@ -1381,60 +1286,19 @@ function renderOverview(T){
   document.querySelectorAll('[data-inspect-person]').forEach(b => b.addEventListener('click', () => { teamFocus = b.dataset.inspectPerson; location.hash = 'team/' + encodeURIComponent(teamFocus); }));
 
   const att = bl.concat(od.filter(t => t.status !== 'Blocked'));
-  $('attn').innerHTML = att.length ? att.slice(0,10).map(t => `<li>${typeBadge(typeOf(t))}<div><button class="id" data-open="${esc(t.id)}">${esc(t.id)}</button> ${esc(t.task)}<div class="small muted" style="margin-top:2px">${t.owner ? esc(t.owner) + ' · ' : ''}${t.status === 'Blocked' ? '<span class="st bl">Blocked</span>' : ''} ${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : ''}</div></div></li>`).join('') : '<li class="muted">Nothing blocked or overdue right now.</li>';
+  $('attn').innerHTML = att.length ? att.slice(0,10).map(t => `<li>${typeBadge(typeOf(t))}<div style="flex:1"><button class="id" data-open="${esc(t.id)}">${esc(t.id)}</button> ${esc(t.task)}<div class="small muted" style="margin-top:2px">${t.owner ? esc(t.owner) + ' · ' : ''}${t.status === 'Blocked' ? 'Blocked ' : ''}${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : ''}</div></div></li>`).join('') : '<li class="muted">No blocked or overdue items.</li>';
 
   const topRisks = RISKS.filter(r => r.status !== 'Closed').slice(0, 6);
-  $('ovRisks').innerHTML = topRisks.length ? topRisks.map(r => `<li><span class="id">${esc(r.id)}</span><div><b>${esc(r.type)}:</b> ${esc(r.item)}<div class="small muted">${esc(r.owner)}${r.needed_by ? ' · Needed by ' + fmt(r.needed_by) : ''} · Blocks ${esc(r.blocks || '—')}</div></div><span class="st ${r.status==='Open'?'bl':r.status==='Mitigated'?'dn':'ip'}">${esc(r.status)}</span></li>`).join('') : '<li class="muted">No open risks or decisions.</li>';
+  $('ovRisks').innerHTML = topRisks.length ? topRisks.map(r => `<li><span class="id">${esc(r.id)}</span><div style="flex:1"><b>${esc(r.type)}</b> · ${esc(r.item)}<div class="small muted">${esc(r.owner)}${r.needed_by ? ' · Due ' + fmt(r.needed_by) : ''} · Blocks ${esc(r.blocks || '—')}</div></div>${statusChip(r.status === 'Open' ? 'Blocked' : r.status === 'Mitigated' ? 'Done' : 'In progress').replace(/>(Blocked|Done|In progress)</, `>${esc(r.status)}<`)}</li>`).join('') : '<li class="muted">No open risks or decisions.</li>';
 
-  $('activity').innerHTML = COMMENTS.length ? COMMENTS.slice(0,12).map(c => `<li>${avatar(nameOf(c))}<div><b>${esc(nameOf(c))}</b> ${c.kind === 'status' ? '' : 'commented on'} <button class="id" data-open="${esc(c.task)}">${esc(c.task)}</button><div class="small ${c.kind === 'status' ? 'muted' : ''}">${esc(String(c.text).slice(0,140))}</div></div><span class="when">${ago(c.at)}</span></li>`).join('') : '<li class="muted">No activity yet.</li>';
+  $('activity').innerHTML = COMMENTS.length ? COMMENTS.slice(0,12).map(c => `<li>${avatar(nameOf(c))}<div style="flex:1"><b>${esc(nameOf(c))}</b> ${c.kind === 'status' ? '' : 'commented on'} <button class="id" data-open="${esc(c.task)}">${esc(c.task)}</button><div class="small ${c.kind === 'status' ? 'muted' : ''}">${esc(String(c.text).slice(0,140))}</div></div><span class="when">${ago(c.at)}</span></li>`).join('') : '<li class="muted">No recent activity.</li>';
   bindOpen();
 }
 
-/* 1b. Team & Profiles View (3-Person Matrix + Individual Dashboards) */
-function buildHandoffTriangleSvg(T){
-  const pairs = [];
-  PEOPLE.forEach(a => PEOPLE.forEach(b => {
-    if (a === b) return;
-    const cnt = T.filter(t => t.owner === b && depsOf(t).some(d => TASKS.get(d)?.owner === a)).length;
-    pairs.push({from: a, to: b, cnt});
-  }));
-  const pos = {
-    Ruthravarshan: {x: 240, y: 46, sub: 'Frontend Owner'},
-    Gopikasri:     {x: 92,  y: 196, sub: 'Backend Owner'},
-    Dharshini:     {x: 388, y: 196, sub: 'MCP Owner'}
-  };
-  const edge = (a, b, curve) => {
-    const p1 = pos[a], p2 = pos[b];
-    const cnt = pairs.find(x => x.from === a && x.to === b)?.cnt || 0;
-    const mx = (p1.x + p2.x) / 2 + curve * (p2.y - p1.y);
-    const my = (p1.y + p2.y) / 2 + curve * (p1.x - p2.x);
-    return `<path d="M ${p1.x} ${p1.y} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2.x} ${p2.y}" fill="none" stroke="${cnt ? PCOL[a] : 'var(--line2)'}" stroke-width="${cnt ? 2.2 : 1.2}" stroke-dasharray="${cnt ? 'none' : '4 4'}" opacity="${cnt ? .85 : .45}"/>
-      ${cnt ? `<g><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="var(--bg)" stroke="${PCOL[a]}" stroke-width="1.8"/><text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${cnt}</text><title>${esc(a)} → ${esc(b)}: ${cnt} hand-offs</title></g>` : ''}`;
-  };
-  const edges = [
-    edge('Gopikasri', 'Ruthravarshan', 0.16),
-    edge('Ruthravarshan', 'Gopikasri', -0.06),
-    edge('Dharshini', 'Gopikasri', 0.16),
-    edge('Gopikasri', 'Dharshini', -0.06),
-    edge('Dharshini', 'Ruthravarshan', -0.16),
-    edge('Ruthravarshan', 'Dharshini', 0.06),
-  ].join('');
-  const nodes = PEOPLE.map(p => {
-    const {x, y, sub} = pos[p];
-    return `<g style="cursor:pointer" data-inspect-person="${esc(p)}">
-      <circle cx="${x}" cy="${y}" r="28" fill="${PCOL[p]}" stroke="var(--bg)" stroke-width="3"/>
-      <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${esc(initials(p))}</text>
-      <rect x="${x - 58}" y="${y + 32}" width="116" height="30" rx="6" fill="var(--bg)" stroke="var(--line)"/>
-      <text x="${x}" y="${y + 45}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">${esc(p)}</text>
-      <text x="${x}" y="${y + 57}" text-anchor="middle" font-size="9.5" fill="var(--ink3)">${esc(sub)}</text>
-    </g>`;
-  }).join('');
-  return `<svg viewBox="0 0 480 272" role="img" aria-label="Cross-team dependency graph">${edges}${nodes}</svg>`;
-}
-
+/* 2. Team & Ownership View */
 function renderTeam(T){
   $('teamTabs').innerHTML = `
-    <button class="${teamFocus === 'all' ? 'on' : ''}" data-tf="all">All 3 Side-by-Side</button>
+    <button class="${teamFocus === 'all' ? 'on' : ''}" data-tf="all">Overview Matrix</button>
     ${PEOPLE.map(p => `<button class="${teamFocus === p ? 'on' : ''}" data-tf="${esc(p)}">${avatar(p)} ${esc(p)} <span class="small muted">(${TEAM_META[p].short})</span></button>`).join('')}`;
   $('teamTabs').querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => {
     teamFocus = b.dataset.tf;
@@ -1448,8 +1312,10 @@ function renderTeam(T){
       ${PEOPLE.map(p => {
         const ts = T.filter(t => t.stage === sid && t.owner === p);
         const tot = pts(ts), e = earned(ts), pc = tot ? Math.round(e/tot*100) : 0;
-        const bg = pc >= 100 ? 'color-mix(in srgb,var(--ok) 18%,var(--bg))' : pc > 0 ? 'color-mix(in srgb,var(--info) 14%,var(--bg))' : 'var(--bg2)';
-        return `<td><button class="hm-cell" style="background:${bg}" data-hm-stg="${esc(sid)}" data-hm-own="${esc(p)}" title="${esc(p)} in ${esc(sid)}: ${ts.length} tasks, ${tot} pts (${pc}%)"><b>${tot} pts</b><small>${ts.length} tasks · ${pc}%</small></button></td>`;
+        return `<td class="clickable" data-hm-stg="${esc(sid)}" data-hm-own="${esc(p)}" title="${esc(p)} in ${esc(sid)}">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums"><b>${tot} pts</b><span class="muted small">${ts.length} items</span></div>
+          <div class="p-bar" style="margin-top:4px;height:3px"><i style="width:${pc}%;background:${PCOL[p]}"></i></div>
+        </td>`;
       }).join('')}
       <td class="n"><b>${pts(T.filter(t => t.stage === sid))} pts</b></td>
     </tr>`).join('');
@@ -1461,29 +1327,26 @@ function renderTeam(T){
     }));
 
     $('teamBody').innerHTML = `
-      <div class="trio-grid">${PEOPLE.map(p => renderPersonCard(p, T, false)).join('')}</div>
+      <div class="trio-grid">${PEOPLE.map(p => renderPersonCard(p, T)).join('')}</div>
       <div class="cols">
         <div class="card">
-          <h2>Stage × Person Effort Heatmap</h2>
-          <p class="small muted" style="margin-top:-4px">Click any cell to inspect that person's sprint items.</p>
-          <div class="tw" style="margin-bottom:0"><table>
-            <thead><tr><th>Stage</th>${PEOPLE.map(p => `<th>${avatar(p)} ${esc(p)}</th>`).join('')}<th class="n">Total</th></tr></thead>
+          <div class="card-hd"><h2>Stage × Owner Allocation</h2><span class="small muted">Click cell to open board</span></div>
+          <div class="tw" style="margin:0"><table>
+            <thead><tr><th>Stage</th>${PEOPLE.map(p => `<th>${esc(p)}</th>`).join('')}<th class="n">Total</th></tr></thead>
             <tbody>${hmRows}</tbody>
           </table></div>
         </div>
         <div class="card">
-          <h2>Cross-Team Dependency Network</h2>
-          <p class="small muted" style="margin-top:-4px">Numbers on lines show how many tasks depend on that person's deliverable. Click a node to open their profile.</p>
-          <div class="svg-box">${buildHandoffTriangleSvg(T)}</div>
-          <div style="margin-top:8px;max-height:220px;overflow:auto">
-            ${handoffs.slice(0, 12).map(({from, to}) => `<div class="handoff-pill" data-open="${esc(to.id)}">
-              ${avatar(from.owner)} <button class="id" data-open="${esc(from.id)}">${esc(from.id)}</button>
-              <span class="arrow">→</span>
-              ${avatar(to.owner)} <span class="id">${esc(to.id)}</span>
-              <span class="small muted" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(to.task)}</span>
-              <span class="st ${SCLS[to.status]}">${esc(to.status)}</span>
-            </div>`).join('')}
-          </div>
+          <div class="card-hd"><h2>Cross-Team Dependencies</h2><span class="small muted">${handoffs.length} hand-offs</span></div>
+          <div class="tw" style="margin:0;max-height:360px;overflow:auto"><table>
+            <thead><tr><th>Upstream</th><th>Downstream</th><th>Summary</th><th>Status</th></tr></thead>
+            <tbody>${handoffs.map(({from, to}) => `<tr class="clickable" data-open="${esc(to.id)}">
+              <td class="nowrap"><button class="id" data-open="${esc(from.id)}">${esc(from.id)}</button> <span class="small muted">${esc(TEAM_META[from.owner]?.short || from.owner)}</span></td>
+              <td class="nowrap"><span class="id">${esc(to.id)}</span> <span class="small muted">${esc(TEAM_META[to.owner]?.short || to.owner)}</span></td>
+              <td class="small" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(to.task)}</td>
+              <td>${statusChip(to.status)}</td>
+            </tr>`).join('') || '<tr><td colspan="4" class="empty">No cross-team dependencies.</td></tr>'}</tbody>
+          </table></div>
         </div>
       </div>`;
     $('teamBody').querySelectorAll('[data-hm-stg]').forEach(b => b.addEventListener('click', () => {
@@ -1502,72 +1365,72 @@ function renderTeam(T){
     const listItems = mine.filter(t => teamTaskFilter === 'all' || t.status === teamTaskFilter);
 
     $('teamBody').innerHTML = `
-      <div class="prof-hero" style="--pcol:${PCOL[p]}">
-        <div class="p-av" style="background:${PCOL[p]}">${esc(initials(p))}</div>
+      <div class="prof-hero">
+        ${avatar(p, 'p-av')}
         <div style="flex:1;min-width:220px">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <h2 style="margin:0;font-size:20px">${esc(p)}</h2>
+            <h2 style="margin:0;font-size:17px">${esc(p)}</h2>
             <span class="pill">${esc(meta.role)}</span>
             ${myName === p ? '<span class="me-tag">Active profile</span>' : ''}
           </div>
-          <p class="small muted" style="margin:5px 0 0;max-width:72ch">${esc(meta.bio)}</p>
+          <p class="small muted" style="margin:4px 0 0;max-width:74ch">${esc(meta.bio)}</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          ${myName !== p ? `<button class="btn pri sm" id="setMeBtn">Set as my profile</button>` : ''}
-          <button class="btn sm" data-own="${esc(p)}">Open Sprint Board</button>
-          <a class="btn sm" href="${esc(meta.guide)}" target="_blank" rel="noopener">Static Guide ↗</a>
+          ${myName !== p ? `<button class="btn pri sm" id="setMeBtn">Set active</button>` : ''}
+          <button class="btn sm" data-own="${esc(p)}">Sprint Board</button>
+          <a class="btn sm" href="${esc(meta.guide)}" target="_blank" rel="noopener">Guide ↗</a>
         </div>
       </div>
 
-      <div class="kpis">
-        <div class="kpi ok"><b>${pc}%</b><span>${E.toFixed(1)} of ${P} pts earned</span></div>
-        <div class="kpi"><b>${dn.length}/${mine.length}</b><span>Tasks done</span></div>
-        <div class="kpi"><b>${ip.length}</b><span>In progress</span></div>
-        <div class="kpi ${bl.length?'bad':''}"><b>${bl.length}</b><span>Blocked</span></div>
-        <div class="kpi"><b>${reviews.length}</b><span>PRs to review</span></div>
+      <div class="stats-strip">
+        <div class="stat-cell"><span class="k">Completion</span><b>${pc}%</b><span class="sub">${E.toFixed(1)} / ${P} pts</span></div>
+        <div class="stat-cell"><span class="k">Done</span><b>${dn.length}/${mine.length}</b><span class="sub">assigned items</span></div>
+        <div class="stat-cell"><span class="k">In progress</span><b>${ip.length}</b><span class="sub">${pts(ip)} pts</span></div>
+        <div class="stat-cell"><span class="k">Blocked</span><b style="${bl.length?'color:var(--bad)':''}">${bl.length}</b><span class="sub">${bl.length?'attention needed':'clear'}</span></div>
+        <div class="stat-cell"><span class="k">PR Reviews</span><b>${reviews.length}</b><span class="sub">assigned reviewer</span></div>
       </div>
 
-      <div class="cols" style="margin-bottom:16px">
+      <div class="cols">
         <div class="card">
-          <h2>Stage-by-Stage Progress (${esc(p)})</h2>
+          <div class="card-hd"><h2>Stage Progress</h2><span class="small muted">${esc(p)}</span></div>
           ${sids.map(sid => {
             const st = mine.filter(t => t.stage === sid), sp = pts(st), se = earned(st), spc = sp ? Math.round(se/sp*100) : 0;
-            return `<div class="prog"><button data-hm-stg="${esc(sid)}" data-hm-own="${esc(p)}"><b>${esc(sid)}</b> ${esc(stageName(sid).split(' ').slice(0,2).join(' '))}</button><span class="tr"><i style="width:${sp ? pts(st.filter(t=>t.status==='Done'))/sp*100 : 0}%;background:var(--ok)"></i><i style="width:${sp ? pts(st.filter(t=>t.status==='In progress'))/sp*100 : 0}%;background:var(--info);opacity:.75"></i><i style="width:${sp ? pts(st.filter(t=>t.status==='Blocked'))/sp*100 : 0}%;background:var(--bad)"></i></span><span class="v">${spc}% · ${sp} pts</span></div>`;
+            return `<div class="prog-row"><button data-hm-stg="${esc(sid)}" data-hm-own="${esc(p)}"><span class="id">${esc(sid)}</span><span class="stg-name">${esc(stageName(sid))}</span></button><span class="tr"><i style="width:${sp ? pts(st.filter(t=>t.status==='Done'))/sp*100 : 0}%;background:var(--ok)"></i><i style="width:${sp ? pts(st.filter(t=>t.status==='In progress'))/sp*100 : 0}%;background:var(--info)"></i><i style="width:${sp ? pts(st.filter(t=>t.status==='Blocked'))/sp*100 : 0}%;background:var(--bad)"></i></span><span class="v">${spc}% · ${sp} pts</span></div>`;
           }).join('')}
         </div>
         <div class="card">
-          <h2>Hand-offs &amp; Ownership</h2>
-          <div class="small" style="font-weight:600;margin-bottom:6px;color:var(--ink2)">Others wait on ${esc(p)} (${waitOnMe.length})</div>
-          ${waitOnMe.length ? waitOnMe.slice(0,5).map(t => `<div class="handoff-pill" data-open="${esc(t.id)}">${avatar(t.owner)} <span class="id">${esc(t.id)}</span> <span class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.task)}</span> <span class="st ${SCLS[t.status]}">${esc(t.status)}</span></div>`).join('') : '<p class="small muted">None</p>'}
-          <div class="small" style="font-weight:600;margin:12px 0 6px;color:var(--ink2)">${esc(p)} waits on others (${iWaitOn.length})</div>
-          ${iWaitOn.length ? iWaitOn.slice(0,5).map(t => `<div class="handoff-pill" data-open="${esc(t.id)}"><span class="id">${esc(t.id)}</span> <span class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">needs ${esc(t.depends)}</span> <span class="st ${SCLS[t.status]}">${esc(t.status)}</span></div>`).join('') : '<p class="small muted">None</p>'}
-          ${myRisks.length ? `<div class="small" style="font-weight:600;margin:12px 0 6px;color:var(--ink2)">Owned Risks / Decisions (${myRisks.length})</div>` + myRisks.map(r => `<div class="small" style="padding:4px 0"><span class="id">${esc(r.id)}</span> ${esc(r.item)} <span class="pill">${esc(r.status)}</span></div>`).join('') : ''}
+          <div class="card-hd"><h2>Hand-offs &amp; Risks</h2></div>
+          <div class="small" style="font-weight:600;margin-bottom:6px;color:var(--ink2)">Blocking others (${waitOnMe.length})</div>
+          ${waitOnMe.length ? waitOnMe.slice(0,5).map(t => `<div class="handoff-row" data-open="${esc(t.id)}"><span class="id">${esc(t.id)}</span><span class="small muted">${esc(t.owner)}</span><span class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.task)}</span>${statusChip(t.status)}</div>`).join('') : '<p class="small muted" style="margin:0 0 8px">None</p>'}
+          <div class="small" style="font-weight:600;margin:12px 0 6px;color:var(--ink2)">Waiting on others (${iWaitOn.length})</div>
+          ${iWaitOn.length ? iWaitOn.slice(0,5).map(t => `<div class="handoff-row" data-open="${esc(t.id)}"><span class="id">${esc(t.id)}</span><span class="small muted" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">depends on ${esc(t.depends)}</span>${statusChip(t.status)}</div>`).join('') : '<p class="small muted" style="margin:0">None</p>'}
+          ${myRisks.length ? `<div class="small" style="font-weight:600;margin:12px 0 6px;color:var(--ink2)">Owned Risks / Decisions (${myRisks.length})</div>` + myRisks.map(r => `<div class="small" style="padding:3px 0"><span class="id">${esc(r.id)}</span> ${esc(r.item)} <span class="pill">${esc(r.status)}</span></div>`).join('') : ''}
         </div>
       </div>
 
       <div class="card">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
-          <h2 style="margin:0">${esc(p)}'s Work Items (${listItems.length})</h2>
+        <div class="card-hd">
+          <h2>Work Items (${listItems.length})</h2>
           <div class="q-presets" style="margin:0">
             ${['all','Not started','In progress','Blocked','Done'].map(st => `<button class="${teamTaskFilter===st?'on':''}" data-ttf="${esc(st)}">${st==='all'?'All ('+mine.length+')':esc(st)}</button>`).join('')}
           </div>
         </div>
         <div class="tw" style="margin:0"><table>
-          <thead><tr><th>Type</th><th>Key</th><th>Summary</th><th>Sprint</th><th>Repo</th><th>Status</th><th class="n">Pts</th><th class="hide-sm">Due</th></tr></thead>
+          <thead><tr><th>Type</th><th>Key</th><th>Summary</th><th>Stage</th><th>Repo</th><th>Status</th><th class="n">Pts</th><th class="hide-sm">Due</th></tr></thead>
           <tbody>${listItems.map(t => `<tr class="clickable" data-open="${esc(t.id)}">
             <td>${typeBadge(typeOf(t))}</td>
             <td class="nowrap"><span class="id">${esc(t.id)}</span></td>
             <td>${esc(t.task)}</td>
             <td class="nowrap">${esc(t.stage)}</td>
             <td><span class="pill">${esc(t.repo)}</span></td>
-            <td><span class="st ${SCLS[t.status]}">${esc(t.status)}</span></td>
+            <td>${statusChip(t.status)}</td>
             <td class="n">${+t.points || 0}</td>
             <td class="hide-sm nowrap">${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : fmt(t.end)}</td>
-          </tr>`).join('') || '<tr><td colspan="8" class="empty">No tasks in this status.</td></tr>'}</tbody>
+          </tr>`).join('') || '<tr><td colspan="8" class="empty">No items in this status.</td></tr>'}</tbody>
         </table></div>
       </div>`;
 
-    $('setMeBtn')?.addEventListener('click', () => { myName = p; ls.set('me', p); updateMeFoot(); render(); toast(`Active profile set to ${p}`); });
+    $('setMeBtn')?.addEventListener('click', () => { myName = p; ls.set('me', p); updateMeFoot(); render(); toast(`Active profile: ${p}`); });
     $('teamBody').querySelectorAll('[data-ttf]').forEach(b => b.addEventListener('click', () => { teamTaskFilter = b.dataset.ttf; renderTeam(T); }));
     $('teamBody').querySelectorAll('[data-hm-stg]').forEach(b => b.addEventListener('click', () => { F.stage = b.dataset.hmStg; F.owner = b.dataset.hmOwn; ls.set('f.owner', F.owner); location.hash = 'board'; }));
   }
@@ -1578,7 +1441,7 @@ function renderTeam(T){
   bindOpen();
 }
 
-/* 2. Sprint Board (ADO / Jira Kanban + Swimlanes + Inline Auto-ID Add) */
+/* 3. Sprint Board */
 let boardInit = 0;
 const collapsedLanes = new Set();
 
@@ -1597,23 +1460,23 @@ function renderBoard(){
   const P = pts(T), E = earned(T), pc = P ? Math.round(E / P * 100) : 0;
   if (stgObj) {
     const daysLeft = Math.ceil((new Date(stgObj.end + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
-    const dayTxt = daysLeft > 0 ? `${daysLeft}d remaining` : daysLeft === 0 ? 'Ends today' : `${Math.abs(daysLeft)}d past end`;
+    const dayTxt = daysLeft > 0 ? `${daysLeft}d left` : daysLeft === 0 ? 'Ends today' : `${Math.abs(daysLeft)}d past`;
     $('sprintBanner').innerHTML = `
       <div class="sprint-bar">
         <div class="s-meta">
           <div class="s-title"><span>${esc(stgObj.id)} · ${esc(stgObj.name)}</span><span class="pill">${fmt(stgObj.start)} – ${fmt(stgObj.end)}</span><span class="pill">${dayTxt}</span></div>
-          <div class="s-goal"><b>Goal:</b> ${esc(stgObj.goal)}</div>
+          <div class="s-goal">${esc(stgObj.goal)}</div>
         </div>
         <div class="s-prog">
-          <div class="small" style="display:flex;justify-content:space-between"><span>Sprint progress</span><b>${pc}% (${E.toFixed(1)}/${P} pts)</b></div>
+          <div class="small" style="display:flex;justify-content:space-between"><span class="muted">Progress</span><b>${pc}% (${E.toFixed(1)}/${P} pts)</b></div>
           <div class="tr"><i style="width:${pc}%"></i></div>
         </div>
       </div>`;
   } else {
     $('sprintBanner').innerHTML = `
       <div class="sprint-bar">
-        <div class="s-meta"><div class="s-title">All Sprints · ${T.length} work items</div><div class="s-goal">Select a Sprint in the filter bar to focus on a single iteration.</div></div>
-        <div class="s-prog"><div class="small" style="display:flex;justify-content:space-between"><span>Overall</span><b>${pc}% (${P} pts)</b></div><div class="tr"><i style="width:${pc}%"></i></div></div>
+        <div class="s-meta"><div class="s-title">All Stages · ${T.length} items</div><div class="s-goal">Select a stage filter to scope to a single sprint.</div></div>
+        <div class="s-prog"><div class="small" style="display:flex;justify-content:space-between"><span class="muted">Overall</span><b>${pc}% (${P} pts)</b></div><div class="tr"><i style="width:${pc}%"></i></div></div>
       </div>`;
   }
 
@@ -1633,7 +1496,7 @@ function renderBoard(){
       const a = lane.items.filter(t => t.status === s);
       const qKey = `${lane.key}::${s}`;
       return `<div class="colm" data-s="${esc(s)}" data-lane="${esc(lane.key)}">
-        <h3><span>${esc(s)}</span><span>${a.length} · ${pts(a)} pts</span></h3>
+        <h3><span class="c-l"><span class="c-dot"></span>${esc(s)}</span><span class="c-n">${a.length} · ${pts(a)}p</span></h3>
         ${a.map(card).join('') || '<div class="small muted" style="padding:4px 6px">No items</div>'}
         ${canWrite ? `<button class="qadd-btn" data-qadd="${esc(qKey)}" data-qs="${esc(s)}" data-qlane="${esc(lane.key)}">+ Add item</button>` : ''}
       </div>`;
@@ -1657,7 +1520,6 @@ function renderBoard(){
       renderBoard();
     });
   });
-
   $('boardWrap').querySelectorAll('[data-qadd]').forEach(btn => {
     btn.addEventListener('click', () => openInlineAdd(btn, btn.dataset.qs, btn.dataset.qlane));
   });
@@ -1716,10 +1578,10 @@ function openInlineAdd(btn, status, laneKey){
   box.className = 'qadd-box';
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <span class="qadd-preview" data-qprev>Auto ID: ${esc(nextTaskId(defaultRepo, defaultStage))}</span>
+      <span class="qadd-preview" data-qprev>${esc(nextTaskId(defaultRepo, defaultStage))}</span>
       <span class="small muted">#${nextWiNum()}</span>
     </div>
-    <input type="text" placeholder="What needs to be done? (Enter to add)" data-qtitle>
+    <input type="text" placeholder="Item title…" data-qtitle>
     <div class="qrow">
       <select data-qtype aria-label="Type">${TYPES.map(t => `<option${t === defaultType ? ' selected' : ''}>${t}</option>`).join('')}</select>
       <select data-qrepo aria-label="Repo">${REPOS.map(r => `<option${r === defaultRepo ? ' selected' : ''}>${r}</option>`).join('')}</select>
@@ -1733,29 +1595,16 @@ function openInlineAdd(btn, status, laneKey){
   const typeEl = box.querySelector('[data-qtype]');
   const prevEl = box.querySelector('[data-qprev]');
   titleEl.focus();
-  repoEl.addEventListener('change', () => { prevEl.textContent = 'Auto ID: ' + nextTaskId(repoEl.value, defaultStage); });
+  repoEl.addEventListener('change', () => { prevEl.textContent = nextTaskId(repoEl.value, defaultStage); });
   const cancel = () => renderBoard();
   const submit = async () => {
     const task = titleEl.value.trim();
     if (!task) { titleEl.focus(); return; }
     const st = STAGES.find(s => s.id === defaultStage) || {};
     await createTask({
-      task,
-      stage: defaultStage,
-      repo: repoEl.value,
-      type: typeEl.value,
-      priority: defaultPrio,
-      owner: defaultOwner,
-      reviewer: '',
-      points: 2,
-      start: st.start || today(),
-      end: st.end || '',
-      status,
-      pct: status === 'Done' ? 100 : 0,
-      depends: '',
-      deliverable: '',
-      notes: '',
-      tags: []
+      task, stage: defaultStage, repo: repoEl.value, type: typeEl.value, priority: defaultPrio,
+      owner: defaultOwner, reviewer: '', points: 2, start: st.start || today(), end: st.end || '',
+      status, pct: status === 'Done' ? 100 : 0, depends: '', deliverable: '', notes: '', tags: []
     });
   };
   box.querySelector('[data-qcancel]').addEventListener('click', cancel);
@@ -1768,29 +1617,28 @@ function openInlineAdd(btn, status, laneKey){
 
 const card = t => {
   const tp = typeOf(t), pr = prioOf(t), tags = tagsOf(t);
-  return `<div class="tc" data-open="${esc(t.id)}" data-type="${esc(tp)}" draggable="${canWrite}" tabindex="0">
+  return `<div class="tc" data-open="${esc(t.id)}" draggable="${canWrite}" tabindex="0">
     <div class="toprow">
       ${typeBadge(tp)}
       <span class="id">${esc(t.id)}</span>
-      <span class="muted small">#${esc(wiNumOf(t))}</span>
       <span class="sp"></span>
-      <span class="pill">${esc(t.repo)}</span>
+      <span class="muted">${esc(t.repo)}</span>
     </div>
     <div class="t">${esc(t.task)}</div>
     ${tags.length ? `<div class="tags">${tags.slice(0,3).map(g => `<span class="tag">${esc(g)}</span>`).join('')}</div>` : ''}
-    ${t.status === 'In progress' || t.status === 'Blocked' ? `<div class="bar"><i style="width:${+t.pct||0}%"></i></div>` : ''}
+    ${(t.status === 'In progress' || t.status === 'Blocked') && (+t.pct || 0) > 0 ? `<div class="bar"><i style="width:${+t.pct||0}%"></i></div>` : ''}
     <div class="m">
-      ${prioBadge(pr)}
+      ${prioSvg(pr)}
+      ${t.nc ? `<span style="display:inline-flex;align-items:center;gap:3px"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v7.5H6l-3.5 2.5V3.5z"/></svg>${t.nc}</span>` : ''}
       <span class="sp"></span>
-      ${t.nc ? `<span>💬 ${t.nc}</span>` : ''}
-      ${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : (t.end ? `<span>${fmt(t.end)}</span>` : '')}
+      ${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : (t.end ? `<span>${fmt(t.end)}</span>` : '')}
       <span class="pts-b" title="Story points">${+t.points || 0}</span>
       ${avatar(t.owner)}
     </div>
   </div>`;
 };
 
-/* 3. Backlog & Sprints View */
+/* 4. Backlog & Sprints */
 const collapsedSprints = new Set();
 function renderBacklog(){
   if (!$('fbl').childElementCount) filterBar($('fbl'), {hideStage: true});
@@ -1802,7 +1650,7 @@ function renderBacklog(){
     const items = filtered(sid);
     const isCol = collapsedSprints.has(sid);
     const totalPts = pts(items), donePts = pts(items.filter(t => t.status === 'Done'));
-    const badge = sid === activeStage ? '<span class="st ip">Active Sprint</span>' : (stg.end && stg.end < today() ? '<span class="st dn">Past</span>' : '<span class="st ns">Planned</span>');
+    const badge = sid === activeStage ? statusChip('In progress').replace('In progress','Active') : (stg.end && stg.end < today() ? statusChip('Done').replace('Done','Past') : statusChip('Not started').replace('Not started','Planned'));
     return `<div class="sprint-sec">
       <div class="sprint-hd" data-toggle-sprint="${esc(sid)}">
         <span class="caret">${isCol ? '▸' : '▾'}</span>
@@ -1823,12 +1671,12 @@ function renderBacklog(){
               <span class="hide-md">${prioBadge(pr)}</span>
               <span class="pill hide-md">${esc(t.repo)}</span>
               <span class="hide-md" style="display:flex;align-items:center;gap:6px">${avatar(t.owner)}<span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.owner || 'Unassigned')}</span></span>
-              <span><span class="st ${SCLS[t.status]}">${esc(t.status)}</span></span>
+              <span>${statusChip(t.status)}</span>
               <span class="pts-b" style="justify-self:end">${+t.points || 0}</span>
             </div>`;
-          }).join('') || '<div class="small muted" style="padding:12px 14px">No work items match filters in this sprint.</div>'}
+          }).join('') || '<div class="small muted" style="padding:12px 14px">No matching items in this stage.</div>'}
         </div>
-        ${canWrite ? `<div class="b-foot"><button class="btn ghost sm" data-add-sprint="${esc(sid)}">+ Create work item in ${esc(sid)} (auto ID)</button></div>` : ''}
+        ${canWrite ? `<div class="b-foot"><button class="btn ghost sm" data-add-sprint="${esc(sid)}">+ Add item to ${esc(sid)}</button></div>` : ''}
       `}
     </div>`;
   }).join('');
@@ -1846,11 +1694,11 @@ function renderBacklog(){
   bindOpen();
 }
 
-/* 4. Work Items Table / Queries */
+/* 5. Work Items Table */
 const PRESETS = [
   {id:'all', label:'All items', fn: () => { Object.assign(F, {owner:'',status:'',stage:''}); }},
   {id:'mine', label:'My items', fn: () => { F.owner = myName && PEOPLE.includes(myName) ? myName : PEOPLE[0]; F.status = ''; }},
-  {id:'active', label:'In progress & Blocked', fn: () => { F.owner = ''; F.status = ''; }},
+  {id:'active', label:'Active', fn: () => { F.owner = ''; F.status = ''; }},
   {id:'blocked', label:'Blocked', fn: () => { F.status = 'Blocked'; }},
   {id:'overdue', label:'Overdue', fn: () => { F.status = 'overdue'; }},
   {id:'unassigned', label:'Unassigned', fn: () => { F.owner = 'Unassigned'; F.status = ''; }}
@@ -1881,21 +1729,21 @@ function renderTable(){
     const tp = typeOf(t), pr = prioOf(t);
     return `<tr class="clickable" data-open="${esc(t.id)}">
       <td>${typeBadge(tp)}</td>
-      <td class="nowrap"><span class="id">${esc(t.id)}</span> <span class="small muted">#${esc(wiNumOf(t))}</span></td>
+      <td class="nowrap"><span class="id">${esc(t.id)}</span></td>
       <td>${esc(t.task)} ${tagsOf(t).map(g => `<span class="tag">${esc(g)}</span>`).join('')}</td>
       <td class="hide-sm nowrap">${prioBadge(pr)}</td>
-      <td class="nowrap">${avatar(t.owner)} <span class="hide-sm">${esc(t.owner || 'Unassigned')}</span></td>
+      <td class="nowrap"><span style="display:inline-flex;align-items:center;gap:6px">${avatar(t.owner)}<span class="hide-sm">${esc(t.owner || 'Unassigned')}</span></span></td>
       <td class="hide-sm nowrap">${esc(t.stage)}</td>
       <td class="hide-sm nowrap"><span class="pill">${esc(t.repo)}</span></td>
-      <td>${canWrite ? `<select data-st="${esc(t.id)}" aria-label="Status of ${esc(t.id)}">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>` : `<span class="st ${SCLS[t.status]}">${esc(t.status)}</span>`}</td>
+      <td>${canWrite ? `<select data-st="${esc(t.id)}" aria-label="Status of ${esc(t.id)}">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>` : statusChip(t.status)}</td>
       <td class="n">${t.status === 'Done' ? 100 : (+t.pct || 0)}%</td>
       <td class="n hide-sm">${+t.points || 0}</td>
       <td class="hide-sm nowrap">${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : fmt(t.end)}</td>
-      <td class="n hide-sm">${t.nc || ''}</td>
+      <td class="n hide-sm muted">${t.nc || ''}</td>
     </tr>`;
   }).join('') || `<tr><td colspan="12" class="empty">No work items match these filters.</td></tr>`;
 
-  $('count').textContent = `${T.length} of ${TASKS.size} work items · ${pts(T)} story points`;
+  $('count').textContent = `${T.length} of ${TASKS.size} items · ${pts(T)} story points`;
   $('tbl').querySelectorAll('[data-st]').forEach(s => { s.addEventListener('click', e => e.stopPropagation()); s.addEventListener('change', () => setStatus(s.dataset.st, s.value)); });
   bindOpen();
 }
@@ -1904,7 +1752,7 @@ $('tbl').querySelectorAll('th').forEach(th => th.addEventListener('click', () =>
   renderTable();
 }));
 
-/* 5. Stages & Risks */
+/* 6. Stages & Risks */
 function renderRisks(T){
   $('stbl').querySelector('tbody').innerHTML = STAGES.map((s, idx) => {
     const st = T.filter(t => t.stage === s.id);
@@ -1912,7 +1760,7 @@ function renderRisks(T){
     const done = st.filter(t => t.status === 'Done').length;
     return `<tr><td><span class="id">${esc(s.id)}</span></td><td><b>${esc(s.name)}</b></td><td class="hide-sm nowrap">${fmt(s.start)} – ${fmt(s.end)}</td>
       <td class="hide-sm small"><div>${esc(s.goal)}</div><div class="muted">Gate: ${esc(s.gate)}</div></td>
-      <td class="nowrap">${pc}% · ${done}/${st.length}</td>
+      <td class="nowrap" style="font-variant-numeric:tabular-nums">${pc}% · ${done}/${st.length}</td>
       <td><select data-gs="${idx}">${GATE_STATUSES.map(g => `<option${(s.gate_status||'Open')===g?' selected':''}>${g}</option>`).join('')}</select></td>
       <td><input type="date" data-gd="${idx}" value="${esc(s.signoff_date||'')}"></td></tr>`;
   }).join('');
@@ -1941,7 +1789,7 @@ $('addRiskBtn').addEventListener('click', () => modal(`<h2>New Decision or Risk<
   <label>Blocks<input type="text" id="rkBlk" placeholder="e.g. S3 or BE-3.1"></label>
   <label>Owner<input type="text" id="rkOwn" value="${esc(myName||'Team')}"></label>
   <label>Needed by<input type="date" id="rkNeed"></label>
-  </div><p class="small" id="rkErr" style="color:var(--bad)"></p><div class="toolbar"><button class="btn" id="rkNo">Cancel</button><button class="btn pri" id="rkOk">Add</button></div>`, () => {
+  </div><p class="small" id="rkErr" style="color:var(--bad)"></p><div class="toolbar" style="justify-content:flex-end;margin-top:12px;margin-bottom:0"><button class="btn" id="rkNo">Cancel</button><button class="btn pri" id="rkOk">Add</button></div>`, () => {
   $('rkType').addEventListener('change', () => { $('rkAuto').textContent = nextRiskId($('rkType').value); });
   $('rkItem').focus();
   $('rkNo').onclick = closeModal;
@@ -1969,7 +1817,7 @@ function setStatus(id, s){
   saveTask(id, patch, `Status: ${t.status} → ${s}`);
 }
 
-/* ADO / Jira Work Item Inspector Drawer */
+/* Inspector Drawer */
 let openId = null, actTab = 'all';
 function openTask(id, refresh){
   const t = TASKS.get(id); if (!t) return;
@@ -1982,43 +1830,43 @@ function openTask(id, refresh){
 
   $('dtop').innerHTML = `
     ${typeBadge(tp)}
-    <span class="id" style="font-size:13px">${esc(t.id)}</span>
+    <span class="id" style="color:var(--ink)">${esc(t.id)}</span>
     <span class="small muted">#${esc(wiNumOf(t))}</span>
-    <button class="btn ghost sm" id="copyId" title="Copy ID">Copy key</button>
+    <button class="btn ghost sm" id="copyId">Copy key</button>
     <span class="sp"></span>
-    ${canWrite ? `<button class="btn sm" id="cloneT" title="Clone with new auto-assigned ID">Clone</button>` : ''}
+    ${canWrite ? `<button class="btn sm" id="cloneT">Clone</button>` : ''}
     ${canWrite ? `<button class="btn ghost sm" id="delT" style="color:var(--bad)">Delete</button>` : ''}
     <button class="iconbtn" id="dclose2" aria-label="Close">✕</button>`;
 
   $('dh').innerHTML = `
-    <div class="small muted" style="margin-bottom:6px">${esc(t.stage)} · ${esc(stageName(t.stage))} · ${esc(t.repo)}</div>
+    <div class="small muted" style="margin-bottom:5px">${esc(t.stage)} · ${esc(stageName(t.stage))} · ${esc(t.repo)}</div>
     <input class="title-edit" id="fTitle" value="${esc(t.task)}"${dis} aria-label="Work item title">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
-      <select id="fStatus"${dis} style="min-height:30px;font-weight:600">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>
-      <span class="st ${SCLS[t.status]}">${esc(t.status)}</span>
-      <span class="range" style="min-width:170px;margin-left:8px"><input type="range" id="fPct" min="0" max="100" step="5" value="${t.status === 'Done' ? 100 : (+t.pct || 0)}"${dis}><b id="pctV" class="small">${t.status === 'Done' ? 100 : (+t.pct || 0)}%</b></span>
+      <select id="fStatus"${dis} style="min-height:28px;font-weight:500">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>
+      ${statusChip(t.status)}
+      <span class="range" style="min-width:170px;margin-left:8px"><input type="range" id="fPct" min="0" max="100" step="5" value="${t.status === 'Done' ? 100 : (+t.pct || 0)}"${dis}><b id="pctV" class="small" style="font-variant-numeric:tabular-nums">${t.status === 'Done' ? 100 : (+t.pct || 0)}%</b></span>
     </div>`;
 
   const depIds = String(t.depends || '').split(/[\s,;]+/).filter(Boolean);
   $('dmain').innerHTML = `
-    <label style="display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:14px">
+    <label style="display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:14px">
       Deliverable / Acceptance Criteria
       <input type="text" id="fDel" value="${esc(t.deliverable || '')}" placeholder="What is demonstrable when Done?"${dis}>
     </label>
-    <label style="display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:14px">
-      Description &amp; Notes (synced to Excel col R)
-      <textarea id="fNotes" placeholder="Add implementation details, links, or blockers…"${dis}>${esc(t.notes || '')}</textarea>
+    <label style="display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:14px">
+      Description &amp; Notes
+      <textarea id="fNotes" placeholder="Implementation details, links, or blockers…"${dis}>${esc(t.notes || '')}</textarea>
     </label>
     <div style="margin-bottom:18px">
-      <div style="font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:5px">Linked Dependencies (Depends on)</div>
-      <input type="text" id="fDep" value="${esc(t.depends || '')}" placeholder="Comma-separated IDs e.g. FE-0.1, BE-0.1"${dis} style="width:100%">
+      <div style="font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:5px">Dependencies</div>
+      <input type="text" id="fDep" value="${esc(t.depends || '')}" placeholder="Comma-separated keys e.g. FE-0.1, BE-0.1"${dis} style="width:100%">
       ${depIds.length ? `<div class="dep-list">${depIds.map(d => {
         const dt = TASKS.get(d);
-        return dt ? `<button class="dep-chip" data-jump="${esc(d)}">${typeBadge(typeOf(dt))} <span class="id">${esc(d)}</span> <span class="st ${SCLS[dt.status]}">${esc(dt.status)}</span></button>` : `<span class="dep-chip muted">${esc(d)} (unknown)</span>`;
+        return dt ? `<button class="dep-chip" data-jump="${esc(d)}">${typeBadge(typeOf(dt))} <span class="id">${esc(d)}</span> ${statusChip(dt.status)}</button>` : `<span class="dep-chip muted">${esc(d)}</span>`;
       }).join('')}</div>` : ''}
     </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;margin-bottom:8px">
       <h2 style="margin:0">Activity</h2>
       <div class="tabs-sm" id="actTabs">
         <button data-tab="all" class="${actTab==='all'?'on':''}">All (${allThread.length})</button>
@@ -2026,35 +1874,23 @@ function openTask(id, refresh){
         <button data-tab="history" class="${actTab==='history'?'on':''}">History (${allThread.filter(c=>c.kind==='status').length})</button>
       </div>
     </div>
-    ${canWrite ? `<textarea id="cmt" placeholder="Add a comment (PR link, progress, blocker)… Ctrl+Enter to post">${esc(keepDraft)}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri sm" id="cmtOk">Save comment</button></div>` : ''}
-    <ul class="thread">${thread.length ? thread.map(c => `<li class="${c.kind === 'status' ? 'sys' : ''}">${avatar(nameOf(c))}<div><div class="who">${esc(nameOf(c))}<span>${ago(c.at)}</span></div><div class="tx">${esc(c.text)}</div></div></li>`).join('') : '<li style="display:block" class="muted small">No entries in this tab.</li>'}</ul>`;
+    ${canWrite ? `<textarea id="cmt" placeholder="Add a comment… (Ctrl+Enter to post)">${esc(keepDraft)}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri sm" id="cmtOk">Comment</button></div>` : ''}
+    <ul class="thread">${thread.length ? thread.map(c => `<li class="${c.kind === 'status' ? 'sys' : ''}">${avatar(nameOf(c))}<div><div class="who">${esc(nameOf(c))}<span>${ago(c.at)}</span></div><div class="tx">${esc(c.text)}</div></div></li>`).join('') : '<li style="display:block" class="muted small">No activity yet.</li>'}</ul>`;
 
   $('dside').innerHTML = `
     <div class="side-box">
-      <label>Work Item Type
-        <select id="fType"${dis}>${TYPES.map(x => `<option${x === tp ? ' selected' : ''}>${x}</option>`).join('')}</select>
-      </label>
-      <label>Assignee
-        <select id="fOwner"${dis}><option value="">Unassigned</option>${PEOPLE.map(p => `<option${p === t.owner ? ' selected' : ''}>${p}</option>`).join('')}${t.owner && !PEOPLE.includes(t.owner) ? `<option selected>${esc(t.owner)}</option>` : ''}</select>
-      </label>
-      <label>Reviewer
-        <select id="fRev"${dis}><option value="">None</option>${PEOPLE.map(p => `<option${p === t.reviewer ? ' selected' : ''}>${p}</option>`).join('')}</select>
-      </label>
-      <label>Priority
-        <select id="fPrio"${dis}>${PRIORITIES.map(p => `<option${p === pr ? ' selected' : ''}>${p}</option>`).join('')}</select>
-      </label>
+      <label>Type<select id="fType"${dis}>${TYPES.map(x => `<option${x === tp ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label>Assignee<select id="fOwner"${dis}><option value="">Unassigned</option>${PEOPLE.map(p => `<option${p === t.owner ? ' selected' : ''}>${p}</option>`).join('')}${t.owner && !PEOPLE.includes(t.owner) ? `<option selected>${esc(t.owner)}</option>` : ''}</select></label>
+      <label>Reviewer<select id="fRev"${dis}><option value="">None</option>${PEOPLE.map(p => `<option${p === t.reviewer ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+      <label>Priority<select id="fPrio"${dis}>${PRIORITIES.map(p => `<option${p === pr ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
       <label>Story Points
         <input type="number" id="fPts" min="0" max="20" value="${+t.points || 0}"${dis}>
         <div class="pts-chips" id="ptsChips">${[1,2,3,5,8].map(n => `<button type="button" class="${+t.points===n?'on':''}" data-pt="${n}"${dis}>${n}</button>`).join('')}</div>
       </label>
-      <label>Sprint / Stage
-        <select id="fStage"${dis}>${stageIds().map(s => `<option value="${esc(s)}"${s === t.stage ? ' selected' : ''}>${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select>
-      </label>
-      <label>Repo / Area
-        <select id="fRepo"${dis}>${REPOS.map(r => `<option${r === t.repo ? ' selected' : ''}>${r}</option>`).join('')}</select>
-      </label>
+      <label>Stage<select id="fStage"${dis}>${stageIds().map(s => `<option value="${esc(s)}"${s === t.stage ? ' selected' : ''}>${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select></label>
+      <label>Repository<select id="fRepo"${dis}>${REPOS.map(r => `<option${r === t.repo ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
       <div>
-        <div style="font-size:12px;color:var(--ink2);font-weight:600;margin-bottom:5px">Tags / Labels</div>
+        <div style="font-size:11.5px;color:var(--ink3);font-weight:600;margin-bottom:5px">Tags</div>
         <div class="tag-wrap">${tags.map(g => `<span class="tag-rm">${esc(g)}${canWrite ? `<button type="button" data-rmtag="${esc(g)}" aria-label="Remove ${esc(g)}">×</button>` : ''}</span>`).join('')}</div>
         ${canWrite ? `<input type="text" id="addTag" placeholder="+ Add tag (Enter)" style="margin-top:6px;width:100%">` : ''}
       </div>
@@ -2086,7 +1922,7 @@ function openTask(id, refresh){
   on('fPrio','change', e => saveTask(id, {priority: e.target.value}, `Priority: ${pr} → ${e.target.value}`));
   on('fPts','change', e => saveTask(id, {points: Math.max(0, +e.target.value || 0)}));
   $('ptsChips').querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => saveTask(id, {points: +b.dataset.pt})));
-  on('fStage','change', e => saveTask(id, {stage: e.target.value}, `Sprint: ${t.stage} → ${e.target.value}`));
+  on('fStage','change', e => saveTask(id, {stage: e.target.value}, `Stage: ${t.stage} → ${e.target.value}`));
   on('fRepo','change', e => saveTask(id, {repo: e.target.value}, `Repo: ${t.repo} → ${e.target.value}`));
   on('fStart','change', e => saveTask(id, {start: e.target.value}));
   on('fEnd','change', e => saveTask(id, {end: e.target.value}, `Planned end moved to ${fmt(e.target.value)}`));
@@ -2109,26 +1945,14 @@ function openTask(id, refresh){
   on('cmt','keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') postCmt(); });
   on('cloneT','click', async () => {
     const cloned = await createTask({
-      task: `${t.task} (copy)`,
-      stage: t.stage,
-      repo: t.repo,
-      type: tp,
-      priority: pr,
-      owner: t.owner || '',
-      reviewer: t.reviewer || '',
-      points: +t.points || 0,
-      start: t.start || today(),
-      end: t.end || '',
-      status: 'Not started',
-      pct: 0,
-      depends: t.depends || '',
-      deliverable: t.deliverable || '',
-      notes: t.notes || '',
-      tags: [...tags]
+      task: `${t.task} (copy)`, stage: t.stage, repo: t.repo, type: tp, priority: pr,
+      owner: t.owner || '', reviewer: t.reviewer || '', points: +t.points || 0,
+      start: t.start || today(), end: t.end || '', status: 'Not started', pct: 0,
+      depends: t.depends || '', deliverable: t.deliverable || '', notes: t.notes || '', tags: [...tags]
     });
     openTask(cloned.id);
   });
-  on('delT','click', () => modal(`<h2>Delete ${esc(id)}?</h2><p class="small muted">This removes work item <b>${esc(id)}</b> for everyone.</p><div class="toolbar"><button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mYes" style="background:var(--bad);border-color:var(--bad)">Delete</button></div>`, () => { $('mNo').onclick = closeModal; $('mYes').onclick = () => { closeModal(); deleteTask(id); }; }));
+  on('delT','click', () => modal(`<h2>Delete ${esc(id)}?</h2><p class="small muted">This removes work item <b>${esc(id)}</b>.</p><div class="toolbar" style="justify-content:flex-end;margin-bottom:0;margin-top:14px"><button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mYes" style="background:var(--bad);border-color:var(--bad)">Delete</button></div>`, () => { $('mNo').onclick = closeModal; $('mYes').onclick = () => { closeModal(); deleteTask(id); }; }));
 }
 function closeDrawer(){
   openId = null;
@@ -2145,7 +1969,7 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'c' || e.key === 'C') && canWrite) { e.preventDefault(); openCreateModal(); }
 });
 
-/* Modal & Auto-ID Create Work Item (ADO / Jira style) */
+/* Modal & Auto-ID Create */
 function modal(html, after){ $('mbox').innerHTML = html; $('modal').classList.add('open'); after && after(); }
 function closeModal(){ $('modal').classList.remove('open'); }
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
@@ -2159,32 +1983,32 @@ function openCreateModal(prefill = {}){
   const defStObj = STAGES.find(s => s.id === defStage) || {};
 
   modal(`
-    <h2 style="margin-bottom:4px">Create work item</h2>
-    <p class="small muted" style="margin:0">ID and work item number are assigned automatically like Azure DevOps &amp; Jira.</p>
+    <h2 style="margin-bottom:4px">New work item</h2>
+    <p class="small muted" style="margin:0">Key and sequence number are assigned automatically.</p>
     <div class="autoid-bar">
       <span id="nTypeIc">${typeBadge(defType)}</span>
       <span class="id" id="nAutoId">${esc(nextTaskId(defRepo, defStage))}</span>
       <span class="small muted">#${nextWiNum()}</span>
       <span class="sp"></span>
-      <span class="small muted">Auto-assigned on create</span>
+      <span class="small muted">Auto-assigned</span>
     </div>
     <div class="fields" style="margin-top:12px">
-      <label>Work Item Type<select id="nType">${TYPES.map(t => `<option${t === defType ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Type<select id="nType">${TYPES.map(t => `<option${t === defType ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Priority<select id="nPrio">${PRIORITIES.map(p => `<option${p === defPrio ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
-      <label class="full">Summary / Title<input type="text" id="nTask" placeholder="Short action-oriented title…"></label>
-      <label>Sprint / Stage<select id="nStage">${stageIds().map(s => `<option value="${esc(s)}"${s === defStage ? ' selected' : ''}>${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select></label>
-      <label>Repo / Area<select id="nRepo">${REPOS.map(r => `<option${r === defRepo ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
+      <label class="full">Summary<input type="text" id="nTask" placeholder="Short action-oriented title…"></label>
+      <label>Stage<select id="nStage">${stageIds().map(s => `<option value="${esc(s)}"${s === defStage ? ' selected' : ''}>${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select></label>
+      <label>Repository<select id="nRepo">${REPOS.map(r => `<option${r === defRepo ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
       <label>Assignee<select id="nOwner"><option value="">Unassigned</option>${PEOPLE.map(p => `<option${p === defOwner ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
       <label>Story Points<input type="number" id="nPts" value="2" min="0" max="20"></label>
       <label>Planned end<input type="date" id="nEnd" value="${esc(defStObj.end || '')}"></label>
       <label>Depends on<input type="text" id="nDep" placeholder="e.g. FE-0.1"></label>
-      <label class="full">Deliverable / Acceptance Criteria<input type="text" id="nDel" placeholder="What can be demoed when done?"></label>
-      <label class="full">Description / Notes<textarea id="nNotes" placeholder="Optional context, links, acceptance notes…" style="min-height:64px"></textarea></label>
+      <label class="full">Deliverable<input type="text" id="nDel" placeholder="Acceptance criteria"></label>
+      <label class="full">Notes<textarea id="nNotes" placeholder="Optional context or links…" style="min-height:64px"></textarea></label>
     </div>
     <p class="small" id="nErr" style="color:var(--bad);margin:8px 0 0"></p>
     <div class="toolbar" style="margin-top:14px;margin-bottom:0;justify-content:flex-end">
       <button class="btn" id="nNo">Cancel</button>
-      <button class="btn pri" id="nOk">Create work item</button>
+      <button class="btn pri" id="nOk">Create item</button>
     </div>`, () => {
       const updatePreview = () => {
         $('nAutoId').textContent = nextTaskId($('nRepo').value, $('nStage').value);
@@ -2201,28 +2025,15 @@ function openCreateModal(prefill = {}){
       $('nNo').onclick = closeModal;
       const submit = async () => {
         const task = $('nTask').value.trim();
-        if (!task) { $('nErr').textContent = 'Enter a summary/title for the work item.'; $('nTask').focus(); return; }
+        if (!task) { $('nErr').textContent = 'Enter a summary.'; $('nTask').focus(); return; }
         const stage = $('nStage').value, repo = $('nRepo').value;
         const st = STAGES.find(s => s.id === stage) || {};
         const created = await createTask({
-          id: nextTaskId(repo, stage),
-          wi: nextWiNum(),
-          task,
-          stage,
-          repo,
-          type: $('nType').value,
-          priority: $('nPrio').value,
-          owner: $('nOwner').value,
-          reviewer: '',
-          points: +$('nPts').value || 0,
-          start: st.start || today(),
-          end: $('nEnd').value || st.end || '',
-          status: 'Not started',
-          pct: 0,
-          depends: $('nDep').value.trim(),
-          deliverable: $('nDel').value.trim(),
-          notes: $('nNotes').value.trim(),
-          tags: []
+          id: nextTaskId(repo, stage), wi: nextWiNum(), task, stage, repo,
+          type: $('nType').value, priority: $('nPrio').value, owner: $('nOwner').value, reviewer: '',
+          points: +$('nPts').value || 0, start: st.start || today(), end: $('nEnd').value || st.end || '',
+          status: 'Not started', pct: 0, depends: $('nDep').value.trim(),
+          deliverable: $('nDel').value.trim(), notes: $('nNotes').value.trim(), tags: []
         });
         closeModal();
         openTask(created.id);
@@ -2233,7 +2044,7 @@ function openCreateModal(prefill = {}){
 }
 $('addBtn').addEventListener('click', () => openCreateModal());
 
-/* export & links */
+/* Export */
 function toCSV(){
   const cols = ['id','wi','type','priority','stage','task','repo','owner','reviewer','points','start','end','status','pct','actual_end','depends','deliverable','notes'];
   const q2 = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
@@ -2249,20 +2060,20 @@ function toJSON(){
 $('expBtn').addEventListener('click', () => {
   const cfg = ghCfg();
   const repoUrl = `https://github.com/${cfg.repo}`;
-  modal(`<h2>Export &amp; Project Links</h2>
-    <p class="small muted">Quick links to the synced Excel workbook, GitHub Wiki, Team Guide, and raw JSON.</p>
+  modal(`<h2>Export &amp; Links</h2>
+    <p class="small muted">Download the synced workbook, inspect JSON/CSV, or open repository documentation.</p>
     <div class="toolbar">
-      <a class="btn pri" href="exports/CIP_Project_Tracker.xlsx" download>Download Excel (.xlsx)</a>
+      <a class="btn pri" href="exports/CIP_Project_Tracker.xlsx" download>Excel (.xlsx)</a>
       <a class="btn" href="docs/team-guide/index.html" target="_blank" rel="noopener">Team Guide</a>
-      <a class="btn" href="${esc(repoUrl)}/wiki" target="_blank" rel="noopener">GitHub Wiki</a>
+      <a class="btn" href="${esc(repoUrl)}/wiki" target="_blank" rel="noopener">Wiki</a>
       <a class="btn" href="${esc(repoUrl)}" target="_blank" rel="noopener">GitHub Repo</a>
     </div>
     <div class="toolbar">
-      <button class="btn" id="cJ">Copy tasks.json</button>
+      <button class="btn" id="cJ">Copy JSON</button>
       <button class="btn" id="cC">Copy CSV</button>
-      <a class="btn" id="dJ" download="tasks.json">Download tasks.json</a>
-      <button class="btn" id="rst">Reload from repo</button>
-      <button class="btn ghost" id="eNo">Close</button>
+      <a class="btn" id="dJ" download="tasks.json">Download JSON</a>
+      <button class="btn" id="rst">Reload baseline</button>
+      <button class="btn ghost" id="eNo" style="margin-left:auto">Close</button>
     </div><pre id="eP"></pre>`, () => {
     $('eP').textContent = toJSON().slice(0, 4000) + '\n…';
     const cp = async (txt, b) => { try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch(e){ $('eP').textContent = txt; b.textContent = 'Select below'; } };
@@ -2274,7 +2085,7 @@ $('expBtn').addEventListener('click', () => {
   });
 });
 
-/* routing */
+/* Routing */
 function route(){
   const raw = location.hash.slice(1);
   const [h, sub] = raw.split('/');
@@ -2297,7 +2108,7 @@ function route(){
 }
 addEventListener('hashchange', route); route();
 
-/* start */
+/* Start */
 startLocal();
 }
 </script>
