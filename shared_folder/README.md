@@ -1,12 +1,12 @@
 # CIP agent setup files (share + copy)
 
 This folder makes the CIP workspace agent-ready. It is the distribution point for
-root-level operating files. The per-repository files have already been pushed to
-each repository (see the table below), so teammates only need to copy the root
-files once.
+root-level operating files. The per-repository files have been pushed to each
+repository and the root files are installed at `D:\CIP` (see the table below).
+Keep this folder as the tracked source when a root rule changes.
 
-The workspace root `D:\CIP` is **not** a git repository, so root-level files must
-be copied manually. The three code repositories and the tracker are git
+The workspace root `D:\CIP` is **not** a git repository, so root-level files are
+copied manually. The three code repositories and the tracker are git
 repositories; their files live on a branch and must not be copied by hand unless
 you are repairing a clone.
 

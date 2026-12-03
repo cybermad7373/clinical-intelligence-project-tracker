@@ -15,36 +15,31 @@ Next owner: whoever picks up the S0 critical path
 - The MCP repository has a structure merge with placeholder files. The PubMed
   slice cannot start until MCP-0.2 is completed.
 - The tracker is live on `main` and still shows all 68 tasks as Not started.
-- Agent operating files now exist in every repository. Root copies are in
-  `clinical-intelligence-project-tracker/shared_folder/root/`; copy them to
-  `D:\CIP` before starting a cross-repo session.
+- Agent operating files now exist in every repository. The root files are
+  installed at `D:\CIP` and tracked for distribution in
+  `clinical-intelligence-project-tracker/shared_folder/root/`.
 
 ## Immediate next actions
 
 | Order | Action | Owner | Task | Done when |
 |---|---|---|---|---|
-| 1 | Copy root files from `shared_folder/root/` to `D:\CIP` | Any teammate | - | `D:\CIP\AGENTS.md` exists |
-| 2 | Review and merge FE-1.2 health status, or confirm it is still active | Ruthravarshan | FE-1.2 | Branch reviewed; PR opened or work continues deliberately |
-| 3 | Complete the MCP scaffold and registry layout | Dharshini | MCP-0.2 | `shared/`, `registry/`, `pyproject.toml` and a runnable probe exist |
-| 4 | Fill the backend skeleton; make `/docs` and `/health` run | Gopikasri | BE-0.1 | App starts; ruff, mypy, pytest configured |
-| 5 | Confirm Q7 contact email; register the NCBI key | Gopikasri | MCP-0.1 | Key in GitHub secrets; name in `.env.example` |
-| 6 | Record PubMed esearch/efetch fixtures | Gopikasri | MCP-0.4 | `fixtures/` committed with notes |
-| 7 | Confirm CODEOWNERS; rules are already active | Dharshini | OPS-0.1 | CODEOWNERS present and reviewers active on all three repos |
-| 8 | Update the tracker with the work already merged | Ruthravarshan / owners | - | FE-0.1, FE-0.3, OPS-0.1 reflect reality |
+| 1 | Review and merge FE-1.2 health status, or confirm it is still active | Ruthravarshan | FE-1.2 | Branch reviewed; PR opened or work continues deliberately |
+| 2 | Complete the MCP scaffold and registry layout | Dharshini | MCP-0.2 | `shared/`, `registry/`, `pyproject.toml` and a runnable probe exist |
+| 3 | Fill the backend skeleton; make `/docs` and `/health` run | Gopikasri | BE-0.1 | App starts; ruff, mypy, pytest configured |
+| 4 | Confirm Q7 contact email; register the NCBI key | Gopikasri | MCP-0.1 | Key in GitHub secrets; name in `.env.example` |
+| 5 | Record PubMed esearch/efetch fixtures | Gopikasri | MCP-0.4 | `fixtures/` committed with notes |
+| 6 | Confirm CODEOWNERS; rules are already active | Dharshini | OPS-0.1 | CODEOWNERS present and reviewers active on all three repos |
+| 7 | Update the tracker with the work already merged | Ruthravarshan / owners | - | FE-0.1, FE-0.3, OPS-0.1 reflect reality |
 
 ## Resume commands
 
 ```powershell
-# Workspace state
+# Workspace state; root files are already installed
 cd D:\CIP
-Get-ChildItem
-# if the root files are not copied yet:
+Get-ChildItem *.md
+# refresh from the tracked copies only after updating shared_folder/root:
 $src = "D:\CIP\clinical-intelligence-project-tracker\shared_folder\root"
-Copy-Item "$src\AGENTS.md" "D:\CIP\AGENTS.md"
-Copy-Item "$src\DEVELOPMENT.md" "D:\CIP\DEVELOPMENT.md"
-Copy-Item "$src\PROGRESS.md" "D:\CIP\PROGRESS.md"
-Copy-Item "$src\DECISIONS.md" "D:\CIP\DECISIONS.md"
-Copy-Item "$src\HANDOFF.md" "D:\CIP\HANDOFF.md"
+Copy-Item "$src\*.md" "D:\CIP\"
 
 # Frontend
 cd D:\CIP\clinical-intelligence-frontend
@@ -78,7 +73,7 @@ git pull --ff-only
 ## Gotchas
 
 - The workspace root is not a git repository. Do not try to commit root files;
-  copy them from `shared_folder`.
+  update `shared_folder/root/` and copy the change to `D:\CIP`.
 - The backend files are empty by design of the first structure commit. Do not
   assume an implementation exists because a file exists.
 - `app/services/pubmed_service.py` is a placeholder name. Production source access
@@ -105,4 +100,4 @@ git pull --ff-only
 
 | Date | Session | Result |
 |---|---|---|
-| 2026-12-04 | Agent operating files | Added AGENTS/CLAUDE/DEVELOPMENT/PROGRESS/DECISIONS/HANDOFF and PR templates to all repositories; root copies in `shared_folder/root/` |
+| 2026-12-04 | Agent operating files | Added AGENTS/CLAUDE/DEVELOPMENT/PROGRESS/DECISIONS/HANDOFF and PR templates to all repositories; root files installed at `D:\CIP` and tracked in `shared_folder/root/` |

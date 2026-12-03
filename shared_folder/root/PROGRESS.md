@@ -42,8 +42,9 @@ Overall tracker: 0 of 68 tasks Done (0 of 216 points). S0: 0 of 11 Done.
   `DEVELOPMENT.md`, `PROGRESS.md`, `DECISIONS.md`, `HANDOFF.md` and a PR
   template.
 - Filled the empty backend README; created the MCP README.
-- Added root-level files to `clinical-intelligence-project-tracker/shared_folder/`
-  for manual copy into `D:\CIP` (the workspace root is not a git repository).
+- Installed root-level files at `D:\CIP` and tracked distribution copies in
+  `clinical-intelligence-project-tracker/shared_folder/` (the workspace root is
+  not a git repository).
 - No product code changed.
 
 ## Next five actions
