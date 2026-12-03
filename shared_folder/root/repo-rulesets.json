@@ -1,0 +1,107 @@
+{
+  "exported_at": "2026-12-04",
+  "source": "GitHub repository rulesets (live export via gh api)",
+  "policy_profile": "poc-lenient",
+  "applies_to": [
+    "cybermad7373/clinical-intelligence-backend",
+    "cybermad7373/clinical-intelligence-frontend",
+    "cybermad7373/clinical-intelligence-mcp"
+  ],
+  "repo_ruleset_ids": {
+    "cybermad7373/clinical-intelligence-backend": {
+      "core_branch_protection": 27926561,
+      "branch_naming": 27926682
+    },
+    "cybermad7373/clinical-intelligence-frontend": {
+      "core_branch_protection": 27926556,
+      "branch_naming": 27926667
+    },
+    "cybermad7373/clinical-intelligence-mcp": {
+      "core_branch_protection": 27926565,
+      "branch_naming": 27926684
+    }
+  },
+  "repos_without_rulesets": [
+    "cybermad7373/clinical-intelligence-project-tracker"
+  ],
+  "rulesets": [
+    {
+      "name": "Core Branch Protection (main, master, dev, develop)",
+      "target": "branch",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "include": [
+            "refs/heads/main",
+            "refs/heads/master",
+            "refs/heads/dev",
+            "refs/heads/develop"
+          ],
+          "exclude": []
+        }
+      },
+      "rules": [
+        {
+          "type": "creation"
+        },
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "pull_request",
+          "parameters": {
+            "required_approving_review_count": 0,
+            "dismiss_stale_reviews_on_push": false,
+            "required_reviewers": [],
+            "require_code_owner_review": false,
+            "require_last_push_approval": false,
+            "required_review_thread_resolution": false,
+            "require_extra_approval_for_unattributed_changes": false,
+            "allowed_merge_methods": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          }
+        }
+      ],
+      "bypass_actors": []
+    },
+    {
+      "name": "Strict Branch Naming Convention",
+      "target": "branch",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "include": [
+            "~ALL"
+          ],
+          "exclude": [
+            "refs/heads/main",
+            "refs/heads/master",
+            "refs/heads/dev",
+            "refs/heads/develop",
+            "refs/heads/feat/*",
+            "refs/heads/fix/*",
+            "refs/heads/hotfix/*",
+            "refs/heads/chore/*",
+            "refs/heads/docs/*",
+            "refs/heads/refactor/*",
+            "refs/heads/test/*",
+            "refs/heads/ci/*",
+            "refs/heads/perf/*"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "type": "creation"
+        }
+      ],
+      "bypass_actors": []
+    }
+  ]
+}
