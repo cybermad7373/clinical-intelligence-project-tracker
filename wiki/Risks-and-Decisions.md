@@ -1,6 +1,6 @@
 # Risks & Decisions Register
 
-> Last updated `2026-11-30 13:09 UTC` from `data/risks.json`.
+> Last updated `2026-12-03 19:48 UTC` from `data/risks.json`.
 
 ## Decisions (`Q7`–`Q10`, `IDP`)
 

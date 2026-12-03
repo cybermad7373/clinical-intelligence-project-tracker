@@ -1,6 +1,6 @@
 # Full Task Backlog
 
-> Total: **68 tasks** · **216 points** · **0% complete** (updated `2026-11-30 13:09 UTC`)
+> Total: **68 tasks** · **216 points** · **0% complete** (updated `2026-12-03 19:48 UTC`)
 
 ## S0 · Foundations & onboarding (`2026-12-01` → `2026-12-12`)
 

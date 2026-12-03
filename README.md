@@ -16,7 +16,7 @@
 ## Live Project Dashboard
 
 <!-- DASHBOARD:START -->
-> **Last synced:** `2026-11-30 13:09 UTC` (as of `2026-11-30`) · **Active Stage:** `S0` — Foundations & onboarding (`2026-12-01` → `2026-12-12`) · Gate: _Open_
+> **Last synced:** `2026-12-03 19:48 UTC` (as of `2026-12-03`) · **Active Stage:** `S0` — Foundations & onboarding (`2026-12-01` → `2026-12-12`) · Gate: _Open_
 
 ### Overall Progress
 
