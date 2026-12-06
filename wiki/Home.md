@@ -3,7 +3,7 @@
 Welcome to the central engineering and delivery wiki for **CIP (Clinical Intelligence Platform)**.  
 This repository replaces ADO / Jira by keeping **GitHub Issues**, the **Web Tracker UI**, **Excel (`exports/CIP_Project_Tracker.xlsx`)**, **Wiki**, and **Platform Documentation (`docs/`)** synchronized in one place.
 
-> **Last synced:** `2026-12-06 10:20 UTC` · **Active Stage:** `S0` — Foundations and onboarding · Gate: _Open_
+> **Last synced:** `2026-12-06 19:47 UTC` · **Active Stage:** `S0` — Foundations and onboarding · Gate: _Open_
 
 ### Overall Progress
 
