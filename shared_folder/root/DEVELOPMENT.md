@@ -126,6 +126,7 @@ cd clinical-intelligence-project-tracker
 pip install openpyxl httpx
 python scripts/build_xlsx.py
 python scripts/build_docs.py
+python scripts/build_team_guide_plan.py
 ```
 
 The tracker `README.md` and `wiki/*.md` are generated. Never hand-edit them.
@@ -181,7 +182,7 @@ flow.
 | Frontend | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` |
 | Backend | `ruff check .`, `mypy app`, `pytest` (after BE-0.1) |
 | MCP | `ruff check .`, `mypy shared servers`, `pytest` (after MCP-0.2) |
-| Tracker | valid JSON; `python scripts/build_xlsx.py`; `python scripts/build_docs.py` |
+| Tracker | valid JSON; `python scripts/build_xlsx.py`; `python scripts/build_docs.py`; `python scripts/build_team_guide_plan.py` |
 
 If a check cannot run because the scaffold is missing, record that in the PR
 description. Never report a check as passing when it did not run.
@@ -214,7 +215,7 @@ description. Never report a check as passing when it did not run.
 2. BE-0.1 - fill the backend skeleton; runnable `/docs` and `/health`.
 3. MCP-0.1 and MCP-0.4 - NCBI key and recorded PubMed fixtures.
 4. BE-0.2, MCP-0.3, OPS-0.1 - CI, nightly probe, branch protection/CODEOWNERS.
-5. FE-0.2 and FE-0.3 - finalise wireframes; keep frontend CI green.
+5. FE-0.2 - finalise wireframes; keep frontend CI green (FE-0.3 is Done).
 
 ## 11. Session protocol
 
@@ -222,4 +223,4 @@ Start: check the branch, `git pull --ff-only`, read `PROGRESS.md` and
 `HANDOFF.md`, confirm the task ID.
 
 End: run checks, update `PROGRESS.md` and `HANDOFF.md`, add a `DECISIONS.md` row
-if needed, and update the tracker (status, actual end date, PR link).
+if needed, and update the tracker (status, points/percentage, PR link).

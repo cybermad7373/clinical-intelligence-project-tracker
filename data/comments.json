@@ -1,3 +1,67 @@
 {
- "comments": []
+ "comments": [
+  {
+   "task": "FE-0.1",
+   "by_name": "Plan migration",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Status: Done (100%). Merged scaffold (PR #1). Tracker status corrected; no calendar dates retained.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-0.2",
+   "by_name": "Plan migration",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Status: In progress (70%). Wireframe pages and drawer merged; UI kit review still open.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-0.3",
+   "by_name": "Plan migration",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Status: Done (100%). CI workflow merged and active on dev.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-1.1",
+   "by_name": "Plan migration",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Status: In progress (60%). App shell, routes and theme exist; S1 route polish remains.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-1.2",
+   "by_name": "Plan migration",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Status: In progress (80%). PR #2 CI green; status widget not merged yet.",
+   "kind": "status"
+  },
+  {
+   "task": "BE-0.1",
+   "by_name": "Plan migration",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Status: In progress (25%). Directory structure merged; source files are still empty placeholders.",
+   "kind": "status"
+  },
+  {
+   "task": "MCP-0.2",
+   "by_name": "Plan migration",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Status: In progress (30%). Structure merged with placeholders; shared/, registry/ and probe are still missing.",
+   "kind": "status"
+  },
+  {
+   "task": "OPS-0.1",
+   "by_name": "Plan migration",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Status: In progress (60%). Rulesets active on all three repos; CODEOWNERS not verified.",
+   "kind": "status"
+  },
+  {
+   "task": "MCP-6.16",
+   "by_name": "Stage lead",
+   "at": "2026-12-06T12:00:00Z",
+   "text": "Plan change: complete 16-server POC backlog added under S6; planned dates removed; status is overall % only.",
+   "kind": "comment"
+  }
+ ]
 }

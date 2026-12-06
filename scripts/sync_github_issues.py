@@ -16,7 +16,7 @@ import json
 import os
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -67,8 +67,6 @@ def issue_body(t: dict) -> str:
         ("Reviewer", t.get("reviewer") or "—"),
         ("Points", t.get("points") or 0),
         ("Status", f'{t.get("status") or "Not started"} ({pct}%)'),
-        ("Planned", f'{t.get("start") or "—"} → {t.get("end") or "—"}'),
-        ("Actual end", t.get("actual_end") or "—"),
         ("Depends on", t.get("depends") or "—"),
         ("Deliverable", t.get("deliverable") or "—"),
         ("Notes", t.get("notes") or "—"),
@@ -157,8 +155,6 @@ def apply_issue_to_task(issue: dict, by_id: dict[str, dict]) -> bool:
         changed = True
         if new_status == "Done":
             t["pct"] = 100
-            closed_at = (issue.get("closed_at") or "")[:10]
-            t["actual_end"] = t.get("actual_end") or closed_at or date.today().isoformat()
         elif new_status == "Not started":
             t["pct"] = 0
 

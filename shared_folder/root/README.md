@@ -40,14 +40,15 @@ Boundaries (TRD section 1.1): the frontend never holds credentials or decides
 authorisation; only the backend calls the LLM, executes tools, applies policy and
 writes audit; MCP servers only expose typed tools over source integrations.
 
-## Current state (2026-12-04)
+## Current state
 
 - `docs/` is complete and is the source of truth for requirements.
 - The frontend is scaffolded with CI and wireframe pages using sample data.
 - The backend has a merged directory skeleton; source files are empty placeholders.
 - The MCP repository has a structure merge with placeholder files; MCP-0.2
   completes the scaffold.
-- The tracker is live. See [PROGRESS.md](PROGRESS.md) for the current board.
+- The tracker holds 96 tasks / 366 points and integrates on `dev`; `main`
+  publishes Pages. See [PROGRESS.md](PROGRESS.md) for the current board.
 - Branch protection and branch naming rules are active on all three code
   repositories; the live export is in
   `clinical-intelligence-project-tracker/shared_folder/root/repo-rulesets.json`.

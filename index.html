@@ -417,7 +417,7 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
       </a>
       <a href="#board" data-v="board">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="3.2" height="11" rx=".8"/><rect x="6.4" y="2.5" width="3.2" height="7.5" rx=".8"/><rect x="10.8" y="2.5" width="3.2" height="9.5" rx=".8"/></svg>
-        <span>Sprint Board</span><span class="cnt" id="cnt-bd"></span>
+        <span>Stage Board</span><span class="cnt" id="cnt-bd"></span>
       </a>
       <a href="#backlog" data-v="backlog">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
@@ -453,7 +453,7 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
         <div class="head-actions">
           <button class="btn" id="ovGoTeam">Team Matrix</button>
           <a class="btn" href="docs/team-guide/index.html" target="_blank" rel="noopener">Team Guide ↗</a>
-          <button class="btn pri" id="ovGoBoard">Sprint Board</button>
+          <button class="btn pri" id="ovGoBoard">Stage Board</button>
         </div>
       </div>
 
@@ -489,7 +489,7 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
 
       <div class="cols">
         <div class="card">
-          <div class="card-hd"><h2>Needs Attention</h2><span class="small muted">Blocked, overdue &amp; open RAID</span></div>
+          <div class="card-hd"><h2>Needs Attention</h2><span class="small muted">Blocked &amp; open RAID</span></div>
           <ul class="list" id="attn"></ul>
           <h2 style="margin-top:18px">Open Decisions &amp; Risks</h2>
           <ul class="list" id="ovRisks"></ul>
@@ -517,7 +517,7 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
       <div class="page-head">
         <div>
           <div class="crumbs">Clinical Intelligence Platform / Boards</div>
-          <h1>Sprint Board</h1>
+          <h1>Stage Board</h1>
         </div>
         <div class="head-actions">
           <label class="small muted" style="display:flex;align-items:center;gap:6px">Swimlanes
@@ -539,7 +539,7 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
       <div class="page-head">
         <div>
           <div class="crumbs">Clinical Intelligence Platform / Backlog</div>
-          <h1>Backlog &amp; Sprints</h1>
+          <h1>Backlog &amp; Stages</h1>
           <p class="lede">Delivery backlog grouped by stage S0–S6.</p>
         </div>
       </div>
@@ -569,7 +569,6 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
             <th data-k="status">Status</th>
             <th data-k="pct" class="n">%</th>
             <th data-k="points" class="n hide-sm">Pts</th>
-            <th data-k="end" class="hide-sm">Due</th>
             <th data-k="nc" class="n hide-sm">Notes</th>
           </tr></thead>
           <tbody></tbody>
@@ -583,7 +582,7 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
         <div>
           <div class="crumbs">Clinical Intelligence Platform / Governance</div>
           <h1>Stages &amp; Risks</h1>
-          <p class="lede">Stage exit gates (S0–S6), architecture decisions (Q7–Q10, IDP), and project risks (R1–R6).</p>
+          <p class="lede">Stage exit gates (S0–S6), architecture decisions (Q7–Q11, IDP), and project risks (R1–R10).</p>
         </div>
         <div class="head-actions">
           <button class="btn" id="addRiskBtn">+ New decision / risk</button>
@@ -591,11 +590,11 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
       </div>
       <h2>Stage Exit Gates (S0–S6)</h2>
       <div class="tw"><table id="stbl"><thead><tr>
-        <th>Stage</th><th>Name</th><th class="hide-sm">Window</th><th class="hide-sm">Goal &amp; Exit Gate</th><th>Progress</th><th>Gate Status</th><th>Sign-off</th>
+        <th>Stage</th><th>Name</th><th class="hide-sm">Goal &amp; Exit Gate</th><th>Progress</th><th>Gate Status</th>
       </tr></thead><tbody></tbody></table></div>
       <h2 style="margin-top:20px">Decisions &amp; Risks</h2>
       <div class="tw"><table id="rtbl"><thead><tr>
-        <th>ID</th><th>Type</th><th>Item</th><th class="hide-sm">Blocks</th><th>Owner</th><th class="hide-sm">Needed By</th><th>Status</th><th>Notes</th>
+        <th>ID</th><th>Type</th><th>Item</th><th class="hide-sm">Blocks</th><th>Owner</th><th>Status</th><th>Notes</th>
       </tr></thead><tbody></tbody></table></div>
     </section>
   </main>
@@ -617,7 +616,7 @@ td select,td input{min-height:26px;padding:2px 6px;font-size:12px}
 <script>
 {
 const DEFAULT_REPO = 'cybermad7373/clinical-intelligence-project-tracker';
-const DEFAULT_BRANCH = 'main';
+const DEFAULT_BRANCH = 'dev';
 const PEOPLE = ['Ruthravarshan','Gopikasri','Dharshini'];
 const PCOL = {Ruthravarshan:'#2563eb',Gopikasri:'#15803d',Dharshini:'#b45309'};
 const STATUSES = ['Not started','In progress','Blocked','Done'];
@@ -638,8 +637,6 @@ const ls = {
   del(k){ try { localStorage.removeItem('ciptr.' + k); } catch(e){} }
 };
 const $ = id => document.getElementById(id);
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
-const fmt = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '—';
 const ago = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + 'm ago'; const h = Math.round(m/60); if (h < 24) return h + 'h ago'; const d = Math.round(h/24); return d < 30 ? d + 'd ago' : new Date(iso).toLocaleDateString('en-GB'); };
 const initials = n => (n || '?').split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
 
@@ -702,7 +699,6 @@ const ghCfg = () => ({
 const pts = a => a.reduce((s,t) => s + (+t.points || 0), 0);
 const comp = t => t.status === 'Done' ? 1 : (t.status === 'In progress' || t.status === 'Blocked') ? Math.min(1, (+t.pct || 0) / 100) : 0;
 const earned = a => a.reduce((s,t) => s + (+t.points || 0) * comp(t), 0);
-const overdue = t => t.status !== 'Done' && t.end && t.end < today();
 const all = () => [...TASKS.values()].sort((a,b) => (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id));
 const nameOf = c => c.by ? (names[c.by] || 'Someone') : (c.by_name || 'Someone');
 const typeOf = t => TYPES.includes(t.type) ? t.type : (/^spike:/i.test(t.task || '') ? 'Spike' : 'Task');
@@ -1078,7 +1074,7 @@ function filterBar(el, opts = {}){
   el.innerHTML = `
     <select data-f="owner" aria-label="Assignee"><option value="">All assignees</option>${PEOPLE.concat(['Unassigned']).map(p => `<option>${p}</option>`).join('')}</select>
     ${hideStage ? '' : `<select data-f="stage" aria-label="Stage"><option value="">All stages</option>${stageIds().map(s => `<option value="${esc(s)}">${esc(s)} · ${esc(stageName(s))}</option>`).join('')}</select>`}
-    ${opts.hideStatus ? '' : `<select data-f="status" aria-label="Status"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}<option value="overdue">Overdue</option></select>`}
+    ${opts.hideStatus ? '' : `<select data-f="status" aria-label="Status"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}</select>`}
     <select data-f="repo" aria-label="Repo"><option value="">All repos</option>${REPOS.map(r => `<option>${r}</option>`).join('')}</select>
     <select data-f="type" aria-label="Type"><option value="">All types</option>${TYPES.map(t => `<option>${t}</option>`).join('')}</select>
     <select data-f="priority" aria-label="Priority"><option value="">All priorities</option>${PRIORITIES.map(p => `<option>${p}</option>`).join('')}</select>
@@ -1118,7 +1114,7 @@ function filtered(overrideStage){
     && (!F.repo || t.repo === F.repo)
     && (!F.type || typeOf(t) === F.type)
     && (!F.priority || prioOf(t) === F.priority)
-    && (!F.status || (F.status === 'overdue' ? overdue(t) : t.status === F.status))
+    && (!F.status || t.status === F.status)
     && (!qq || (t.id + ' #' + wiNumOf(t) + ' ' + t.task + ' ' + (t.notes||'') + ' ' + (t.deliverable||'') + ' ' + tagsOf(t).join(' ')).toLowerCase().includes(qq))
   );
 }
@@ -1206,19 +1202,18 @@ function renderOverview(T){
     return;
   }
   const P = pts(T), E = earned(T), pc = P ? Math.round(E / P * 100) : 0;
-  const done = T.filter(t => t.status === 'Done'), ip = T.filter(t => t.status === 'In progress'), bl = T.filter(t => t.status === 'Blocked'), od = T.filter(overdue);
-  const cur = (STAGES.find(s => s.end >= today()) || STAGES[STAGES.length-1] || {});
-  const daysToCur = cur.end ? Math.ceil((new Date(cur.end + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000) : null;
+  const done = T.filter(t => t.status === 'Done'), ip = T.filter(t => t.status === 'In progress'), bl = T.filter(t => t.status === 'Blocked');
+  const cur = STAGES.find(s => T.some(t => t.stage === s.id && t.status !== 'Done')) || STAGES[STAGES.length-1] || {};
   const openRisks = RISKS.filter(r => r.status === 'Open').length;
 
   $('headline').textContent = `${done.length} of ${T.length} work items complete`;
   $('sub').textContent = cur.id
-    ? `Active Stage ${cur.id} · ${cur.name} (${fmt(cur.start)} – ${fmt(cur.end)}). Gate: ${cur.gate || ''}`
+    ? `Active Stage ${cur.id} · ${cur.name}. Gate: ${cur.gate || ''}`
     : 'Delivery tracking across S0–S6.';
   $('ovMilestones').innerHTML = `
-    ${cur.id ? `<span>Stage <b>${esc(cur.id)}</b>${daysToCur !== null ? ` (${daysToCur >= 0 ? daysToCur + 'd left' : Math.abs(daysToCur) + 'd past'})` : ''}</span>` : ''}
-    <span>PubMed v0.1 Demo <b>19 Feb 2027</b></span>
-    <span>Full S6 Target <b>14 May 2027</b></span>
+    ${cur.id ? `<span>Active Stage <b>${esc(cur.id)}</b></span>` : ''}
+    <span>Complete POC <b>16 MCP servers</b></span>
+    <span>Scope <b>${T.length} items · ${P} pts</b></span>
     <span>Open RAID <b>${openRisks}/${RISKS.length}</b></span>`;
 
   $('ovGoTeam').onclick = () => { teamFocus = 'all'; location.hash = 'team'; };
@@ -1229,7 +1224,7 @@ function renderOverview(T){
     <div class="stat-cell"><span class="k">Completed</span><b>${done.length}/${T.length}</b><span class="sub">work items</span></div>
     <div class="stat-cell"><span class="k"><i style="background:var(--info)"></i>In progress</span><b>${ip.length}</b><span class="sub">${pts(ip)} pts active</span></div>
     <div class="stat-cell"><span class="k"><i style="background:${bl.length?'var(--bad)':'var(--ink3)'}"></i>Blocked</span><b style="${bl.length?'color:var(--bad)':''}">${bl.length}</b><span class="sub">${bl.length?'action required':'clear'}</span></div>
-    <div class="stat-cell"><span class="k"><i style="background:${od.length?'var(--warn)':'var(--ink3)'}"></i>Overdue</span><b style="${od.length?'color:var(--warn)':''}">${od.length}</b><span class="sub">${od.length?'past target':'on schedule'}</span></div>`;
+    <div class="stat-cell"><span class="k"><i style="background:var(--ink3)"></i>Scope</span><b>${P}</b><span class="sub">points planned</span></div>`;
 
   $('teamTrio').innerHTML = PEOPLE.map(p => renderPersonCard(p, T)).join('');
 
@@ -1285,11 +1280,11 @@ function renderOverview(T){
   document.querySelectorAll('[data-stg]').forEach(b => b.addEventListener('click', () => { F.stage = b.dataset.stg; location.hash = 'board'; }));
   document.querySelectorAll('[data-inspect-person]').forEach(b => b.addEventListener('click', () => { teamFocus = b.dataset.inspectPerson; location.hash = 'team/' + encodeURIComponent(teamFocus); }));
 
-  const att = bl.concat(od.filter(t => t.status !== 'Blocked'));
-  $('attn').innerHTML = att.length ? att.slice(0,10).map(t => `<li>${typeBadge(typeOf(t))}<div style="flex:1"><button class="id" data-open="${esc(t.id)}">${esc(t.id)}</button> ${esc(t.task)}<div class="small muted" style="margin-top:2px">${t.owner ? esc(t.owner) + ' · ' : ''}${t.status === 'Blocked' ? 'Blocked ' : ''}${overdue(t) ? `<span class="od">Due ${fmt(t.end)}</span>` : ''}</div></div></li>`).join('') : '<li class="muted">No blocked or overdue items.</li>';
+  const att = bl;
+  $('attn').innerHTML = att.length ? att.slice(0,10).map(t => `<li>${typeBadge(typeOf(t))}<div style="flex:1"><button class="id" data-open="${esc(t.id)}">${esc(t.id)}</button> ${esc(t.task)}<div class="small muted" style="margin-top:2px">${t.owner ? esc(t.owner) + ' · ' : ''}${t.status === 'Blocked' ? 'Blocked' : ''}</div></div></li>`).join('') : '<li class="muted">No blocked items.</li>';
 
   const topRisks = RISKS.filter(r => r.status !== 'Closed').slice(0, 6);
-  $('ovRisks').innerHTML = topRisks.length ? topRisks.map(r => `<li><span class="id">${esc(r.id)}</span><div style="flex:1"><b>${esc(r.type)}</b> · ${esc(r.item)}<div class="small muted">${esc(r.owner)}${r.needed_by ? ' · Due ' + fmt(r.needed_by) : ''} · Blocks ${esc(r.blocks || '—')}</div></div>${statusChip(r.status === 'Open' ? 'Blocked' : r.status === 'Mitigated' ? 'Done' : 'In progress').replace(/>(Blocked|Done|In progress)</, `>${esc(r.status)}<`)}</li>`).join('') : '<li class="muted">No open risks or decisions.</li>';
+  $('ovRisks').innerHTML = topRisks.length ? topRisks.map(r => `<li><span class="id">${esc(r.id)}</span><div style="flex:1"><b>${esc(r.type)}</b> · ${esc(r.item)}<div class="small muted">${esc(r.owner)} · Blocks ${esc(r.blocks || '—')}</div></div>${statusChip(r.status === 'Open' ? 'Blocked' : r.status === 'Mitigated' ? 'Done' : 'In progress').replace(/>(Blocked|Done|In progress)</, `>${esc(r.status)}<`)}</li>`).join('') : '<li class="muted">No open risks or decisions.</li>';
 
   $('activity').innerHTML = COMMENTS.length ? COMMENTS.slice(0,12).map(c => `<li>${avatar(nameOf(c))}<div style="flex:1"><b>${esc(nameOf(c))}</b> ${c.kind === 'status' ? '' : 'commented on'} <button class="id" data-open="${esc(c.task)}">${esc(c.task)}</button><div class="small ${c.kind === 'status' ? 'muted' : ''}">${esc(String(c.text).slice(0,140))}</div></div><span class="when">${ago(c.at)}</span></li>`).join('') : '<li class="muted">No recent activity.</li>';
   bindOpen();
@@ -1377,7 +1372,7 @@ function renderTeam(T){
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           ${myName !== p ? `<button class="btn pri sm" id="setMeBtn">Set active</button>` : ''}
-          <button class="btn sm" data-own="${esc(p)}">Sprint Board</button>
+          <button class="btn sm" data-own="${esc(p)}">Stage Board</button>
           <a class="btn sm" href="${esc(meta.guide)}" target="_blank" rel="noopener">Guide ↗</a>
         </div>
       </div>
@@ -1416,7 +1411,7 @@ function renderTeam(T){
           </div>
         </div>
         <div class="tw" style="margin:0"><table>
-          <thead><tr><th>Type</th><th>Key</th><th>Summary</th><th>Stage</th><th>Repo</th><th>Status</th><th class="n">Pts</th><th class="hide-sm">Due</th></tr></thead>
+          <thead><tr><th>Type</th><th>Key</th><th>Summary</th><th>Stage</th><th>Repo</th><th>Status</th><th class="n">Pts</th></tr></thead>
           <tbody>${listItems.map(t => `<tr class="clickable" data-open="${esc(t.id)}">
             <td>${typeBadge(typeOf(t))}</td>
             <td class="nowrap"><span class="id">${esc(t.id)}</span></td>
@@ -1425,8 +1420,7 @@ function renderTeam(T){
             <td><span class="pill">${esc(t.repo)}</span></td>
             <td>${statusChip(t.status)}</td>
             <td class="n">${+t.points || 0}</td>
-            <td class="hide-sm nowrap">${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : fmt(t.end)}</td>
-          </tr>`).join('') || '<tr><td colspan="8" class="empty">No items in this status.</td></tr>'}</tbody>
+          </tr>`).join('') || '<tr><td colspan="7" class="empty">No items in this status.</td></tr>'}</tbody>
         </table></div>
       </div>`;
 
@@ -1441,14 +1435,14 @@ function renderTeam(T){
   bindOpen();
 }
 
-/* 3. Sprint Board */
+/* 3. Stage Board */
 let boardInit = 0;
 const collapsedLanes = new Set();
 
 function renderBoard(){
   if (!boardInit && TASKS.size && STAGES.length) {
     boardInit = 1;
-    if (!F.stage) F.stage = (STAGES.find(s => s.end >= today()) || STAGES[0]).id;
+    if (!F.stage) F.stage = (STAGES.find(s => all().some(t => t.stage === s.id && t.status !== 'Done')) || STAGES[0]).id;
     $('fb').innerHTML = '';
   }
   if (!$('fb').childElementCount) filterBar($('fb'), {hideStatus: true, keepStage: true});
@@ -1459,12 +1453,10 @@ function renderBoard(){
   const T = filtered();
   const P = pts(T), E = earned(T), pc = P ? Math.round(E / P * 100) : 0;
   if (stgObj) {
-    const daysLeft = Math.ceil((new Date(stgObj.end + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
-    const dayTxt = daysLeft > 0 ? `${daysLeft}d left` : daysLeft === 0 ? 'Ends today' : `${Math.abs(daysLeft)}d past`;
     $('sprintBanner').innerHTML = `
       <div class="sprint-bar">
         <div class="s-meta">
-          <div class="s-title"><span>${esc(stgObj.id)} · ${esc(stgObj.name)}</span><span class="pill">${fmt(stgObj.start)} – ${fmt(stgObj.end)}</span><span class="pill">${dayTxt}</span></div>
+          <div class="s-title"><span>${esc(stgObj.id)} · ${esc(stgObj.name)}</span><span class="pill">${esc(stgObj.gate_status || 'Open')}</span></div>
           <div class="s-goal">${esc(stgObj.goal)}</div>
         </div>
         <div class="s-prog">
@@ -1475,7 +1467,7 @@ function renderBoard(){
   } else {
     $('sprintBanner').innerHTML = `
       <div class="sprint-bar">
-        <div class="s-meta"><div class="s-title">All Stages · ${T.length} items</div><div class="s-goal">Select a stage filter to scope to a single sprint.</div></div>
+        <div class="s-meta"><div class="s-title">All Stages · ${T.length} items</div><div class="s-goal">Select a stage filter to scope to a single stage.</div></div>
         <div class="s-prog"><div class="small" style="display:flex;justify-content:space-between"><span class="muted">Overall</span><b>${pc}% (${P} pts)</b></div><div class="tr"><i style="width:${pc}%"></i></div></div>
       </div>`;
   }
@@ -1547,7 +1539,7 @@ function dropCard(id, status, laneKey){
   const notes = [];
   if (t.status !== status) {
     patch.status = status;
-    if (status === 'Done') { patch.pct = 100; patch.actual_end = t.actual_end || today(); }
+    if (status === 'Done') patch.pct = 100;
     if (status === 'Not started') patch.pct = 0;
     notes.push(`Status: ${t.status} → ${status}`);
   }
@@ -1568,7 +1560,7 @@ function dropCard(id, status, laneKey){
 }
 
 function openInlineAdd(btn, status, laneKey){
-  const defaultStage = F.stage || (STAGES.find(s => s.end >= today()) || STAGES[0] || {}).id || 'S0';
+  const defaultStage = F.stage || (STAGES.find(s => all().some(t => t.stage === s.id && t.status !== 'Done')) || STAGES[0] || {}).id || 'S0';
   const defaultRepo = (laneBy === 'repo' && laneKey && laneKey !== 'all') ? laneKey : (F.repo || 'Frontend');
   const defaultOwner = (laneBy === 'owner' && laneKey && laneKey !== 'all') ? (laneKey === 'Unassigned' ? '' : laneKey) : (F.owner && F.owner !== 'Unassigned' ? F.owner : '');
   const defaultPrio = (laneBy === 'priority' && laneKey && laneKey !== 'all') ? laneKey : (F.priority || 'Medium');
@@ -1600,10 +1592,9 @@ function openInlineAdd(btn, status, laneKey){
   const submit = async () => {
     const task = titleEl.value.trim();
     if (!task) { titleEl.focus(); return; }
-    const st = STAGES.find(s => s.id === defaultStage) || {};
     await createTask({
       task, stage: defaultStage, repo: repoEl.value, type: typeEl.value, priority: defaultPrio,
-      owner: defaultOwner, reviewer: '', points: 2, start: st.start || today(), end: st.end || '',
+      owner: defaultOwner, reviewer: '', points: 2,
       status, pct: status === 'Done' ? 100 : 0, depends: '', deliverable: '', notes: '', tags: []
     });
   };
@@ -1631,7 +1622,6 @@ const card = t => {
       ${prioSvg(pr)}
       ${t.nc ? `<span style="display:inline-flex;align-items:center;gap:3px"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v7.5H6l-3.5 2.5V3.5z"/></svg>${t.nc}</span>` : ''}
       <span class="sp"></span>
-      ${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : (t.end ? `<span>${fmt(t.end)}</span>` : '')}
       <span class="pts-b" title="Story points">${+t.points || 0}</span>
       ${avatar(t.owner)}
     </div>
@@ -1644,19 +1634,18 @@ function renderBacklog(){
   if (!$('fbl').childElementCount) filterBar($('fbl'), {hideStage: true});
   syncFilters();
   const sids = stageIds();
-  const activeStage = (STAGES.find(s => s.end >= today()) || {}).id;
+  const activeStage = (STAGES.find(s => all().some(t => t.stage === s.id && t.status !== 'Done')) || {}).id;
   $('backlogWrap').innerHTML = sids.map(sid => {
-    const stg = STAGES.find(s => s.id === sid) || {id: sid, name: sid, start: '', end: '', goal: ''};
+    const stg = STAGES.find(s => s.id === sid) || {id: sid, name: sid, goal: ''};
     const items = filtered(sid);
     const isCol = collapsedSprints.has(sid);
     const totalPts = pts(items), donePts = pts(items.filter(t => t.status === 'Done'));
-    const badge = sid === activeStage ? statusChip('In progress').replace('In progress','Active') : (stg.end && stg.end < today() ? statusChip('Done').replace('Done','Past') : statusChip('Not started').replace('Not started','Planned'));
+    const badge = sid === activeStage ? statusChip('In progress').replace('In progress','Active') : statusChip('Not started').replace('Not started','Queued');
     return `<div class="sprint-sec">
       <div class="sprint-hd" data-toggle-sprint="${esc(sid)}">
         <span class="caret">${isCol ? '▸' : '▾'}</span>
         <b>${esc(sid)} · ${esc(stg.name)}</b>
         ${badge}
-        <span class="small muted">${fmt(stg.start)} – ${fmt(stg.end)}</span>
         <span class="sp"></span>
         <span class="small muted">${items.length} items · ${donePts}/${totalPts} pts</span>
       </div>
@@ -1700,7 +1689,6 @@ const PRESETS = [
   {id:'mine', label:'My items', fn: () => { F.owner = myName && PEOPLE.includes(myName) ? myName : PEOPLE[0]; F.status = ''; }},
   {id:'active', label:'Active', fn: () => { F.owner = ''; F.status = ''; }},
   {id:'blocked', label:'Blocked', fn: () => { F.status = 'Blocked'; }},
-  {id:'overdue', label:'Overdue', fn: () => { F.status = 'overdue'; }},
   {id:'unassigned', label:'Unassigned', fn: () => { F.owner = 'Unassigned'; F.status = ''; }}
 ];
 function renderTable(){
@@ -1738,10 +1726,9 @@ function renderTable(){
       <td>${canWrite ? `<select data-st="${esc(t.id)}" aria-label="Status of ${esc(t.id)}">${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select>` : statusChip(t.status)}</td>
       <td class="n">${t.status === 'Done' ? 100 : (+t.pct || 0)}%</td>
       <td class="n hide-sm">${+t.points || 0}</td>
-      <td class="hide-sm nowrap">${overdue(t) ? `<span class="od">${fmt(t.end)}</span>` : fmt(t.end)}</td>
       <td class="n hide-sm muted">${t.nc || ''}</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="12" class="empty">No work items match these filters.</td></tr>`;
+  }).join('') || `<tr><td colspan="11" class="empty">No work items match these filters.</td></tr>`;
 
   $('count').textContent = `${T.length} of ${TASKS.size} items · ${pts(T)} story points`;
   $('tbl').querySelectorAll('[data-st]').forEach(s => { s.addEventListener('click', e => e.stopPropagation()); s.addEventListener('change', () => setStatus(s.dataset.st, s.value)); });
@@ -1758,21 +1745,19 @@ function renderRisks(T){
     const st = T.filter(t => t.stage === s.id);
     const p = pts(st), e = earned(st), pc = p ? Math.round(e / p * 100) : 0;
     const done = st.filter(t => t.status === 'Done').length;
-    return `<tr><td><span class="id">${esc(s.id)}</span></td><td><b>${esc(s.name)}</b></td><td class="hide-sm nowrap">${fmt(s.start)} – ${fmt(s.end)}</td>
+    return `<tr><td><span class="id">${esc(s.id)}</span></td><td><b>${esc(s.name)}</b></td>
       <td class="hide-sm small"><div>${esc(s.goal)}</div><div class="muted">Gate: ${esc(s.gate)}</div></td>
       <td class="nowrap" style="font-variant-numeric:tabular-nums">${pc}% · ${done}/${st.length}</td>
-      <td><select data-gs="${idx}">${GATE_STATUSES.map(g => `<option${(s.gate_status||'Open')===g?' selected':''}>${g}</option>`).join('')}</select></td>
-      <td><input type="date" data-gd="${idx}" value="${esc(s.signoff_date||'')}"></td></tr>`;
+      <td><select data-gs="${idx}">${GATE_STATUSES.map(g => `<option${(s.gate_status||'Open')===g?' selected':''}>${g}</option>`).join('')}</select></td></tr>`;
   }).join('');
   $('stbl').querySelectorAll('[data-gs]').forEach(el => el.addEventListener('change', () => { STAGES[+el.dataset.gs].gate_status = el.value; markDirty(); }));
-  $('stbl').querySelectorAll('[data-gd]').forEach(el => el.addEventListener('change', () => { STAGES[+el.dataset.gd].signoff_date = el.value || undefined; markDirty(); }));
 
   $('rtbl').querySelector('tbody').innerHTML = RISKS.map((r, idx) => {
     const refs = String(r.blocks || '').split(/[\s,;]+/).filter(x => TASKS.has(x));
     const blkHtml = refs.length ? refs.map(id => `<button class="id" data-open="${esc(id)}">${esc(id)}</button>`).join(' ') : esc(r.blocks || '—');
     return `<tr>
       <td><span class="id">${esc(r.id)}</span></td><td>${esc(r.type)}</td><td>${esc(r.item)}</td>
-      <td class="hide-sm">${blkHtml}</td><td>${esc(r.owner)}</td><td class="hide-sm nowrap">${fmt(r.needed_by)}</td>
+      <td class="hide-sm">${blkHtml}</td><td>${esc(r.owner)}</td>
       <td><select data-rs="${idx}">${RISK_STATUSES.map(s => `<option${r.status===s?' selected':''}>${s}</option>`).join('')}</select></td>
       <td><input type="text" data-rn="${idx}" value="${esc(r.notes||'')}" placeholder="Add note…"></td></tr>`;
   }).join('');
@@ -1788,7 +1773,6 @@ $('addRiskBtn').addEventListener('click', () => modal(`<h2>New Decision or Risk<
   <label class="full">Item &amp; Mitigation<input type="text" id="rkItem"></label>
   <label>Blocks<input type="text" id="rkBlk" placeholder="e.g. S3 or BE-3.1"></label>
   <label>Owner<input type="text" id="rkOwn" value="${esc(myName||'Team')}"></label>
-  <label>Needed by<input type="date" id="rkNeed"></label>
   </div><p class="small" id="rkErr" style="color:var(--bad)"></p><div class="toolbar" style="justify-content:flex-end;margin-top:12px;margin-bottom:0"><button class="btn" id="rkNo">Cancel</button><button class="btn pri" id="rkOk">Add</button></div>`, () => {
   $('rkType').addEventListener('change', () => { $('rkAuto').textContent = nextRiskId($('rkType').value); });
   $('rkItem').focus();
@@ -1796,7 +1780,7 @@ $('addRiskBtn').addEventListener('click', () => modal(`<h2>New Decision or Risk<
   $('rkOk').onclick = () => {
     const type = $('rkType').value, id = nextRiskId(type), item = $('rkItem').value.trim();
     if (!item) return $('rkErr').textContent = 'Enter a description.';
-    RISKS.push({id, type, item, blocks: $('rkBlk').value.trim() || '—', owner: $('rkOwn').value.trim() || 'Team', needed_by: $('rkNeed').value || null, status: $('rkSt').value, notes: ''});
+    RISKS.push({id, type, item, blocks: $('rkBlk').value.trim() || '—', owner: $('rkOwn').value.trim() || 'Team', status: $('rkSt').value, notes: ''});
     markDirty(); closeModal(); render(); toast(`Added ${id}`);
   };
 }));
@@ -1812,7 +1796,7 @@ function bindOpen(){
 function setStatus(id, s){
   const t = TASKS.get(id); if (!t || t.status === s) return;
   const patch = {status: s};
-  if (s === 'Done') { patch.pct = 100; patch.actual_end = t.actual_end || today(); }
+  if (s === 'Done') patch.pct = 100;
   if (s === 'Not started') patch.pct = 0;
   saveTask(id, patch, `Status: ${t.status} → ${s}`);
 }
@@ -1894,9 +1878,6 @@ function openTask(id, refresh){
         <div class="tag-wrap">${tags.map(g => `<span class="tag-rm">${esc(g)}${canWrite ? `<button type="button" data-rmtag="${esc(g)}" aria-label="Remove ${esc(g)}">×</button>` : ''}</span>`).join('')}</div>
         ${canWrite ? `<input type="text" id="addTag" placeholder="+ Add tag (Enter)" style="margin-top:6px;width:100%">` : ''}
       </div>
-      <label>Planned start<input type="date" id="fStart" value="${esc(t.start || '')}"${dis}></label>
-      <label>Planned end<input type="date" id="fEnd" value="${esc(t.end || '')}"${dis}></label>
-      <label>Actual end<input type="date" id="fAct" value="${esc(t.actual_end || '')}"${dis}></label>
       <div class="small muted" style="border-top:1px solid var(--line);padding-top:10px;line-height:1.5">
         <div>Key: <span class="id">${esc(t.id)}</span> (#${esc(wiNumOf(t))})</div>
         ${t.created_at ? `<div>Created ${ago(t.created_at)}</div>` : ''}
@@ -1924,9 +1905,6 @@ function openTask(id, refresh){
   $('ptsChips').querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => saveTask(id, {points: +b.dataset.pt})));
   on('fStage','change', e => saveTask(id, {stage: e.target.value}, `Stage: ${t.stage} → ${e.target.value}`));
   on('fRepo','change', e => saveTask(id, {repo: e.target.value}, `Repo: ${t.repo} → ${e.target.value}`));
-  on('fStart','change', e => saveTask(id, {start: e.target.value}));
-  on('fEnd','change', e => saveTask(id, {end: e.target.value}, `Planned end moved to ${fmt(e.target.value)}`));
-  on('fAct','change', e => saveTask(id, {actual_end: e.target.value}));
   on('fDep','change', e => saveTask(id, {depends: e.target.value.trim()}));
   on('fDel','change', e => saveTask(id, {deliverable: e.target.value.trim()}));
   on('fNotes','change', e => saveTask(id, {notes: e.target.value.trim()}));
@@ -1947,7 +1925,7 @@ function openTask(id, refresh){
     const cloned = await createTask({
       task: `${t.task} (copy)`, stage: t.stage, repo: t.repo, type: tp, priority: pr,
       owner: t.owner || '', reviewer: t.reviewer || '', points: +t.points || 0,
-      start: t.start || today(), end: t.end || '', status: 'Not started', pct: 0,
+      status: 'Not started', pct: 0,
       depends: t.depends || '', deliverable: t.deliverable || '', notes: t.notes || '', tags: [...tags]
     });
     openTask(cloned.id);
@@ -1975,12 +1953,11 @@ function closeModal(){ $('modal').classList.remove('open'); }
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
 
 function openCreateModal(prefill = {}){
-  const defStage = prefill.stage || F.stage || (STAGES.find(s => s.end >= today()) || STAGES[0] || {}).id || 'S0';
+  const defStage = prefill.stage || F.stage || (STAGES.find(s => all().some(t => t.stage === s.id && t.status !== 'Done')) || STAGES[0] || {}).id || 'S0';
   const defRepo = prefill.repo || F.repo || 'Frontend';
   const defOwner = prefill.owner || (F.owner && F.owner !== 'Unassigned' ? F.owner : '');
   const defType = prefill.type || F.type || 'Task';
   const defPrio = prefill.priority || F.priority || 'Medium';
-  const defStObj = STAGES.find(s => s.id === defStage) || {};
 
   modal(`
     <h2 style="margin-bottom:4px">New work item</h2>
@@ -2000,7 +1977,6 @@ function openCreateModal(prefill = {}){
       <label>Repository<select id="nRepo">${REPOS.map(r => `<option${r === defRepo ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
       <label>Assignee<select id="nOwner"><option value="">Unassigned</option>${PEOPLE.map(p => `<option${p === defOwner ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
       <label>Story Points<input type="number" id="nPts" value="2" min="0" max="20"></label>
-      <label>Planned end<input type="date" id="nEnd" value="${esc(defStObj.end || '')}"></label>
       <label>Depends on<input type="text" id="nDep" placeholder="e.g. FE-0.1"></label>
       <label class="full">Deliverable<input type="text" id="nDel" placeholder="Acceptance criteria"></label>
       <label class="full">Notes<textarea id="nNotes" placeholder="Optional context or links…" style="min-height:64px"></textarea></label>
@@ -2015,11 +1991,7 @@ function openCreateModal(prefill = {}){
         $('nTypeIc').innerHTML = typeBadge($('nType').value);
       };
       $('nRepo').addEventListener('change', updatePreview);
-      $('nStage').addEventListener('change', () => {
-        updatePreview();
-        const st = STAGES.find(s => s.id === $('nStage').value);
-        if (st && st.end) $('nEnd').value = st.end;
-      });
+      $('nStage').addEventListener('change', updatePreview);
       $('nType').addEventListener('change', updatePreview);
       $('nTask').focus();
       $('nNo').onclick = closeModal;
@@ -2027,11 +1999,10 @@ function openCreateModal(prefill = {}){
         const task = $('nTask').value.trim();
         if (!task) { $('nErr').textContent = 'Enter a summary.'; $('nTask').focus(); return; }
         const stage = $('nStage').value, repo = $('nRepo').value;
-        const st = STAGES.find(s => s.id === stage) || {};
         const created = await createTask({
           id: nextTaskId(repo, stage), wi: nextWiNum(), task, stage, repo,
           type: $('nType').value, priority: $('nPrio').value, owner: $('nOwner').value, reviewer: '',
-          points: +$('nPts').value || 0, start: st.start || today(), end: $('nEnd').value || st.end || '',
+          points: +$('nPts').value || 0,
           status: 'Not started', pct: 0, depends: $('nDep').value.trim(),
           deliverable: $('nDel').value.trim(), notes: $('nNotes').value.trim(), tags: []
         });
@@ -2046,14 +2017,14 @@ $('addBtn').addEventListener('click', () => openCreateModal());
 
 /* Export */
 function toCSV(){
-  const cols = ['id','wi','type','priority','stage','task','repo','owner','reviewer','points','start','end','status','pct','actual_end','depends','deliverable','notes'];
+  const cols = ['id','wi','type','priority','stage','task','repo','owner','reviewer','points','status','pct','depends','deliverable','notes'];
   const q2 = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
   return cols.join(',') + '\n' + all().map(t => cols.map(c => q2(c === 'type' ? typeOf(t) : c === 'priority' ? prioOf(t) : c === 'wi' ? wiNumOf(t) : t[c])).join(',')).join('\n');
 }
 function toJSON(){
   return JSON.stringify({tasks: all().map(t => {
     const o = {...t};
-    ['nc','updated_by','order'].forEach(k => delete o[k]);
+    ['nc','updated_by','order','start','end','actual_end','needed_by','signoff_date'].forEach(k => delete o[k]);
     return o;
   })}, null, 1) + '\n';
 }

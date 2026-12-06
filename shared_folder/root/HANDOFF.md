@@ -1,7 +1,7 @@
 # HANDOFF.md - CIP workspace handoff
 
-Last updated: 2026-12-04
-Prepared by: agent session (setup of agent operating files)
+Last updated: 2026-12-06
+Prepared by: agent session (complete-POC tracker migration)
 Next owner: whoever picks up the S0 critical path
 
 ## Where we are
@@ -14,7 +14,11 @@ Next owner: whoever picks up the S0 critical path
   empty. It does not run yet.
 - The MCP repository has a structure merge with placeholder files. The PubMed
   slice cannot start until MCP-0.2 is completed.
-- The tracker is live on `main` and still shows all 68 tasks as Not started.
+- The tracker integrates on `dev`; `main` publishes GitHub Pages. It now holds
+  96 tasks / 366 points; 2 Done, 6 In progress, overall 3.7%.
+- The tracker carries no planned, actual, due or needed-by dates. Status is the
+  points-weighted overall percentage only.
+- S6 is the complete POC add-on: 37 tasks / 191 points across all 16 servers.
 - Agent operating files now exist in every repository. The root files are
   installed at `D:\CIP` and tracked for distribution in
   `clinical-intelligence-project-tracker/shared_folder/root/`.
@@ -23,13 +27,13 @@ Next owner: whoever picks up the S0 critical path
 
 | Order | Action | Owner | Task | Done when |
 |---|---|---|---|---|
-| 1 | Review and merge FE-1.2 health status, or confirm it is still active | Ruthravarshan | FE-1.2 | Branch reviewed; PR opened or work continues deliberately |
-| 2 | Complete the MCP scaffold and registry layout | Dharshini | MCP-0.2 | `shared/`, `registry/`, `pyproject.toml` and a runnable probe exist |
-| 3 | Fill the backend skeleton; make `/docs` and `/health` run | Gopikasri | BE-0.1 | App starts; ruff, mypy, pytest configured |
-| 4 | Confirm Q7 contact email; register the NCBI key | Gopikasri | MCP-0.1 | Key in GitHub secrets; name in `.env.example` |
-| 5 | Record PubMed esearch/efetch fixtures | Gopikasri | MCP-0.4 | `fixtures/` committed with notes |
-| 6 | Confirm CODEOWNERS; rules are already active | Dharshini | OPS-0.1 | CODEOWNERS present and reviewers active on all three repos |
-| 7 | Update the tracker with the work already merged | Ruthravarshan / owners | - | FE-0.1, FE-0.3, OPS-0.1 reflect reality |
+| 1 | Commit and push the date-free tracker migration to `dev` | Stage lead | - | `dev` carries data, scripts, UI, generated files and rule changes |
+| 2 | Review and merge FE-1.2 health status, or confirm it is still active | Ruthravarshan | FE-1.2 | Branch reviewed; PR opened or work continues deliberately |
+| 3 | Complete the MCP scaffold and registry layout | Dharshini | MCP-0.2 | `shared/`, `registry/`, `pyproject.toml` and a runnable probe exist |
+| 4 | Fill the backend skeleton; make `/docs` and `/health` run | Gopikasri | BE-0.1 | App starts; ruff, mypy, pytest configured |
+| 5 | Confirm Q7 contact email; register the NCBI key | Gopikasri | MCP-0.1 | Key in GitHub secrets; name in `.env.example` |
+| 6 | Record PubMed esearch/efetch fixtures | Gopikasri | MCP-0.4 | `fixtures/` committed with notes |
+| 7 | Confirm CODEOWNERS; rules are already active | Dharshini | OPS-0.1 | CODEOWNERS present and reviewers active on all three repos |
 
 ## Resume commands
 
@@ -67,8 +71,8 @@ git pull --ff-only
 - **Q8/Q9**: free-stack acceptance and InfoSec approval. Blocks deployment and
   any non-public data.
 - **Q1**: WHO ICTRP licence decision. Affects India coverage.
-- The tracker is out of date compared with the merged frontend/backend scaffolds.
-  Update it before the Friday review.
+- **Q11**: second pod / additional headcount for the POC. Decide before S6
+  breadth starts; WIP stays at one server increment until then.
 
 ## Gotchas
 
@@ -83,7 +87,10 @@ git pull --ff-only
   them; do not invent alternate paths.
 - Corporate proxy and CA: probes may return status 0 locally. Use GitHub Actions
   as the network ground truth.
-- Tracker `README.md` and `wiki/*.md` are generated. Do not hand-edit.
+- Tracker `README.md`, `wiki/*.md`, the Excel workbook and
+  `docs/team-guide/data/plan.js` are generated. Run the scripts; do not hand-edit.
+- Do not add date fields back to the tracker. No Gantt, countdown, overdue flag or
+  per-task date column.
 - Frontend CI runs Prettier check, so Markdown edits must pass `npm run
   format:check`.
 
@@ -101,3 +108,4 @@ git pull --ff-only
 | Date | Session | Result |
 |---|---|---|
 | 2026-12-04 | Agent operating files | Added AGENTS/CLAUDE/DEVELOPMENT/PROGRESS/DECISIONS/HANDOFF and PR templates to all repositories; root files installed at `D:\CIP` and tracked in `shared_folder/root/` |
+| 2026-12-06 | Complete POC tracker migration | Removed dates, set points-weighted status, repurposed S6 for 16-server POC (96/366), corrected S0 statuses, updated rules, scripts, UI, workbook and team guide |

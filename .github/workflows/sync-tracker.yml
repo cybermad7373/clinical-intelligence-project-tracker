@@ -2,7 +2,7 @@ name: Sync Tracker (Excel, JSON, README, Wiki)
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths:
       - "data/**"
       - "exports/CIP_Project_Tracker.xlsx"
@@ -51,12 +51,13 @@ jobs:
         run: |
           python scripts/build_xlsx.py
           python scripts/build_docs.py
+          python scripts/build_team_guide_plan.py
 
       - name: Commit synced artifacts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ exports/CIP_Project_Tracker.xlsx README.md wiki/
+          git add data/ exports/CIP_Project_Tracker.xlsx README.md wiki/ docs/team-guide/data/plan.js
           if ! git diff --cached --quiet; then
             git commit -m "chore(sync): update tracker Excel, README, and wiki [skip ci]"
             git push

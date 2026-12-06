@@ -78,7 +78,7 @@
       <a class="card" data-for="be" href="05-tasks-gopikasri.html"><span class="n">5</span><h3>Tasks: Gopikasri</h3><p>Backend owner, MCP contributor.</p><div class="for">Backend</div></a>
       <a class="card" data-for="mcp" href="06-tasks-dharshini.html"><span class="n">5</span><h3>Tasks: Dharshini</h3><p>MCP owner, backend contributor.</p><div class="for">MCP</div></a>
       <a class="card" data-for="be mcp lead" href="09-platform-catalogue.html"><span class="n">6</span><h3>Platform catalogue</h3><p>All 16 servers, their sources and planned tools. Where the product goes after PubMed.</p><div class="for">Backend, MCP, leads</div></a>
-      <a class="card" data-for="lead fe be mcp" href="03-delivery-plan.html"><span class="n">7</span><h3>Delivery plan</h3><p>Seven stages, exit gates, the scaling journey and dated decisions.</p><div class="for">Everyone, leads first</div></a>
+      <a class="card" data-for="lead fe be mcp" href="03-delivery-plan.html"><span class="n">7</span><h3>Delivery plan</h3><p>Seven stages, exit gates, the scaling journey, decisions and risks.</p><div class="for">Everyone, leads first</div></a>
       <a class="card" data-for="fe be mcp lead" href="08-onboarding-and-ways-of-working.html"><span class="n">8</span><h3>Onboarding and ways of working</h3><p>Day-one checklist, git flow, definition of done, rhythm, glossary.</p><div class="for">Everyone</div></a>
     </div>
   </section>
@@ -108,24 +108,26 @@
   </section>
 
   <section>
-    <h2>The repositories are empty today, so Stage 0 starts from scratch</h2>
+    <h2>Where the repositories stand today</h2>
     <div class="tw"><table class="stack">
-      <thead><tr><th>Repo</th><th>Branches</th><th>Contents on 30 Nov 2026</th></tr></thead>
+      <thead><tr><th>Repo</th><th>Branches</th><th>Current state</th></tr></thead>
       <tbody>
-        <tr><td><code>clinical-intelligence-frontend</code></td><td><code>dev</code>, <code>main</code></td><td>Only <code>.gitkeep</code></td></tr>
-        <tr><td><code>clinical-intelligence-backend</code></td><td><code>dev</code>, <code>main</code></td><td>Only <code>.gitkeep</code></td></tr>
-        <tr><td><code>clinical-intelligence-mcp</code></td><td><code>dev</code>, <code>main</code>, <code>temp/first</code></td><td><code>temp/first</code>: <code>pyproject.toml</code>, <code>.env.example</code>, <code>registry/sources.yaml</code> (145 sources), <code>registry/credentials.yaml</code>, <code>scripts/probe_endpoints.py</code>, <code>scripts/build_docs.py</code></td></tr>
-        <tr><td><code>cip-project-tracker</code></td><td><code>main</code></td><td>New: baseline plan as JSON, offline tracker page, Excel export, GitHub issue sync</td></tr>
+        <tr><td><code>clinical-intelligence-frontend</code></td><td><code>dev</code>, <code>main</code></td><td>React 18 + TypeScript + Vite scaffold, CI and wireframe pages with sample data</td></tr>
+        <tr><td><code>clinical-intelligence-backend</code></td><td><code>dev</code>, <code>main</code></td><td>FastAPI, Pydantic and SQLAlchemy skeleton; no runnable service yet</td></tr>
+        <tr><td><code>clinical-intelligence-mcp</code></td><td><code>dev</code>, <code>main</code>, <code>temp/first</code></td><td>Structure placeholders; <code>temp/first</code> holds the source registry, probe and build scripts</td></tr>
+        <tr><td><code>cip-project-tracker</code></td><td><code>dev</code>, <code>main</code></td><td>96-task baseline plan, offline tracker, Excel export, issue sync and generated docs</td></tr>
       </tbody>
     </table></div>
-    <div class="callout"><b>Scope reality.</b> The master plan in <code>docs/ARCHITECTURE.md</code> covers 16 MCP servers, document RAG, tenant row-level security, approvals and 18 release-blocking criteria over 40+ weeks, sized for experienced engineers. This guide delivers a working PubMed slice first, then grows it inside the same architecture, so nothing built now is thrown away.</div>
+    <div class="callout"><b>Scope reality.</b> The master plan in <code>docs/ARCHITECTURE.md</code> covers 16 MCP servers, document RAG, tenant row-level security, approvals and 18 release-blocking criteria, sized for experienced engineers. This guide delivers a working PubMed slice first, then grows it to the complete POC inside the same architecture, so nothing built now is thrown away.</div>
   </section>
 </main>
 <script src="data/plan.js"></script>
 <script>
 {
-const T = window.CIP_TASKS, days = Math.ceil((new Date('2027-02-19T00:00:00') - new Date()) / 864e5);
-document.getElementById('stats').innerHTML = `<div><b>3</b><span>code repos, one owner each</span></div><div><b>7</b><span>stages, 1 Dec 2026 – 14 May 2027</span></div><div><b>${T.length}</b><span>tasks, ${T.reduce((a,t)=>a+t.points,0)} effort points</span></div><div><b>19 Feb</b><span>v0.1 demo${days > 0 ? ' · ' + days + ' days to go' : ''}</span></div>`;
+const T = window.CIP_TASKS;
+const completed = T.reduce((a,t) => a + t.points * (t.status === 'Done' ? 100 : (+t.pct || 0)), 0);
+const total = T.reduce((a,t) => a + t.points, 0);
+document.getElementById('stats').innerHTML = `<div><b>3</b><span>code repos, one owner each</span></div><div><b>7</b><span>stages, S0–S6</span></div><div><b>${T.length}</b><span>tasks, ${total} effort points</span></div><div><b>${total ? (completed / total).toFixed(1) : '0.0'}%</b><span>overall points-weighted progress</span></div>`;
 const seg = document.getElementById('roleSeg'), roles = document.getElementById('roles');
 seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));

@@ -2,59 +2,52 @@
  "stages": [
   {
    "id": "S0",
-   "name": "Foundations & onboarding",
-   "start": "2026-12-01",
-   "end": "2026-12-12",
+   "name": "Foundations and onboarding",
    "goal": "All 3 repos scaffolded with CI; everyone can run each repo locally; PubMed API key obtained.",
-   "gate": "CI green on dev in all 3 repos; NCBI key + contact email in .env.example; each person demoed a hello-world in their area."
+   "gate": "CI green on dev in all 3 repos; NCBI key and shared contact email in .env.example; each person demoed a hello-world in their area.",
+   "gate_status": "Open"
   },
   {
    "id": "S1",
-   "name": "Contracts & walking skeleton",
-   "start": "2026-12-14",
-   "end": "2026-12-26",
-   "goal": "A request travels Frontend → Backend → MCP (health tool) → back, with the agreed contracts.",
-   "gate": "Frontend shows 'Backend OK, s02 OK'; cip-contracts v0.1 published; OpenAPI draft agreed by all 3."
+   "name": "Contracts and walking skeleton",
+   "goal": "A request travels Frontend -> Backend -> MCP (health tool) -> back, with the agreed contracts.",
+   "gate": "Frontend shows Backend OK and s02 OK; cip-contracts v0.1 published; OpenAPI draft agreed by all 3.",
+   "gate_status": "Open"
   },
   {
    "id": "S2",
    "name": "PubMed MCP server v1",
-   "start": "2026-12-28",
-   "end": "2027-01-15",
    "goal": "Working PubMed tools (search, get record) callable from the UI without AI.",
-   "gate": "search_pubmed + get_publication pass fixture & contract tests; Literature search page works against real backend."
+   "gate": "search_pubmed and get_publication pass fixture and contract tests; Literature search page works against the real backend.",
+   "gate_status": "Open"
   },
   {
    "id": "S3",
    "name": "AI assistant on PubMed",
-   "start": "2027-01-18",
-   "end": "2027-02-05",
    "goal": "User asks a question in plain English and gets a streamed, PMID-cited answer.",
-   "gate": "10 demo questions answered with resolvable [ref:PMID] citations; SSE stream renders in UI; no uncited claims."
+   "gate": "10 demo questions answered with resolvable [ref:PMID] citations; SSE stream renders in the UI; no uncited claims.",
+   "gate_status": "Open"
   },
   {
    "id": "S4",
-   "name": "MVP hardening & deploy (v0.1)",
-   "start": "2027-02-08",
-   "end": "2027-02-19",
-   "goal": "v0.1 deployed on the free stack and demoed to stakeholders.",
-   "gate": "Frontend on Cloudflare Pages, backend on Render; golden eval set ≥ 80% PMID hit rate; E2E + a11y tests green; release notes."
+   "name": "MVP hardening and deploy (v0.1)",
+   "goal": "v0.1 PubMed slice deployed on the free stack and demoed to stakeholders.",
+   "gate": "Frontend on Cloudflare Pages, backend on Render; golden eval set >= 80% PMID hit rate; E2E and a11y tests green; release notes.",
+   "gate_status": "Open"
   },
   {
    "id": "S5",
    "name": "Multiple MCP servers",
-   "start": "2027-02-22",
-   "end": "2027-04-02",
    "goal": "Add s01 trials and s08 terminology; backend plans across several servers in parallel.",
-   "gate": "Question needing trials + literature answered with sources from both; one server down → partial answer with warning."
+   "gate": "Question needing trials and literature answered with sources from both; one server down returns a partial answer with a warning.",
+   "gate_status": "Open"
   },
   {
    "id": "S6",
-   "name": "Multiple tools & integrations",
-   "start": "2027-04-05",
-   "end": "2027-05-14",
-   "goal": "More literature tools, s04 drug server, a composite workflow, login and saved conversations.",
-   "gate": "trial_publication_linkage workflow live; s04 with server-side disclaimer; OIDC login; conversation resume works."
+   "name": "Complete POC add-on",
+   "goal": "All 16 servers have a 2-3 tool POC, a manifest, a seeded backend path, a UI surface and a side-by-side test.",
+   "gate": "Every POC server increment passes fixture tests and allowed live smoke; citations resolve or are clearly marked; s16 write actions require approval; known limitations are documented.",
+   "gate_status": "Open"
   }
  ]
 }

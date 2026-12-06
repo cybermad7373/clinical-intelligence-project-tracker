@@ -6,15 +6,18 @@ Usage:
 
 Reads:
   - Tasks sheet: updates existing tasks by ID and appends new rows with valid ID + Stage.
-  - Stages sheet: syncs Gate status and Sign-off date into data/stages.json.
-  - Risks & Decisions sheet: syncs Owner, Needed by, Status, and Notes into data/risks.json.
+  - Stages sheet: syncs Gate status into data/stages.json.
+  - Risks & Decisions sheet: syncs Owner, Status, and Notes into data/risks.json.
+
+The workbook and the canonical data carry no planned, actual or due dates.
+Do not add date fields; status is overall points-weighted completion only.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -27,22 +30,6 @@ def clean_str(val) -> str:
     if val is None:
         return ""
     return str(val).strip()
-
-
-def clean_date(val) -> str:
-    if val is None or val == "":
-        return ""
-    if isinstance(val, datetime):
-        return val.date().isoformat()
-    if isinstance(val, date):
-        return val.isoformat()
-    s = str(val).strip()
-    for fmt in ("%Y-%m-%d", "%d %b %Y", "%d-%b-%Y", "%d/%m/%Y", "%m/%d/%Y"):
-        try:
-            return datetime.strptime(s, fmt).date().isoformat()
-        except ValueError:
-            pass
-    return s
 
 
 def clean_pct(val, status: str) -> int:
@@ -96,7 +83,6 @@ def get_col(row: tuple, hmap: dict[str, int], *names: str):
 def import_workbook(xlsx_path: Path, dry_run: bool = False) -> tuple[int, int, int]:
     wb = load_workbook(xlsx_path, data_only=True)
     now_iso = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    today_iso = date.today().isoformat()
 
     # 1. Tasks
     tasks_path = ROOT / "data" / "tasks.json"
@@ -108,23 +94,18 @@ def import_workbook(xlsx_path: Path, dry_run: bool = False) -> tuple[int, int, i
     if "Tasks" in wb.sheetnames:
         ws = wb["Tasks"]
         hmap = header_map(ws)
-        seen_ids: set[str] = set()
         updated_tasks: list[dict] = []
 
         for row in ws.iter_rows(min_row=2, values_only=True):
             tid = clean_str(get_col(row, hmap, "ID"))
             if not tid:
                 continue
-            seen_ids.add(tid)
             prev = dict(by_id.get(tid, {}))
             status = clean_str(get_col(row, hmap, "Status")) or prev.get("status") or "Not started"
             if status not in VALID_STATUSES:
                 status = prev.get("status") or "Not started"
 
             pct = clean_pct(get_col(row, hmap, "% complete"), status)
-            actual_end = clean_date(get_col(row, hmap, "Actual end"))
-            if status == "Done" and not actual_end:
-                actual_end = prev.get("actual_end") or today_iso
 
             candidate = {
                 "id": tid,
@@ -134,20 +115,16 @@ def import_workbook(xlsx_path: Path, dry_run: bool = False) -> tuple[int, int, i
                 "owner": clean_str(get_col(row, hmap, "Owner")),
                 "reviewer": clean_str(get_col(row, hmap, "Reviewer")),
                 "points": clean_points(get_col(row, hmap, "Points")),
-                "start": clean_date(get_col(row, hmap, "Planned start", "Start")),
-                "end": clean_date(get_col(row, hmap, "Planned end", "End")),
                 "status": status,
                 "pct": pct,
                 "depends": clean_str(get_col(row, hmap, "Depends on", "Depends")),
                 "deliverable": clean_str(get_col(row, hmap, "Deliverable")),
                 "notes": clean_str(get_col(row, hmap, "Notes")),
             }
-            if actual_end:
-                candidate["actual_end"] = actual_end
 
             # Compare core fields with previous entry
-            core_keys = ("stage", "task", "repo", "owner", "reviewer", "points", "start", "end",
-                         "status", "pct", "actual_end", "depends", "deliverable", "notes")
+            core_keys = ("stage", "task", "repo", "owner", "reviewer", "points",
+                         "status", "pct", "depends", "deliverable", "notes")
             changed = tid not in by_id or any(candidate.get(k, "") != prev.get(k, "") for k in core_keys)
 
             if tid in by_id:
@@ -180,14 +157,9 @@ def import_workbook(xlsx_path: Path, dry_run: bool = False) -> tuple[int, int, i
                 continue
             st = by_stage[sid]
             gate_status = clean_str(get_col(row, hmap, "Gate status")) or "Open"
-            signoff = clean_date(get_col(row, hmap, "Sign-off date"))
-            if st.get("gate_status", "Open") != gate_status or st.get("signoff_date", "") != signoff:
+            if st.get("gate_status", "Open") != gate_status:
                 stage_changes += 1
                 st["gate_status"] = gate_status
-                if signoff:
-                    st["signoff_date"] = signoff
-                else:
-                    st.pop("signoff_date", None)
         if stage_changes and not dry_run:
             stages_path.write_text(json.dumps(stages_data, indent=1) + "\n", encoding="utf-8")
 
@@ -205,14 +177,12 @@ def import_workbook(xlsx_path: Path, dry_run: bool = False) -> tuple[int, int, i
                 continue
             rk = by_risk[rid]
             new_owner = clean_str(get_col(row, hmap, "Owner")) or rk.get("owner", "")
-            new_needed = clean_date(get_col(row, hmap, "Needed by")) or None
             new_status = clean_str(get_col(row, hmap, "Status")) or rk.get("status", "Open")
             new_notes = clean_str(get_col(row, hmap, "Notes"))
-            if (rk.get("owner", "") != new_owner or rk.get("needed_by") != new_needed
+            if (rk.get("owner", "") != new_owner
                     or rk.get("status", "Open") != new_status or rk.get("notes", "") != new_notes):
                 risk_changes += 1
                 rk["owner"] = new_owner
-                rk["needed_by"] = new_needed
                 rk["status"] = new_status
                 rk["notes"] = new_notes
         if risk_changes and not dry_run:

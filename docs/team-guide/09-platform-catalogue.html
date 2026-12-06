@@ -34,11 +34,11 @@
 <main>
   <div class="crumb">How CIP works</div>
   <h1>Sixteen MCP servers cover the whole clinical-intelligence platform</h1>
-  <p class="lede">v0.1 builds only <b>s02 literature</b> (PubMed). The rest arrive in waves, on the same shared library and envelope. Use this page to see what each server is for, which sources it wraps and which tools it will expose.</p>
+  <p class="lede">The complete POC covers all sixteen servers with <b>2–3 real tools each</b>, on the same shared library and envelope. <b>s02 literature</b> (PubMed) comes first; the rest follow by stage. Use this page to see what each server is for, which sources it wraps and which tools it will expose.</p>
   <div class="stats" id="stats" style="margin-top:22px"></div>
 
   <section>
-    <h2>When each server arrives</h2>
+    <h2>Where each server lands</h2>
     <div class="tl" id="tl"></div>
   </section>
 
@@ -79,13 +79,13 @@
 const esc = CIP.esc, C = window.CIP_CATALOGUE, hid = id => id.replace(/_/g,'-');
 const n = v => (v && /^\d+$/.test(v)) ? +v : 0;
 const tiers = s => ['T1','T2','T3','T4','X'].map(k => n(s.tiers && s.tiers[k]));
-const ARR = {s02:'v0.1 (Stages 0–4)',s01:'Stage 5',s08:'Stage 5',s04:'Stage 6'};
-const when = s => ARR[s.id.slice(0,3)] || 'After May 2027 · wave ' + s.wave;
+const ARR = {s02:'S2–S4 · PubMed slice',s01:'Stage 5',s08:'Stage 5'};
+const when = s => ARR[s.id.slice(0,3)] || 'S6 · complete POC';
 const tot = C.reduce((a,s) => { tiers(s).forEach((v,i) => a[i] += v); return a; }, [0,0,0,0,0]);
 const tools = C.reduce((a,s) => a + s.tools.length, 0);
-document.getElementById('stats').innerHTML = `<div><b>16</b><span>MCP servers</span></div><div><b>${tot.reduce((a,b)=>a+b,0)}</b><span>public sources catalogued</span></div><div><b>${tot[0]}</b><span>T1 open, build now</span></div><div><b>${tools}</b><span>atomic tools planned</span></div><div><b>1</b><span>server in v0.1 (s02)</span></div>`;
+document.getElementById('stats').innerHTML = `<div><b>16</b><span>MCP servers</span></div><div><b>${tot.reduce((a,b)=>a+b,0)}</b><span>public sources catalogued</span></div><div><b>${tot[0]}</b><span>T1 open, build now</span></div><div><b>${tools}</b><span>atomic tools planned</span></div><div><b>16</b><span>servers in the POC</span></div>`;
 
-const buckets = [['v0.1 · Stages 0–4',['s02']],['Stage 5',['s01','s08']],['Stage 6',['s04']],['After May 2027',C.map(s=>s.id.slice(0,3)).filter(x=>!['s02','s01','s08','s04'].includes(x))]];
+const buckets = [['S2–S4 · PubMed slice',['s02']],['S5 · three servers',['s01','s08']],['S6 · complete POC',C.map(s=>s.id.slice(0,3)).filter(x=>x!=='s02'&&x!=='s01'&&x!=='s08')]];
 document.getElementById('tl').innerHTML = buckets.map(([t,ids]) => `<div><b>${t}</b><div class="srv2">${ids.map(i => { const s = C.find(x => x.id.startsWith(i)); return `<a href="#${hid(s.id)}" class="${i==='s02'?'now':''}" title="${esc(s.domain)}">${i}</a>`; }).join('')}</div></div>`).join('');
 
 const col = ['var(--ok)','var(--info)','var(--warn)','var(--bad)','var(--ink3)'];

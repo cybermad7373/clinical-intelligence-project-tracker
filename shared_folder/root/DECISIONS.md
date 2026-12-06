@@ -6,7 +6,7 @@ When a decision changes, add a new row; never rewrite history.
 
 Statuses: `Accepted`, `Superseded`, `Proposed`, `Open`.
 
-## Operating decisions added 2026-12-04
+## Operating decisions
 
 | ID | Date | Decision | Status | Rationale |
 |---|---|---|---|---|
@@ -17,7 +17,10 @@ Statuses: `Accepted`, `Superseded`, `Proposed`, `Open`.
 | A5 | 2026-12-04 | D14 is narrowed: product and architecture docs stay in root `docs/`; repositories may contain only operating files (`README`, `AGENTS`, `CLAUDE`, `DEVELOPMENT`, `PROGRESS`, `DECISIONS`, `HANDOFF`, GitHub templates) | Accepted | Agents need local instructions without creating a second docs tree |
 | A6 | 2026-12-04 | The frontend keeps Tailwind CSS, React Router and lucide-react from its scaffold, in addition to the documented TanStack Query, Zustand and Radix stack | Accepted | Working scaffold; revisit only if it conflicts with the design-system requirements |
 | A7 | 2026-12-04 | The backend skeleton merged with empty files is treated as structure only, not as implemented functionality | Accepted | Prevents agents from assuming working code; BE-0.1 completes it |
-| A8 | 2026-12-04 | The tracker uses `main` for these files; the three code repositories use `dev` | Accepted | The tracker site, workflows and generated dashboard are built from `main` |
+| A8 | 2026-12-04 | The tracker uses `main` for these files; the three code repositories use `dev` | Superseded by A9 | The tracker site, workflows and generated dashboard are built from `main` |
+| A9 | 2026-12-06 | The tracker integrates on `dev`; `main` is publish-only for GitHub Pages. Direct `dev` pushes only when the stage lead explicitly asks; never direct to `main` | Accepted | Keeps generated churn off the published branch |
+| A10 | 2026-12-06 | The tracker has no planned start/end, actual-end, due or needed-by dates. Progress is the points-weighted overall percentage only | Accepted | Removes schedule noise; status is the single measure |
+| A11 | 2026-12-06 | S6 is the complete POC add-on: all 16 servers with 2-3 real tools each, a manifest, a seeded backend path, a UI surface and a side-by-side test | Accepted | A demonstrable POC beats a broad but shallow catalogue |
 
 ## Inherited platform decisions (do not reopen without new information)
 
@@ -52,18 +55,19 @@ Source: `docs/07-decisions-and-open-questions.md`.
 
 Source: `docs/07-decisions-and-open-questions.md`.
 
-| ID | Question | Owner | Needed by | Status |
-|---|---|---|---|---|
-| Q1 | Buy WHO ICTRP weekly files? | Sponsor | End of Wave 0 | Open |
-| Q2 | Apply for SNOMED CT via India NRC and which other countries? | Data governance | Wave 0 | Open |
-| Q3 | Buy MedDRA for the safety package? | PV lead | Before Wave 4 | Open |
-| Q4 | Apply for NICE syndication? | Sponsor + legal | Before Wave 4 | Open |
-| Q5 | Which deployment model first, SaaS or VPC? | IT / CISO | Wave 0 | Open |
-| Q6 | Pilot customer and its CTMS/EDC/eTMF vendors? | Product | Before Wave 5 | Open |
-| Q7 | Shared mailbox for API registrations and User-Agent contact | Programme manager | Week 1 | Open; blocks MCP-0.1 |
-| Q8 | Accept Cloudflare Pages + Render Free instead of Vercel? | Programme manager | Week 1 | Open |
-| Q9 | InfoSec approval for vendors and allowed data classes | IT / CISO | Before Wave 2 | Open |
-| Q10 | LLM route and pinned model | Architecture lead | Week 2 / 2027-01-15 | Open; blocks S3 |
+| ID | Question | Owner | Status |
+|---|---|---|---|
+| Q1 | Buy WHO ICTRP weekly files? | Sponsor | Open |
+| Q2 | Apply for SNOMED CT via India NRC and which other countries? | Data governance | Open |
+| Q3 | Buy MedDRA for the safety package? | PV lead | Open |
+| Q4 | Apply for NICE syndication? | Sponsor + legal | Open |
+| Q5 | Which deployment model first, SaaS or VPC? | IT / CISO | Open |
+| Q6 | Pilot customer and its CTMS/EDC/eTMF vendors? | Product | Open |
+| Q7 | Shared mailbox for API registrations and User-Agent contact | Programme manager | Open; blocks MCP-0.1 |
+| Q8 | Accept Cloudflare Pages + Render Free instead of Vercel? | Programme manager | Open |
+| Q9 | InfoSec approval for vendors and allowed data classes | IT / CISO | Open |
+| Q10 | LLM route and pinned model | Architecture lead | Open; blocks S3 |
+| Q11 | Second pod / additional headcount for the POC | Stage lead | Open |
 
 ## Local decision logs
 
@@ -76,5 +80,5 @@ Repository-specific decisions live in each repository's `DECISIONS.md`:
 ```markdown
 | ID | Date | Decision | Status | Rationale |
 |---|---|---|---|---|
-| A9 | YYYY-MM-DD | What was decided | Accepted / Proposed / Superseded | Why, and what it replaces |
+| A12 | YYYY-MM-DD | What was decided | Accepted / Proposed / Superseded | Why, and what it replaces |
 ```

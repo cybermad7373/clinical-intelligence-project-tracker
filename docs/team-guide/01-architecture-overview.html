@@ -131,7 +131,7 @@ const N = {
   be_mcp:{x:575,y:180,w:130,h:84,t:'MCP client',s:['manifests','JSON Schema check'],
     d:{who:'Dharshini · backend contributor',does:['Discovers servers and tools from manifest.yaml','Validates arguments before any network call','Transport switch: inproc (P0) or HTTP (P1)'],never:['Pass unvalidated arguments to a tool'],where:'mcp/'}},
   be_llm:{x:435,y:404,w:130,h:64,t:'LLM adapter',s:['one provider','pinned model'],
-    d:{who:'Gopikasri · backend owner',does:['LLMProvider interface + one adapter','Model version pinned; chosen under decision Q10 (needed by 15 Jan 2027)'],never:['Receive tools that reach the internet itself'],where:'llm/'}},
+    d:{who:'Gopikasri · backend owner',does:['LLMProvider interface + one adapter','Model version pinned; chosen under open decision Q10'],never:['Receive tools that reach the internet itself'],where:'llm/'}},
   be_audit:{x:575,y:298,w:130,h:72,t:'Audit log',s:['tool_execution','append-only'],
     d:{who:'Dharshini · backend contributor',does:['One row per tool call: tool, args hash, source, latency, status','Append-only in Supabase cip-app'],never:['Be edited or deleted by application code'],where:'audit/'}},
   s02:{x:765,y:110,w:160,h:128,t:'s02 literature',s:['search_pubmed','get_publication','get_fulltext','convert_ids · iCite'],

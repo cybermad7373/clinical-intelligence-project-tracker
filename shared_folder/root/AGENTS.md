@@ -8,7 +8,7 @@
 > conventions. If the two conflict, stop and surface the conflict; do not pick a
 > side silently.
 
-Last updated: 2026-12-04
+Last updated: 2026-12-06
 
 ## 1. What this workspace is
 
@@ -31,7 +31,7 @@ the free-only profile. Do not build breadth before this path works.
 | 3 | `<repo>/PROGRESS.md` | Where the repo actually is today |
 | 4 | `<repo>/HANDOFF.md` | What the next session must do, gotchas |
 | 5 | `<repo>/DEVELOPMENT.md` | Install, run, test, troubleshoot |
-| 6 | `clinical-intelligence-project-tracker/data/tasks.json` | Task IDs, owners, dates, status (source of truth) |
+| 6 | `clinical-intelligence-project-tracker/data/tasks.json` | Task IDs, owners, points, status (source of truth) |
 | 7 | `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/TRD.md`, `docs/BRD.md` | Requirements, target design, contracts |
 | 8 | `DECISIONS.md` | Why the platform is built this way; open questions |
 | 9 | `clinical-intelligence-project-tracker/docs/` | Source catalogue, feasibility, build plan, runbook, team guide |
@@ -50,7 +50,7 @@ governs the area you touch.
 | `clinical-intelligence-frontend/` | Experience only: UX, rendering, local UI state | Ruthravarshan | Gopikasri | `dev` | React 18 + TS + Vite scaffold, CI, wireframe pages with sample data; FE-1.2 health widget on an unmerged branch |
 | `clinical-intelligence-backend/` | Identity, policy, orchestration, LLM, RAG, calculators, audit, data | Gopikasri | Dharshini | `dev` | Directory skeleton merged; source files are empty placeholders |
 | `clinical-intelligence-mcp/` | Source integration: 16 domain MCP servers | Dharshini | Gopikasri | `dev` | Structure merge with placeholder files; MCP-0.2 completes the scaffold |
-| `clinical-intelligence-project-tracker/` | Plan, tasks, docs, team guide, shared setup files | Shared | Stage lead | `main` | Active; tracker site, Excel, wiki and docs |
+| `clinical-intelligence-project-tracker/` | Plan, tasks, docs, team guide, shared setup files | Shared | Stage lead | `dev` -> `main` | Active; 96 tasks / 366 points; `dev` integrates, `main` publishes Pages |
 | `docs/` | Canonical product, architecture and delivery documentation | Shared | - | not a repo | Complete baseline |
 
 Stack summary:
@@ -92,7 +92,7 @@ Stack summary:
 | Screen, component, styling, client validation, SSE rendering | `clinical-intelligence-frontend` | Add credentials, auth decisions or upstream API calls |
 | REST/SSE endpoint, authn/z, tenancy, policy, orchestration, guardrails, LLM adapter, RAG, audit, calculators | `clinical-intelligence-backend` | Render UI or call clinical sources directly |
 | Source adapter, tool schema, pagination, rate limit, cache, provenance, manifest | `clinical-intelligence-mcp` | Add LLM calls, prompt access, tenant state or raw HTTP passthrough tools |
-| Task, owner, date, status, risk, decision register | `clinical-intelligence-project-tracker` | Hand-edit generated `README.md`, `wiki/` or the Excel export |
+| Task, owner, points, status, risk, decision register | `clinical-intelligence-project-tracker` | Hand-edit generated `README.md`, `wiki/` or the Excel export |
 | Requirements, architecture, source catalogue, runbooks, team guide | `docs/` or `clinical-intelligence-project-tracker/docs/` | Put design docs inside a code repository |
 | Cross-repo model (`TenantContext`, `Plan`, `Citation`, `Provenance`, ...) | `cip-contracts` when published; until then the mirrored files below | Fork a model into one repo without updating the mirror |
 
@@ -139,10 +139,10 @@ backwards compatible or feature-flagged.
 6. Open a PR into `dev` titled `<TASK-ID>: <summary>`. Describe what changed,
    why, how to test, contract impact and screenshots for UI changes.
 7. One approval from the owner or designated reviewer; green CI; no direct pushes
-   to `dev` or `main` for code. During S0 the owner may fast-track markdown-only
-   setup files; if the live ruleset blocks a direct push, open a short PR
-   (decision A3 in `DECISIONS.md`).
-8. Update the tracker: status, actual end date, PR link. Update `PROGRESS.md`
+   to `main`. Direct pushes to `dev` only when the stage lead explicitly asks.
+   During S0 the owner may fast-track markdown-only setup files; if the live
+   ruleset blocks a direct push, open a short PR (decision A3 in `DECISIONS.md`).
+8. Update the tracker: status, points/percentage, PR link. Update `PROGRESS.md`
    and leave `HANDOFF.md` accurate.
 9. Commit messages: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`,
    `ci:`. Never commit secrets or generated junk. Only commit when asked.
@@ -154,7 +154,7 @@ backwards compatible or feature-flagged.
 | Frontend | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` |
 | Backend | `ruff check .`, `mypy app`, `pytest` (available after BE-0.1 adds the tooling) |
 | MCP | `ruff check .`, `mypy shared servers`, `pytest`, targeted `probe_endpoints.py` (available after MCP-0.2/0.3) |
-| Tracker | valid JSON, `python scripts/build_xlsx.py`, `python scripts/build_docs.py` |
+| Tracker | valid JSON, `python scripts/build_xlsx.py`, `python scripts/build_docs.py`, `python scripts/build_team_guide_plan.py` |
 | Cross-cutting | contract diff, negative authorisation matrix, AI evaluation gates when prompts, models, retrievers or tool schemas change |
 
 If a check cannot run because the scaffold is missing, say so in the PR. Do not
@@ -176,6 +176,9 @@ claim green.
   auto-execute.
 - If source terms forbid caching, scraping or commercial use, stop. Tier X means
   link-out only. No captcha bypass, no robots.txt violation.
+- The tracker carries no planned start/end, actual-end, due or needed-by dates.
+  Progress is the points-weighted overall percentage only. Do not add date
+  columns, Gantt views, countdowns or overdue flags.
 
 ## 10. Security and secrets
 
@@ -199,6 +202,7 @@ claim green.
 - Never hand-edit generated output:
   - tracker `README.md` and `wiki/*.md` (run `scripts/build_docs.py`);
   - `exports/CIP_Project_Tracker.xlsx` (run `scripts/build_xlsx.py`);
+  - `docs/team-guide/data/plan.js` (run `scripts/build_team_guide_plan.py`);
   - MCP `docs/03-*`, `docs/04-*`, `docs/servers/README.md`, `SOURCES` blocks and
     the `SUMMARY` block (run `scripts/build_docs.py` when it lands).
 - Update the docs in the same PR as the behaviour. A stale doc is a defect.
@@ -251,15 +255,16 @@ End:
 4. Update the tracker status and PR link.
 5. Never leave the working tree with unexplained changes.
 
-## 15. Current focus (S0, 2026-12-01 to 2026-12-12)
+## 15. Current focus (S0 foundations)
 
+The plan is 96 tasks / 366 points; S6 is the complete 16-server POC add-on.
 See `PROGRESS.md` for the live board. The critical path is:
 
 1. Scaffold the MCP repository and registry (MCP-0.2) - blocks the PubMed slice.
 2. Fill the backend skeleton and make `/docs` and `/health` run (BE-0.1).
 3. Register the NCBI key and record PubMed fixtures (MCP-0.1, MCP-0.4).
 4. Add CI and branch protection (BE-0.2, MCP-0.3, OPS-0.1).
-5. Keep the frontend CI green and wire the first real API call (FE-0.3).
+5. Keep the frontend CI green and start the first real API call (FE-1.x).
 
 ## 16. Quick links
 

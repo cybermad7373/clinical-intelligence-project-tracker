@@ -6,7 +6,6 @@
    "item": "Shared team mailbox for API registrations and User-Agent contact",
    "blocks": "MCP-0.1",
    "owner": "Programme manager",
-   "needed_by": "2026-12-05",
    "status": "Open",
    "notes": ""
   },
@@ -16,7 +15,6 @@
    "item": "Sign-off on Cloudflare Pages + Render Free instead of Vercel",
    "blocks": "FE-4.1, BE-4.1",
    "owner": "Programme manager",
-   "needed_by": "2026-12-12",
    "status": "Open",
    "notes": ""
   },
@@ -26,7 +24,6 @@
    "item": "LLM route and pinned model (free Gemini tier is public-data-only)",
    "blocks": "BE-3.1, BE-3.2, all of S3",
    "owner": "Architecture lead",
-   "needed_by": "2027-01-15",
    "status": "Open",
    "notes": ""
   },
@@ -36,7 +33,6 @@
    "item": "InfoSec approval of cloud vendors and allowed data classes",
    "blocks": "BE-4.3; any non-public data",
    "owner": "IT / CISO",
-   "needed_by": "2027-02-05",
    "status": "Open",
    "notes": ""
   },
@@ -46,17 +42,15 @@
    "item": "Identity provider for OIDC login",
    "blocks": "FE-6.1, BE-6.3",
    "owner": "IT",
-   "needed_by": "2027-03-15",
    "status": "Open",
    "notes": ""
   },
   {
    "id": "R1",
    "type": "Risk",
-   "item": "Freshers underestimate tasks; stages slip (mitigation: weekly re-plan, cut scope not quality)",
+   "item": "Freshers underestimate tasks; work slips (mitigation: weekly re-plan, cut scope not quality)",
    "blocks": "All stages",
    "owner": "Gopikasri + Dharshini",
-   "needed_by": null,
    "status": "Open",
    "notes": ""
   },
@@ -66,7 +60,6 @@
    "item": "Frontend waits for endpoints (mitigation: MSW mock API, FE-2.3)",
    "blocks": "FE-2.x, FE-3.x",
    "owner": "Ruthravarshan",
-   "needed_by": null,
    "status": "Open",
    "notes": ""
   },
@@ -76,7 +69,6 @@
    "item": "Corporate proxy blocks PubMed / Postgres ports (mitigation: CA bundle; run jobs in GitHub Actions)",
    "blocks": "S0-S2",
    "owner": "Dharshini",
-   "needed_by": null,
    "status": "Open",
    "notes": ""
   },
@@ -86,7 +78,6 @@
    "item": "NCBI rate limit 429 (mitigation: API key, rate limiter, cache)",
    "blocks": "MCP-2.x",
    "owner": "Gopikasri",
-   "needed_by": null,
    "status": "Open",
    "notes": ""
   },
@@ -96,7 +87,6 @@
    "item": "LLM invents citations (mitigation: citation lock BE-3.4 + golden eval MCP-4.1)",
    "blocks": "S3-S4",
    "owner": "Dharshini",
-   "needed_by": null,
    "status": "Open",
    "notes": ""
   },
@@ -106,7 +96,42 @@
    "item": "One person away for a week (mitigation: cross-repo work, PR test notes)",
    "blocks": "Any",
    "owner": "All",
-   "needed_by": null,
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R7",
+   "type": "Risk",
+   "item": "POC breadth is underestimated across 16 servers (mitigation: 2-3 tools per server, WIP=1, explicit POC cut line)",
+   "blocks": "S6, all POC servers",
+   "owner": "Gopikasri + Dharshini",
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R8",
+   "type": "Risk",
+   "item": "Source quotas, keys or terms block POC tools (mitigation: fixtures/synthetic fallback, Tier X link-out, key register)",
+   "blocks": "MCP-6.x",
+   "owner": "Gopikasri",
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R9",
+   "type": "Risk",
+   "item": "s16 write actions execute unintentionally (mitigation: one-time payload-hash token, simulated adapters, audit, no auto-execute)",
+   "blocks": "MCP-6.15, BE-6.7",
+   "owner": "Dharshini",
+   "status": "Open",
+   "notes": ""
+  },
+  {
+   "id": "R10",
+   "type": "Risk",
+   "item": "Scope drifts from POC to production (mitigation: full tool catalogues, licensed sources and certification remain out of POC scope)",
+   "blocks": "S6",
+   "owner": "Stage lead",
    "status": "Open",
    "notes": ""
   }

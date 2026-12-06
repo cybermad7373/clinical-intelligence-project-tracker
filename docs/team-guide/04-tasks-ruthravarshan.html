@@ -56,7 +56,6 @@
 const esc = CIP.esc, me = document.body.dataset.person, T = window.CIP_TASKS, S = window.CIP_STAGES;
 const mine = T.filter(t => t.owner === me), byId = Object.fromEntries(T.map(t => [t.id, t]));
 const sum = a => a.reduce((s,t) => s + t.points, 0);
-const fmt = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short'});
 const repos = [...new Set(mine.map(t => t.repo))];
 document.getElementById('stats').innerHTML = `<div><b>${mine.length}</b><span>tasks</span></div><div><b>${sum(mine)}</b><span>effort points of ${sum(T)}</span></div>` + repos.map(r => `<div><b>${sum(mine.filter(t => t.repo === r))}</b><span>points in ${r}</span></div>`).join('') + `<div><b>${mine.filter(t=>t.reviewer).length ? T.filter(t => t.reviewer === me).length : 0}</b><span>PRs you review</span></div>`;
 const max = Math.max(...S.map(s => sum(mine.filter(t => t.stage === s.id))));
@@ -75,7 +74,7 @@ function render(){
   document.getElementById('list').innerHTML = S.filter(s => stage === 'all' || s.id === stage).map(s => {
     const ts = mine.filter(t => t.stage === s.id && (!q || (t.id + t.task + t.deliverable).toLowerCase().includes(q)));
     if (!ts.length) return '';
-    return `<div class="stg"><h3>${esc(s.id)} · ${esc(s.name)} <small>${fmt(s.start)} – ${fmt(s.end)} · ${sum(ts)} pts</small></h3><p class="small muted" style="margin:4px 0 10px">Exit gate: ${esc(s.gate)}</p>` +
+    return `<div class="stg"><h3>${esc(s.id)} · ${esc(s.name)} <small>${sum(ts)} pts</small></h3><p class="small muted" style="margin:4px 0 10px">Exit gate: ${esc(s.gate)}</p>` +
       ts.map(t => `<div class="tk"><span class="id">${esc(t.id)}</span><span class="ti">${esc(t.task)}</span><span class="pt">${t.points} pts · ${esc(t.repo)}</span><span class="dl">Deliverable: ${esc(t.deliverable || '—')}${t.depends ? ' · depends on <code>' + esc(t.depends) + '</code>' : ''} · reviewer ${esc(t.reviewer)}</span></div>`).join('') + `</div>`;
   }).join('') || '<p class="muted">No tasks match.</p>';
 }

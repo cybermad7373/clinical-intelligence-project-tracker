@@ -6,16 +6,17 @@ This repository maintains **one canonical dataset** (`data/tasks.json`, `data/st
 
 ## 1. Editing via Excel (`exports/CIP_Project_Tracker.xlsx`)
 
-1. Run `git pull origin main` **before** opening the workbook (Excel files are binary — pulling first prevents merge conflicts).
+1. Run `git pull origin dev` **before** opening the workbook (Excel files are binary — pulling first prevents merge conflicts).
 2. Open `exports/CIP_Project_Tracker.xlsx` and edit only the **yellow cells**:
-   - **Tasks tab:** `Owner`, `Reviewer`, `Planned start`, `Planned end`, `Status`, `% complete`, `Actual end`, `Depends on`, `Deliverable`, `Notes` (or add a new row with a unique `ID` + `Stage`).
-   - **Stages tab:** `Gate status`, `Sign-off date`.
+   - **Tasks tab:** `Owner`, `Reviewer`, `Status`, `% complete`, `Depends on`, `Deliverable`, `Notes` (or add a new row with a unique `ID` + `Stage`).
+   - **Stages tab:** `Gate status`.
    - **Risks & Decisions tab:** `Status`, `Notes`.
-3. Save and close Excel, then commit and push `exports/CIP_Project_Tracker.xlsx` to `main`.
+3. Save and close Excel, then commit and push `exports/CIP_Project_Tracker.xlsx` to `dev`.
 4. GitHub Actions (`sync-tracker.yml`) detects that `.xlsx` changed and automatically:
    - Runs `python scripts/import_xlsx.py` → updates `data/*.json`
    - Runs `python scripts/build_xlsx.py` (with LibreOffice recalculation) → refreshes Dashboard formulas
    - Runs `python scripts/build_docs.py` → updates `README.md` dashboard & `wiki/*.md`
+   - Runs `python scripts/build_team_guide_plan.py` → updates `docs/team-guide/data/plan.js`
    - Commits the synced updates with `[skip ci]` (preventing infinite loops).
 
 ---
@@ -25,8 +26,8 @@ This repository maintains **one canonical dataset** (`data/tasks.json`, `data/st
 1. Open [https://cybermad7373.github.io/clinical-intelligence-project-tracker/](https://cybermad7373.github.io/clinical-intelligence-project-tracker/).
 2. Click **GitHub Sync** in the top navigation bar and paste a fine-grained GitHub PAT with `Contents: Read and write` permission on `cybermad7373/clinical-intelligence-project-tracker`. The token is stored **only in your browser's `localStorage`**.
 3. Drag cards on the **Board**, update percentages/owners/comments in the task drawer, or update stage gates/risks on **Stages & Risks**.
-4. Click **Sync to GitHub** (or enable auto-commit) to push `data/*.json` directly to `main`.
-5. GitHub Actions immediately rebuilds `exports/CIP_Project_Tracker.xlsx`, `README.md`, and `wiki/`.
+4. Click **Sync to GitHub** (or enable auto-commit) to push `data/*.json` directly to `dev`.
+5. GitHub Actions immediately rebuilds `exports/CIP_Project_Tracker.xlsx`, `README.md`, `wiki/` and `plan.js`.
 
 ---
 

@@ -1,30 +1,35 @@
 # HANDOFF.md - clinical-intelligence-project-tracker
 
-Last updated: 2026-12-04
+Last updated: 2026-12-06
 Owner: shared / stage lead
-Next session: update task statuses, then rebuild the workbook, README and wiki
+Branch: `dev` (integration); `main` publishes GitHub Pages
+Next session: verify the no-date migration in generated views, then continue the
+critical path
 
 ## Where we are
 
-- The tracker is live on GitHub Pages and is the task source of truth.
-- 68 tasks, 216 points, 0 Done in the tracker.
-- The frontend and backend scaffolds have merged, but the tracker still shows
-  their S0 tasks as Not started. The dashboard understates progress.
-- Root-level agent setup files are in `shared_folder/root/`; the per-repository
-  files are already on their branches.
-- Generated files (`README.md`, `wiki/`, Excel) are unchanged because
-  `data/*.json` was not edited.
+- The tracker now integrates on `dev`; `main` is the published branch. A `dev`
+  push does not update the live site.
+- The plan is 96 tasks / 366 points. Two tasks are Done; overall is 3.7%.
+- Planned, actual and due dates are removed from tasks, stages, risks and views.
+  Status is overall points-weighted % only.
+- S6 is "Complete POC add-on" with 37 tasks / 191 points. The full 16-server POC
+  backlog is pre-loaded (28 new tasks / 150 points).
+- Status corrections applied: FE-0.1 and FE-0.3 Done; FE-0.2, FE-1.1, FE-1.2,
+  BE-0.1, MCP-0.2 and OPS-0.1 In progress.
+- Root-level agent setup files are in `shared_folder/root/`; keep the copies in
+  sync with the repo rules.
 
 ## What to do next
 
-1. Update the S0 statuses to match merged code:
-   FE-0.1, FE-0.2, FE-0.3, and the backend structure task.
-2. Set actual end dates and add PR links in `data/comments.json`.
-3. Run `python scripts/build_xlsx.py` and `python scripts/build_docs.py`.
-4. Commit the data, workbook, README and wiki changes together.
-5. Confirm Q7 and Q10 owners and dates; they are on the critical path.
-6. OPS-0.1: confirm CODEOWNERS; the branch rulesets are already active on all
-   three code repositories.
+1. Run `python scripts/build_xlsx.py`, `python scripts/build_docs.py` and
+   `python scripts/build_team_guide_plan.py`.
+2. Verify no view renders a task due date, Gantt, countdown or overdue flag.
+3. Confirm the workbook, README, wiki and team-guide plan data match the JSON.
+4. Commit the data, rules, scripts, UI and generated files together on `dev`.
+5. Continue the critical path: MCP-0.2 and BE-0.1, then MCP-0.1/MCP-0.4 and
+   OPS-0.1.
+6. Confirm Q7 and Q10 owners; they block MCP registration and S3.
 
 ## Commands
 
@@ -35,6 +40,7 @@ git pull --ff-only
 python -m pip install openpyxl httpx
 python scripts/build_xlsx.py
 python scripts/build_docs.py
+python scripts/build_team_guide_plan.py
 git diff --stat
 ```
 
@@ -46,19 +52,23 @@ git diff --stat
 - The workbook dashboard needs LibreOffice recalculation for non-Excel viewers.
 - Do not put a real GitHub token in a shared terminal or a file.
 - `shared_folder/` is public; no secrets or personal data.
-- The tracker uses `main`; do not look for a `dev` branch.
+- The tracker uses `dev`; `main` is publish-only. Never push plan changes to
+  `main`.
+- Do not add date fields back. The UI, scripts and schema must stay date-free.
 
 ## Open questions
 
-| ID | Question | Owner | Needed by |
-|---|---|---|---|
-| Q7 | Shared contact email | Programme manager | Week 1 |
-| Q8 | Cloudflare Pages + Render Free | Programme manager | Week 1 |
-| Q9 | InfoSec approval and data classes | IT / CISO | Before Wave 2 |
-| Q10 | LLM route and model | Architecture lead | 2027-01-15 |
+| ID | Question | Owner |
+|---|---|---|
+| Q7 | Shared contact email | Programme manager |
+| Q8 | Cloudflare Pages + Render Free | Programme manager |
+| Q9 | InfoSec approval and data classes | IT / CISO |
+| Q10 | LLM route and model | Architecture lead |
+| Q11 | Second pod / additional headcount | Stage lead |
 
 ## Session log
 
 | Date | Session | Result |
 |---|---|---|
 | 2026-12-04 | Agent operating files | Added shared_folder root copies and tracker AGENTS/CLAUDE/DEVELOPMENT/PROGRESS/DECISIONS/HANDOFF; no data change |
+| 2026-12-06 | Complete POC plan migration | Removed all dates, repurposed S6, added 28 POC tasks (96/366), corrected S0 statuses, updated rules and risks |

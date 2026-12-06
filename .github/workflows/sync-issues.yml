@@ -2,7 +2,7 @@ name: Sync GitHub Issues
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths:
       - "data/tasks.json"
   issues:
@@ -40,9 +40,10 @@ jobs:
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc
           python scripts/build_xlsx.py
           python scripts/build_docs.py
+          python scripts/build_team_guide_plan.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tasks.json exports/CIP_Project_Tracker.xlsx README.md wiki/
+          git add data/tasks.json exports/CIP_Project_Tracker.xlsx README.md wiki/ docs/team-guide/data/plan.js
           if ! git diff --cached --quiet; then
             git commit -m "chore(issues): sync issue #${{ github.event.issue.number }} [skip ci]"
             git push

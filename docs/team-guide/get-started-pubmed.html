@@ -35,8 +35,8 @@
 <main>
   <div class="crumb">Start · PubMed v0.1</div>
   <h1>v0.1 does one thing well: search and ask PubMed, with every claim cited</h1>
-  <p class="lede">Everything the team needs to start building on 1 December: what is in scope, the five PubMed tools, the rules NCBI expects, setup commands, and each person’s first tasks. Other data sources come later on the same design; PubMed is how we learn it.</p>
-  <div class="meta"><span class="chip">Build window <b>1 Dec 2026 – 19 Feb 2027</b></span><span class="chip">Stages S0–S4</span><span class="chip">1 MCP server: <b>s02 literature</b></span><span class="chip">5 tools</span><span class="chip">$0 free stack</span></div>
+  <p class="lede">Everything the team needs to start the PubMed slice: what is in scope, the five PubMed tools, the rules NCBI expects, setup commands, and each person’s first tasks. Other data sources follow on the same design; PubMed is how we learn it.</p>
+  <div class="meta"><span class="chip">Stages <b>S0–S4</b></span><span class="chip">1 MCP server: <b>s02 literature</b></span><span class="chip">5 tools</span><span class="chip">$0 free stack</span><span class="chip">Complete POC extends to 16 servers</span></div>
 
   <section>
     <h2>The whole slice on one screen</h2>
@@ -122,18 +122,18 @@ git checkout temp/first
 pip install httpx pyyaml
 python scripts/probe_endpoints.py --server s02_literature</code></pre>
         <p class="small muted">Status 0 or 000 means the proxy blocked you, not that PubMed is down.</p></div></div>
-      <div><div><h3>Pick your first task in the tracker</h3><p class="small">Open the <a data-tracker target="_blank" rel="noopener">live tracker</a>, set your first S0 task to In progress, and open a branch named <code>feature/&lt;task-id&gt;-&lt;name&gt;</code>.</p></div></div>
+      <div><div><h3>Pick your first task in the tracker</h3><p class="small">Open the <a data-tracker target="_blank" rel="noopener">live tracker</a>, set your first S0 task to In progress, and open a branch named <code>feat/&lt;TASK-ID&gt;-&lt;slug&gt;</code>.</p></div></div>
     </div>
   </section>
 
   <section>
-    <h2>Your first four weeks</h2>
-    <p>Stage 0 (1–12 Dec) sets up the repos; Stage 1 (14–26 Dec) sends one request from the UI to a health tool and back.</p>
+    <h2>Your first stages</h2>
+    <p>Stage 0 sets up the repos; Stage 1 sends one request from the UI to a health tool and back. Progress is tracked by exit gates and points, not dates.</p>
     <div class="grid" id="first"></div>
   </section>
 
   <section>
-    <h2>v0.1 is done when the demo on 19 February passes these checks</h2>
+    <h2>v0.1 is done when these checks pass</h2>
     <ul class="checklist gate">
       <li><input type="checkbox" disabled><span>Literature search page works against the real backend (S2 gate)</span></li>
       <li><input type="checkbox" disabled><span>10 demo questions answered with resolvable <code>[ref:PMID]</code> citations; no uncited claims (S3 gate)</span></li>
