@@ -1,14 +1,14 @@
 # Stages & Exit Gates (`S0`–`S6`)
 
-> Generated `2026-12-06 10:20 UTC` from `data/stages.json` and `data/tasks.json`.
+> Generated `2026-12-09 04:51 UTC` from `data/stages.json` and `data/tasks.json`.
 
 | Stage | Name | Progress | Points | Tasks Done | Gate Status |
 | :---: | :--- | :---: | :---: | :---: | :---: |
 | **S0** | Foundations and onboarding | `████░░░░░░` 39% | 9.3 / 24 | 2 / 11 | Open |
-| **S1** | Contracts and walking skeleton | `██░░░░░░░░` 17% | 4.2 / 25 | 0 / 11 | Open |
-| **S2** | PubMed MCP server v1 | `░░░░░░░░░░` 0% | 0.0 / 30 | 0 / 9 | Open |
-| **S3** | AI assistant on PubMed | `░░░░░░░░░░` 0% | 0.0 / 30 | 0 / 9 | Open |
-| **S4** | MVP hardening and deploy (v0.1) | `░░░░░░░░░░` 0% | 0.0 / 21 | 0 / 9 | Open |
+| **S1** | Contracts and walking skeleton | `██░░░░░░░░` 24% | 6.0 / 25 | 2 / 11 | Open |
+| **S2** | PubMed MCP server v1 | `███░░░░░░░` 29% | 8.8 / 30 | 1 / 9 | Open |
+| **S3** | AI assistant on PubMed | `███░░░░░░░` 31% | 9.2 / 30 | 2 / 9 | Open |
+| **S4** | MVP hardening and deploy (v0.1) | `██░░░░░░░░` 20% | 4.2 / 21 | 0 / 9 | Open |
 | **S5** | Multiple MCP servers | `░░░░░░░░░░` 0% | 0.0 / 45 | 0 / 10 | Open |
 | **S6** | Complete POC add-on | `░░░░░░░░░░` 0% | 0.0 / 191 | 0 / 37 | Open |
 
@@ -38,12 +38,12 @@
 - **Goal:** A request travels Frontend -> Backend -> MCP (health tool) -> back, with the agreed contracts.
 - **Exit Gate:** Frontend shows Backend OK and s02 OK; cip-contracts v0.1 published; OpenAPI draft agreed by all 3.
 - **Gate Status:** `Open`
-- **Progress:** **17%** (4.2 / 25 pts · 0 / 11 tasks done)
+- **Progress:** **24%** (6.0 / 25 pts · 2 / 11 tasks done)
 
 | ID | Repo | Task | Owner | Reviewer | Pts | Status | % | Deliverable |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- | :---: | :--- |
-| `FE-1.1` | Frontend | App shell: layout, routing (Home, Search, Assistant, About), theme | Ruthravarshan | Gopikasri | 3 | 🔵 In progress | 60% | Navigable shell |
-| `FE-1.2` | Frontend | API client with VITE_API_BASE_URL; health call; 'Waking the server' state after 5 s | Ruthravarshan | Gopikasri | 3 | 🔵 In progress | 80% | Status widget on Home |
+| `FE-1.1` | Frontend | App shell: layout, routing (Home, Search, Assistant, About), theme | Ruthravarshan | Gopikasri | 3 | 🟢 Done | 100% | Navigable shell |
+| `FE-1.2` | Frontend | API client with VITE_API_BASE_URL; health call; 'Waking the server' state after 5 s | Ruthravarshan | Gopikasri | 3 | 🟢 Done | 100% | Status widget on Home |
 | `FE-1.3` | Frontend | Review and sign off OpenAPI draft with backend | Ruthravarshan | Gopikasri | 1 | ⚪ Not started | 0% | Signed-off contract |
 | `BE-1.1` | Backend | /api/v1/health and /api/v1/version; pydantic-settings config; CORS | Gopikasri | Dharshini | 2 | ⚪ Not started | 0% | Endpoints live locally |
 | `BE-1.2` | Backend | OpenAPI draft for literature search and chat endpoints | Gopikasri | Dharshini | 2 | ⚪ Not started | 0% | openapi.yaml shared |
@@ -59,13 +59,13 @@
 - **Goal:** Working PubMed tools (search, get record) callable from the UI without AI.
 - **Exit Gate:** search_pubmed and get_publication pass fixture and contract tests; Literature search page works against the real backend.
 - **Gate Status:** `Open`
-- **Progress:** **0%** (0.0 / 30 pts · 0 / 9 tasks done)
+- **Progress:** **29%** (8.8 / 30 pts · 1 / 9 tasks done)
 
 | ID | Repo | Task | Owner | Reviewer | Pts | Status | % | Deliverable |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- | :---: | :--- |
-| `FE-2.1` | Frontend | Literature search page: query, date range, publication type, result list, paging | Ruthravarshan | Gopikasri | 5 | ⚪ Not started | 0% | Search page on real API |
-| `FE-2.2` | Frontend | Publication detail drawer: abstract, authors, MeSH, PMID/DOI links, 'Not reported' | Ruthravarshan | Gopikasri | 3 | ⚪ Not started | 0% | Drawer component + tests |
-| `FE-2.3` | Frontend | Mock API (MSW) generated from OpenAPI so UI work is never blocked | Ruthravarshan | Gopikasri | 2 | ⚪ Not started | 0% | Mocks for all S2 endpoints |
+| `FE-2.1` | Frontend | Literature search page: query, date range, publication type, result list, paging | Ruthravarshan | Gopikasri | 5 | 🔵 In progress | 80% | Search page on real API |
+| `FE-2.2` | Frontend | Publication detail drawer: abstract, authors, MeSH, PMID/DOI links, 'Not reported' | Ruthravarshan | Gopikasri | 3 | 🟢 Done | 100% | Drawer component + tests |
+| `FE-2.3` | Frontend | Mock API (MSW) generated from OpenAPI so UI work is never blocked | Ruthravarshan | Gopikasri | 2 | 🔵 In progress | 90% | Mocks for all S2 endpoints |
 | `MCP-2.1` | MCP | Tool search_pubmed (esearch + esummary): filters, paging | Gopikasri | Dharshini | 5 | ⚪ Not started | 0% | Tool + fixture tests |
 | `MCP-2.2` | MCP | shared/rate_limit: token bucket from registry (3 req/s anon, 10 with key) | Gopikasri | Dharshini | 2 | ⚪ Not started | 0% | Unit tests green |
 | `BE-2.1` | Backend | POST /api/v1/tools/{server}/{tool}/run + GET /api/v1/explore/literature (no LLM) | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | Endpoints + tests |
@@ -78,13 +78,13 @@
 - **Goal:** User asks a question in plain English and gets a streamed, PMID-cited answer.
 - **Exit Gate:** 10 demo questions answered with resolvable [ref:PMID] citations; SSE stream renders in the UI; no uncited claims.
 - **Gate Status:** `Open`
-- **Progress:** **0%** (0.0 / 30 pts · 0 / 9 tasks done)
+- **Progress:** **31%** (9.2 / 30 pts · 2 / 9 tasks done)
 
 | ID | Repo | Task | Owner | Reviewer | Pts | Status | % | Deliverable |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- | :---: | :--- |
-| `FE-3.1` | Frontend | Assistant chat page; SSE client for stage, token, citation, done, error events | Ruthravarshan | Gopikasri | 5 | ⚪ Not started | 0% | Streaming chat UI |
-| `FE-3.2` | Frontend | Citation chips [ref:PMID] open the publication drawer; trace panel of tool calls | Ruthravarshan | Gopikasri | 3 | ⚪ Not started | 0% | Clickable citations |
-| `FE-3.3` | Frontend | Badges: AI synthesis, Source verbatim, Not reported; partial-source warning banner | Ruthravarshan | Gopikasri | 2 | ⚪ Not started | 0% | Badge components |
+| `FE-3.1` | Frontend | Assistant chat page; SSE client for stage, token, citation, done, error events | Ruthravarshan | Gopikasri | 5 | 🔵 In progress | 85% | Streaming chat UI |
+| `FE-3.2` | Frontend | Citation chips [ref:PMID] open the publication drawer; trace panel of tool calls | Ruthravarshan | Gopikasri | 3 | 🟢 Done | 100% | Clickable citations |
+| `FE-3.3` | Frontend | Badges: AI synthesis, Source verbatim, Not reported; partial-source warning banner | Ruthravarshan | Gopikasri | 2 | 🟢 Done | 100% | Badge components |
 | `BE-3.1` | Backend | LLMProvider interface + one provider adapter with pinned model (after Q10) | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | Adapter + tests with fake LLM |
 | `BE-3.2` | Backend | Planner v1: intent → single-MCP route; picks PubMed tool + args via structured output | Gopikasri | Dharshini | 4 | ⚪ Not started | 0% | Planner + 20 test prompts |
 | `MCP-3.1` | MCP | Tool get_fulltext (BioC PMC, open-access only) | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | Tool + fixture tests |
@@ -97,13 +97,13 @@
 - **Goal:** v0.1 PubMed slice deployed on the free stack and demoed to stakeholders.
 - **Exit Gate:** Frontend on Cloudflare Pages, backend on Render; golden eval set >= 80% PMID hit rate; E2E and a11y tests green; release notes.
 - **Gate Status:** `Open`
-- **Progress:** **0%** (0.0 / 21 pts · 0 / 9 tasks done)
+- **Progress:** **20%** (4.2 / 21 pts · 0 / 9 tasks done)
 
 | ID | Repo | Task | Owner | Reviewer | Pts | Status | % | Deliverable |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- | :---: | :--- |
-| `FE-4.1` | Frontend | Deploy to Cloudflare Pages; per-environment config | Ruthravarshan | Gopikasri | 2 | ⚪ Not started | 0% | Public staging URL |
-| `FE-4.2` | Frontend | Playwright E2E (search, chat) + axe accessibility checks | Ruthravarshan | Gopikasri | 3 | ⚪ Not started | 0% | Tests in CI |
-| `FE-4.3` | Frontend | Polish loading, empty and error states; write demo script | Ruthravarshan | Gopikasri | 2 | ⚪ Not started | 0% | Demo-ready UI |
+| `FE-4.1` | Frontend | Deploy to Cloudflare Pages; per-environment config | Ruthravarshan | Gopikasri | 2 | 🔵 In progress | 50% | Public staging URL |
+| `FE-4.2` | Frontend | Playwright E2E (search, chat) + axe accessibility checks | Ruthravarshan | Gopikasri | 3 | 🔵 In progress | 80% | Tests in CI |
+| `FE-4.3` | Frontend | Polish loading, empty and error states; write demo script | Ruthravarshan | Gopikasri | 2 | 🔵 In progress | 40% | Demo-ready UI |
 | `BE-4.1` | Backend | Harden Dockerfile; deploy backend to Render Free with MCP in-process | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | Live backend URL |
 | `MCP-4.1` | MCP | Golden eval set: 30 PubMed questions with expected PMIDs + eval script | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | Eval report |
 | `BE-4.2` | Backend | Structured JSON logs + OpenTelemetry span per tool call | Gopikasri | Dharshini | 1 | ⚪ Not started | 0% | Logs show trace_id per call |

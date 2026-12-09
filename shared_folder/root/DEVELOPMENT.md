@@ -148,16 +148,17 @@ Rules:
 1. One task, one branch, one PR. PR title starts with the task ID:
    `MCP-2.1: add search_pubmed tool`.
 2. Keep a PR under about 400 changed lines.
-3. One approval from the repo owner or designated reviewer. Frontend PRs that
-   change API calls also need Gopikasri. If the owner wrote the PR, the other
-   engineer approves.
-4. Green CI before merge. No direct pushes to `dev` or `main` for code.
+3. One approving review from the repo owner or designated reviewer is required
+   before merge. Frontend PRs that change API calls also need Gopikasri. If the
+   owner wrote the PR, the other engineer approves.
+4. Green CI and one approving review before merge. No direct pushes to `dev` or
+   `main` on any repository.
 5. No secrets in git. `.env` locally, GitHub Actions secrets in CI.
 6. No documentation inside code repositories beyond the operating files.
 
-Markdown-only setup files may be pushed directly to `dev` during S0 when the
-owner explicitly asks (decision A3 in `DECISIONS.md`). Code still follows the PR
-flow.
+All changes, including markdown-only setup files, go through a PR into `dev`
+(decision A12 in `DECISIONS.md`). The only direct commits are the tracker sync
+workflows' generated commits.
 
 ## 6. Environment and secrets
 

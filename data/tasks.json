@@ -162,9 +162,9 @@
    "pct": 60,
    "depends": "",
    "deliverable": "Rules active on main and dev",
-   "notes": "Rulesets active on all three repos; CODEOWNERS not verified.",
-   "updated_at": "2026-12-06T12:00:00Z",
-   "updated_by_name": "Plan migration"
+   "notes": "Moderate rulesets active on all three repos: 1 approving review required, stale approvals dismissed on push, direct pushes to dev/main blocked; CODEOWNERS not verified.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "Branch policy update"
   },
   {
    "id": "FE-1.1",
@@ -174,13 +174,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 3,
-   "status": "In progress",
-   "pct": 60,
+   "status": "Done",
+   "pct": 100,
    "depends": "FE-0.1",
    "deliverable": "Navigable shell",
-   "notes": "App shell, routes and theme exist; S1 route polish remains.",
-   "updated_at": "2026-12-06T12:00:00Z",
-   "updated_by_name": "Plan migration"
+   "notes": "App shell, routing, theme, command palette and 404 merged in S1-S3 core (PR #4).",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "FE-1.2",
@@ -190,13 +190,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 3,
-   "status": "In progress",
-   "pct": 80,
+   "status": "Done",
+   "pct": 100,
    "depends": "BE-1.1",
    "deliverable": "Status widget on Home",
-   "notes": "PR #2 CI green; status widget not merged yet.",
-   "updated_at": "2026-12-06T12:00:00Z",
-   "updated_by_name": "Plan migration"
+   "notes": "API client, 5 s cold-start detection and Home health widget merged via PR #4.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "FE-1.3",
@@ -332,11 +332,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 5,
-   "status": "Not started",
-   "pct": 0,
+   "status": "In progress",
+   "pct": 80,
    "depends": "BE-2.1",
    "deliverable": "Search page on real API",
-   "notes": ""
+   "notes": "Search page with filters, paging and empty/error states merged against MSW; real API wiring awaits BE-2.1.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "FE-2.2",
@@ -346,11 +348,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 3,
-   "status": "Not started",
-   "pct": 0,
+   "status": "Done",
+   "pct": 100,
    "depends": "FE-2.1",
    "deliverable": "Drawer component + tests",
-   "notes": ""
+   "notes": "Publication drawer with provenance, Not reported fallbacks and tests merged.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "FE-2.3",
@@ -360,11 +364,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 2,
-   "status": "Not started",
-   "pct": 0,
+   "status": "In progress",
+   "pct": 90,
    "depends": "FE-1.3",
    "deliverable": "Mocks for all S2 endpoints",
-   "notes": ""
+   "notes": "MSW handlers cover health, search, publication and assistant endpoints; OpenAPI-generated mocks await FE-1.3.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "MCP-2.1",
@@ -458,11 +464,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 5,
-   "status": "Not started",
-   "pct": 0,
+   "status": "In progress",
+   "pct": 85,
    "depends": "BE-3.3",
    "deliverable": "Streaming chat UI",
-   "notes": ""
+   "notes": "Assistant SSE page and client merged against MSW; live streaming awaits BE-3.3.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "FE-3.2",
@@ -472,11 +480,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 3,
-   "status": "Not started",
-   "pct": 0,
+   "status": "Done",
+   "pct": 100,
    "depends": "FE-3.1",
    "deliverable": "Clickable citations",
-   "notes": ""
+   "notes": "Citation chips open the publication drawer; trace panel merged with tests.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "FE-3.3",
@@ -486,11 +496,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 2,
-   "status": "Not started",
-   "pct": 0,
+   "status": "Done",
+   "pct": 100,
    "depends": "FE-3.1",
    "deliverable": "Badge components",
-   "notes": ""
+   "notes": "Honesty badges, Not reported fallback and partial-source banner merged with tests.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "BE-3.1",
@@ -584,11 +596,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 2,
-   "status": "Not started",
-   "pct": 0,
+   "status": "In progress",
+   "pct": 50,
    "depends": "",
    "deliverable": "Public staging URL",
-   "notes": ""
+   "notes": "Cloudflare Pages config, redirects, headers script and deploy workflow on feat/fe-4.1-cloudflare-pages; staging URL pending merge.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "FE-4.2",
@@ -598,11 +612,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 3,
-   "status": "Not started",
-   "pct": 0,
+   "status": "In progress",
+   "pct": 80,
    "depends": "",
    "deliverable": "Tests in CI",
-   "notes": ""
+   "notes": "Playwright search/assistant specs and axe checks with e2e CI workflow on feat/fe-4.2-playwright-axe; pending merge.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "FE-4.3",
@@ -612,11 +628,13 @@
    "owner": "Ruthravarshan",
    "reviewer": "Gopikasri",
    "points": 2,
-   "status": "Not started",
-   "pct": 0,
+   "status": "In progress",
+   "pct": 40,
    "depends": "",
    "deliverable": "Demo-ready UI",
-   "notes": ""
+   "notes": "Loading, empty and error states implemented; demo script pending.",
+   "updated_at": "2026-12-09T12:00:00Z",
+   "updated_by_name": "FE progress update"
   },
   {
    "id": "BE-4.1",

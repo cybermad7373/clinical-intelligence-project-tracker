@@ -1,6 +1,6 @@
 # PROGRESS.md - clinical-intelligence-project-tracker
 
-Last updated: 2026-12-06
+Last updated: 2026-12-09
 Owner: shared / stage lead
 Branch: `dev` (integration); `main` publishes GitHub Pages
 
@@ -10,8 +10,8 @@ Branch: `dev` (integration); `main` publishes GitHub Pages
 |---|---|
 | Branch | `dev`; `main` is the published branch |
 | Live tracker | Serves `main`; a `dev` push does not publish |
-| Tasks | 96 total, 2 Done, 366 points |
-| Overall | 3.7% (13.5 / 366 points) |
+| Tasks | 96 total, 7 Done, 366 points |
+| Overall | 10% (37.6 / 366 points) |
 | S0 | 11 tasks, 24 points, 2 Done |
 | S6 | 37 tasks, 191 points (complete POC add-on) |
 | Excel | Two-way synced |
@@ -34,10 +34,19 @@ Branch: `dev` (integration); `main` publishes GitHub Pages
 | MCP-0.2 | Dharshini | MCP scaffold and registry | In progress 30 (structure merged; shared/registry/probe missing; critical path) |
 | MCP-0.3 | Dharshini | MCP CI and nightly probe | Not started |
 | MCP-0.4 | Gopikasri | PubMed fixtures | Not started |
-| OPS-0.1 | Dharshini | Branch protection, PR template, CODEOWNERS | In progress 60 (rules active; CODEOWNERS not verified) |
+| OPS-0.1 | Dharshini | Branch protection, PR template, CODEOWNERS | In progress 60 (rules active with 1 required approval; CODEOWNERS not verified) |
 
 The tracker is the source of truth. This table reflects the last known state and
 flags the known drift between code and task status.
+
+## What changed on 2026-12-09
+
+- Branch policy set to moderate on the three code repositories: PRs need one
+  approving review, stale approvals are dismissed on push, and direct pushes to
+  `dev`/`main` stay blocked. Tracker plan changes are PR-only (T15).
+- Frontend progress synced: S1-S3 core merged (PR #4) makes FE-1.1, FE-1.2,
+  FE-2.2, FE-3.2 and FE-3.3 Done; FE-2.1, FE-2.3, FE-3.1, FE-4.1, FE-4.2 and
+  FE-4.3 are In progress. Overall is 10% (37.6 / 366).
 
 ## What changed on 2026-12-06
 

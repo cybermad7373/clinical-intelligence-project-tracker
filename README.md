@@ -16,19 +16,19 @@
 ## Live Project Dashboard
 
 <!-- DASHBOARD:START -->
-> **Last synced:** `2026-12-06 10:20 UTC` · **Active Stage:** `S0` — Foundations and onboarding · Gate: _Open_
+> **Last synced:** `2026-12-09 04:51 UTC` · **Active Stage:** `S0` — Foundations and onboarding · Gate: _Open_
 
 ### Overall Progress
 
 | Overall % | Points Earned | Tasks Done | In Progress | Blocked |
 | :---: | :---: | :---: | :---: | :---: |
-| **4%** `█░░░░░░░░░░░░░` | **13.5 / 366** | **2 / 96** | 6 | 0 |
+| **10%** `█░░░░░░░░░░░░░` | **37.6 / 366** | **7 / 96** | 10 | 0 |
 
 ### Progress by Team Member
 
 | Owner | Progress | % | Points (Earned / Total) | Done | In Progress | Blocked |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Ruthravarshan** | `██░░░░░░░░░░` | 13% | 11.3 / 89 | 2 / 27 | 3 | 0 |
+| **Ruthravarshan** | `█████░░░░░░░` | 40% | 35.4 / 89 | 7 / 27 | 7 | 0 |
 | **Gopikasri** | `░░░░░░░░░░░░` | 1% | 0.8 / 133 | 0 / 32 | 1 | 0 |
 | **Dharshini** | `░░░░░░░░░░░░` | 1% | 1.5 / 144 | 0 / 37 | 2 | 0 |
 
@@ -37,10 +37,10 @@
 | Stage | Name | Progress | % | Points | Done / Tasks | Gate Status |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: |
 | **S0** | [Foundations and onboarding](wiki/Stages-and-Exit-Gates.md#s0) | `████░░░░░░` | 39% | 9.3 / 24 | 2 / 11 | Open |
-| **S1** | [Contracts and walking skeleton](wiki/Stages-and-Exit-Gates.md#s1) | `██░░░░░░░░` | 17% | 4.2 / 25 | 0 / 11 | Open |
-| **S2** | [PubMed MCP server v1](wiki/Stages-and-Exit-Gates.md#s2) | `░░░░░░░░░░` | 0% | 0.0 / 30 | 0 / 9 | Open |
-| **S3** | [AI assistant on PubMed](wiki/Stages-and-Exit-Gates.md#s3) | `░░░░░░░░░░` | 0% | 0.0 / 30 | 0 / 9 | Open |
-| **S4** | [MVP hardening and deploy (v0.1)](wiki/Stages-and-Exit-Gates.md#s4) | `░░░░░░░░░░` | 0% | 0.0 / 21 | 0 / 9 | Open |
+| **S1** | [Contracts and walking skeleton](wiki/Stages-and-Exit-Gates.md#s1) | `██░░░░░░░░` | 24% | 6.0 / 25 | 2 / 11 | Open |
+| **S2** | [PubMed MCP server v1](wiki/Stages-and-Exit-Gates.md#s2) | `███░░░░░░░` | 29% | 8.8 / 30 | 1 / 9 | Open |
+| **S3** | [AI assistant on PubMed](wiki/Stages-and-Exit-Gates.md#s3) | `███░░░░░░░` | 31% | 9.2 / 30 | 2 / 9 | Open |
+| **S4** | [MVP hardening and deploy (v0.1)](wiki/Stages-and-Exit-Gates.md#s4) | `██░░░░░░░░` | 20% | 4.2 / 21 | 0 / 9 | Open |
 | **S5** | [Multiple MCP servers](wiki/Stages-and-Exit-Gates.md#s5) | `░░░░░░░░░░` | 0% | 0.0 / 45 | 0 / 10 | Open |
 | **S6** | [Complete POC add-on](wiki/Stages-and-Exit-Gates.md#s6) | `░░░░░░░░░░` | 0% | 0.0 / 191 | 0 / 37 | Open |
 

@@ -1,21 +1,22 @@
 # HANDOFF.md - CIP workspace handoff
 
-Last updated: 2026-12-06
-Prepared by: agent session (complete-POC tracker migration)
+Last updated: 2026-12-09
+Prepared by: agent session (moderate branch policy, FE progress sync)
 Next owner: whoever picks up the S0 critical path
 
 ## Where we are
 
 - Requirements and architecture are complete in `docs/`.
-- The frontend scaffold, wireframes and CI are merged on `dev`. FE-1.2 health
-  status work sits on an unmerged `feat/fe-1.2-backend-health-status` branch
-  (`aecc377`); review it before starting duplicate work.
+- The frontend S1-S3 core is merged on `dev` (PR #4): shell/routing, API client
+  with health widget, search, publication drawer, assistant SSE, MSW mocks.
+  FE-4.1 Cloudflare Pages config and FE-4.2 Playwright/axe sit on unmerged
+  branches; the app is not wired to the real backend yet.
 - The backend directory skeleton is merged on `dev`, but every source file is
   empty. It does not run yet.
 - The MCP repository has a structure merge with placeholder files. The PubMed
   slice cannot start until MCP-0.2 is completed.
-- The tracker integrates on `dev`; `main` publishes GitHub Pages. It now holds
-  96 tasks / 366 points; 2 Done, 6 In progress, overall 3.7%.
+- The tracker integrates on `dev`; `main` publishes GitHub Pages. It holds
+  96 tasks / 366 points; 7 Done, 10 In progress, overall 10% (37.6 / 366).
 - The tracker carries no planned, actual, due or needed-by dates. Status is the
   points-weighted overall percentage only.
 - S6 is the complete POC add-on: 37 tasks / 191 points across all 16 servers.
@@ -28,12 +29,12 @@ Next owner: whoever picks up the S0 critical path
 | Order | Action | Owner | Task | Done when |
 |---|---|---|---|---|
 | 1 | Commit and push the date-free tracker migration to `dev` | Stage lead | - | `dev` carries data, scripts, UI, generated files and rule changes |
-| 2 | Review and merge FE-1.2 health status, or confirm it is still active | Ruthravarshan | FE-1.2 | Branch reviewed; PR opened or work continues deliberately |
+| 2 | Review/merge FE-4.1 and FE-4.2; sign off FE-1.3 OpenAPI | Ruthravarshan | FE-4.1, FE-4.2, FE-1.3 | Branches merged; OpenAPI contract signed off |
 | 3 | Complete the MCP scaffold and registry layout | Dharshini | MCP-0.2 | `shared/`, `registry/`, `pyproject.toml` and a runnable probe exist |
 | 4 | Fill the backend skeleton; make `/docs` and `/health` run | Gopikasri | BE-0.1 | App starts; ruff, mypy, pytest configured |
 | 5 | Confirm Q7 contact email; register the NCBI key | Gopikasri | MCP-0.1 | Key in GitHub secrets; name in `.env.example` |
 | 6 | Record PubMed esearch/efetch fixtures | Gopikasri | MCP-0.4 | `fixtures/` committed with notes |
-| 7 | Confirm CODEOWNERS; rules are already active | Dharshini | OPS-0.1 | CODEOWNERS present and reviewers active on all three repos |
+| 7 | Confirm CODEOWNERS; moderate rules are active (1 approval, no direct pushes) | Dharshini | OPS-0.1 | CODEOWNERS present and reviewers active on all three repos |
 
 ## Resume commands
 
@@ -82,7 +83,8 @@ git pull --ff-only
   assume an implementation exists because a file exists.
 - `app/services/pubmed_service.py` is a placeholder name. Production source access
   belongs in MCP; do not add NCBI HTTP calls there without an explicit decision.
-- The frontend uses static sample data. It is not wired to the backend yet.
+- The frontend runs on MSW contract mocks; it is not wired to a real backend yet
+  (`VITE_ENABLE_MOCKS=true`).
 - The MCP repository has no registry, probe script or dependencies. MCP-0.2 creates
   them; do not invent alternate paths.
 - Corporate proxy and CA: probes may return status 0 locally. Use GitHub Actions
@@ -109,3 +111,5 @@ git pull --ff-only
 |---|---|---|
 | 2026-12-04 | Agent operating files | Added AGENTS/CLAUDE/DEVELOPMENT/PROGRESS/DECISIONS/HANDOFF and PR templates to all repositories; root files installed at `D:\CIP` and tracked in `shared_folder/root/` |
 | 2026-12-06 | Complete POC tracker migration | Removed dates, set points-weighted status, repurposed S6 for 16-server POC (96/366), corrected S0 statuses, updated rules, scripts, UI, workbook and team guide |
+| 2026-12-09 | Moderate branch policy | Required 1 approving review with stale-review dismissal on the three code repos; removed direct-push exceptions from the docs; recorded A12 |
+| 2026-12-09 | FE progress sync | Updated FE rows to the merged S1-S3 core and the FE-4.1/FE-4.2 branches; overall 10% (37.6 / 366) |

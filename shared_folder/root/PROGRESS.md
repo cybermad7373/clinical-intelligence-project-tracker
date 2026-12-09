@@ -1,6 +1,6 @@
 # PROGRESS.md - CIP workspace status
 
-Last updated: 2026-12-06
+Last updated: 2026-12-09
 Source of truth for tasks: `clinical-intelligence-project-tracker/data/tasks.json`
 and the GitHub issues synced from it. This file is a snapshot; when it disagrees
 with the tracker, the tracker wins and this file is corrected.
@@ -9,10 +9,10 @@ with the tracker, the tracker wins and this file is corrected.
 
 | Repository | Branch | State | Next |
 |---|---|---|---|
-| `clinical-intelligence-frontend` | `dev` | Scaffolded React 18 + TS + Vite app, Tailwind, Zustand, TanStack Query, React Router; CI; Search, Assistant, Home and About pages; Publication drawer; Vitest tests; sample data. FE-1.2 health widget is on an unmerged branch (`aecc377`) | Finish FE-0.2 review; review/merge FE-1.2; add MSW when the endpoint contract exists |
+| `clinical-intelligence-frontend` | `dev` | S1-S3 frontend core merged on `dev` (PR #4): shell/routing, API client with health widget, literature search and publication drawer, assistant SSE UI, MSW mocks, 22 Vitest tests. FE-4.1 Cloudflare Pages config and FE-4.2 Playwright/axe sit on unmerged branches. Not wired to the real backend yet | Sign off FE-1.3 OpenAPI; wire Search/Assistant to the backend; merge FE-4.1/FE-4.2; write the demo script |
 | `clinical-intelligence-backend` | `dev` | Directory skeleton merged (`app/api`, `app/core`, `app/llm`, `app/rag`, `app/services`). All committed source files are 0 bytes; no pyproject/CI/Dockerfile | BE-0.1: make it runnable (`/docs`, `/health`) |
 | `clinical-intelligence-mcp` | `dev` | Structure merge (PR #1) with empty `requirements.txt` and s01/s02/s03/s08 `server.py` placeholders; README documents the layout; no shared/registry/probe | MCP-0.2: complete `shared/`, `registry/`, probe and pyproject |
-| `clinical-intelligence-project-tracker` | `dev` -> `main` | 96 tasks / 366 points; 2 Done, 6 In progress; overall 3.7%. Tracker, Excel, wiki, docs and team guide updated date-free. `dev` integrates; `main` publishes | Commit and push to `dev`; keep generated files in sync |
+| `clinical-intelligence-project-tracker` | `dev` -> `main` | 96 tasks / 366 points; 7 Done, 10 In progress; overall 10% (37.6 / 366). Tracker, Excel, wiki, docs and team guide updated date-free. `dev` integrates; `main` publishes | Commit and push to `dev`; keep generated files in sync |
 | `docs/` | n/a | BRD, TRD, architecture complete | Update when contracts or decisions change |
 
 ## S0 board
@@ -29,10 +29,20 @@ with the tracker, the tracker wins and this file is corrected.
 | MCP-0.2 | Dharshini | Scaffold MCP repo: `shared/`, `servers/`, `registry/` | In progress 30 (structure merged; shared/registry/probe missing; critical path) |
 | MCP-0.3 | Dharshini | MCP CI: lint, tests, nightly probe | Not started |
 | MCP-0.4 | Gopikasri | PubMed esearch/efetch spike with fixtures | Not started |
-| OPS-0.1 | Dharshini | Branch protection, PR template, CODEOWNERS | In progress 60 (rules active; CODEOWNERS not verified) |
+| OPS-0.1 | Dharshini | Branch protection, PR template, CODEOWNERS | In progress 60 (rules active with 1 required approval; CODEOWNERS not verified) |
 
-Overall tracker: 2 of 96 tasks Done (13.5 of 366 points, 3.7%). S0: 2 of 11 Done.
+Overall tracker: 7 of 96 tasks Done (37.6 of 366 points, 10%). S0: 2 of 11 Done.
 S6 is the complete POC add-on: 37 tasks / 191 points across all 16 servers.
+
+## What changed on 2026-12-09
+
+- Branch policy set to moderate on the three code repositories: PRs need one
+  approving review, stale approvals are dismissed on push, and direct pushes to
+  `dev`/`main` stay blocked. Direct-push exceptions removed from AGENTS,
+  DEVELOPMENT and CONTRIBUTING (A12).
+- Frontend progress synced to the repo: S1-S3 core merged (PR #4), so FE-1.1,
+  FE-1.2, FE-2.2, FE-3.2 and FE-3.3 are Done; FE-2.1, FE-2.3, FE-3.1, FE-4.1,
+  FE-4.2 and FE-4.3 are In progress. Overall is 10% (37.6 / 366).
 
 ## What changed on 2026-12-06
 
@@ -54,7 +64,8 @@ S6 is the complete POC add-on: 37 tasks / 191 points across all 16 servers.
    run; add lint/type/test tooling.
 4. Gopikasri: resolve Q7 contact email and register the NCBI key (MCP-0.1), then
    record PubMed fixtures (MCP-0.4).
-5. Dharshini: OPS-0.1 - apply the rulesets and CODEOWNERS to all three repos.
+5. Dharshini: OPS-0.1 - confirm CODEOWNERS on all three repos; moderate rulesets
+   are active.
 
 ## Blockers and risks
 

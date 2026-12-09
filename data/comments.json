@@ -62,6 +62,90 @@
    "at": "2026-12-06T12:00:00Z",
    "text": "Plan change: complete 16-server POC backlog added under S6; planned dates removed; status is overall % only.",
    "kind": "comment"
+  },
+  {
+   "task": "OPS-0.1",
+   "by_name": "Branch policy update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Moderate branch policy applied: PRs into dev/main require 1 approving review, stale approvals are dismissed on push, and direct pushes are blocked on all three code repos. CODEOWNERS still not verified; A12/T15 recorded.",
+   "kind": "comment"
+  },
+  {
+   "task": "FE-1.1",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: Done (100%). App shell, routing, theme, command palette and 404 merged in S1-S3 core (PR #4).",
+   "kind": "status"
+  },
+  {
+   "task": "FE-1.2",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: Done (100%). API client, 5 s cold-start detection and Home health widget merged via PR #4.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-2.1",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: In progress (80%). Search page with filters, paging and empty/error states merged against MSW in PR #4; real API wiring awaits BE-2.1.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-2.2",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: Done (100%). Publication drawer with provenance, Not reported fallbacks and tests merged in PR #4.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-2.3",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: In progress (90%). MSW handlers cover health, search, publication and assistant endpoints (merged in PR #4); OpenAPI-generated mocks await FE-1.3.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-3.1",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: In progress (85%). Assistant SSE page and client merged against MSW in PR #4; live streaming awaits BE-3.3.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-3.2",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: Done (100%). Citation chips open the publication drawer; trace panel merged in PR #4 with tests.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-3.3",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: Done (100%). Honesty badges, Not reported fallback and partial-source banner merged in PR #4 with tests.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-4.1",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: In progress (50%). Cloudflare Pages config, redirects, headers script and deploy workflow on feat/fe-4.1-cloudflare-pages; staging URL pending merge.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-4.2",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: In progress (80%). Playwright search/assistant specs and axe checks with e2e CI workflow on feat/fe-4.2-playwright-axe; pending merge.",
+   "kind": "status"
+  },
+  {
+   "task": "FE-4.3",
+   "by_name": "FE progress update",
+   "at": "2026-12-09T12:00:00Z",
+   "text": "Status: In progress (40%). Loading, empty and error states implemented; demo script pending.",
+   "kind": "status"
   }
  ]
 }

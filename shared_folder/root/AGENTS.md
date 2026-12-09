@@ -138,10 +138,10 @@ backwards compatible or feature-flagged.
 5. Add or update tests with every behaviour change. Run the repository checks.
 6. Open a PR into `dev` titled `<TASK-ID>: <summary>`. Describe what changed,
    why, how to test, contract impact and screenshots for UI changes.
-7. One approval from the owner or designated reviewer; green CI; no direct pushes
-   to `main`. Direct pushes to `dev` only when the stage lead explicitly asks.
-   During S0 the owner may fast-track markdown-only setup files; if the live
-   ruleset blocks a direct push, open a short PR (decision A3 in `DECISIONS.md`).
+7. One approval from the owner or designated reviewer is required before merge;
+   green CI; no direct pushes to `dev` or `main` on any repository. All changes,
+   including markdown-only setup files, go through a PR (decision A12 in
+   `DECISIONS.md`).
 8. Update the tracker: status, points/percentage, PR link. Update `PROGRESS.md`
    and leave `HANDOFF.md` accurate.
 9. Commit messages: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`,

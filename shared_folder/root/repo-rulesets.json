@@ -1,7 +1,7 @@
 {
-  "exported_at": "2026-12-04",
+  "exported_at": "2026-12-09",
   "source": "GitHub repository rulesets (live export via gh api)",
-  "policy_profile": "poc-lenient",
+  "policy_profile": "poc-moderate",
   "applies_to": [
     "cybermad7373/clinical-intelligence-backend",
     "cybermad7373/clinical-intelligence-frontend",
@@ -53,8 +53,8 @@
         {
           "type": "pull_request",
           "parameters": {
-            "required_approving_review_count": 0,
-            "dismiss_stale_reviews_on_push": false,
+            "required_approving_review_count": 1,
+            "dismiss_stale_reviews_on_push": true,
             "required_reviewers": [],
             "require_code_owner_review": false,
             "require_last_push_approval": false,

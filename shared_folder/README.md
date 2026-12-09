@@ -41,9 +41,10 @@ Last updated: 2026-12-04
 The tracker uses `main` because its GitHub Pages site, workflows and generated
 README dashboard are built from `main`. It has no `dev` branch.
 
-Note: the live ruleset on `dev` for the three code repositories requires a pull
-request before merging. If a direct push of these files is rejected, push a short
-`docs/<task>-agent-setup` branch and open a PR instead. Do not force push.
+Note: the live ruleset on `dev` and `main` for the three code repositories
+requires a pull request with one approving review before merging, and direct
+pushes are blocked. Push a short `docs/<task>-agent-setup` branch and open a PR
+instead. Do not force push.
 
 ## How to copy the root files (Windows PowerShell)
 

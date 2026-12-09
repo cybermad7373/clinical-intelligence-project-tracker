@@ -21,6 +21,7 @@ Add a row; never rewrite history. Statuses: Accepted, Superseded, Proposed.
 | T12 | 2026-12-06 | Repurpose S6 as "Complete POC add-on"; all 16 MCP servers are in POC scope with 2-3 real tools each | Accepted | The POC must prove every source, not one PubMed slice |
 | T13 | 2026-12-06 | The tracker integrates on `dev`; `main` is the published branch for GitHub Pages | Accepted | Keeps review and publication separate; supersedes T6 |
 | T14 | 2026-12-06 | Pre-load the complete POC backlog (96 tasks, 366 points); keep WIP at one server increment unless a second pod is approved | Accepted | The deadline is fixed; scope must be visible now, not discovered later |
+| T15 | 2026-12-09 | Plan changes integrate through a PR into `dev` with one approving review; humans and agents never push directly to `dev` or `main`. Only the sync workflows commit generated files | Accepted | Aligns the tracker with the moderate branch policy (A12) while keeping generated commits working |
 
 ## Inherited decisions that shape this repo
 

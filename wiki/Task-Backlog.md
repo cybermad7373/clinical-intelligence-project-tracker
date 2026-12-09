@@ -1,6 +1,6 @@
 # Full Task Backlog
 
-> Total: **96 tasks** · **366 points** · **4% complete** (updated `2026-12-06 10:20 UTC`)
+> Total: **96 tasks** · **366 points** · **10% complete** (updated `2026-12-09 04:51 UTC`)
 
 ## S0 · Foundations and onboarding
 
@@ -16,14 +16,14 @@
 | `MCP-0.2` | Scaffold MCP repo: shared/, servers/, registry/ (merge temp/first into dev) | MCP | Dharshini | Gopikasri | 3 | 🔵 In progress | 30% | — | Repo layout per docs/01 section 6 | Structure merged with placeholders; shared/, registry/ and probe are still missing. |
 | `MCP-0.3` | MCP CI: lint, tests; nightly probe workflow (probe_endpoints.py) | MCP | Dharshini | Gopikasri | 2 | ⚪ Not started | 0% | MCP-0.2 | Green CI + nightly run | — |
 | `BE-0.3` | Spike: hello-world FastMCP server called from a Python client | Backend | Dharshini | Gopikasri | 2 | ⚪ Not started | 0% | — | Demo + short README note | — |
-| `OPS-0.1` | Branch protection, PR template, CODEOWNERS in all 3 repos | MCP | Dharshini | Gopikasri | 1 | 🔵 In progress | 60% | — | Rules active on main and dev | Rulesets active on all three repos; CODEOWNERS not verified. |
+| `OPS-0.1` | Branch protection, PR template, CODEOWNERS in all 3 repos | MCP | Dharshini | Gopikasri | 1 | 🔵 In progress | 60% | — | Rules active on main and dev | Moderate rulesets active on all three repos: 1 approving review required, stale approvals dismissed on push, direct pushes to dev/main blocked; CODEOWNERS not verified. |
 
 ## S1 · Contracts and walking skeleton
 
 | ID | Task | Repo | Owner | Reviewer | Pts | Status | % | Depends On | Deliverable | Notes |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- | :---: | :--- | :--- | :--- |
-| `FE-1.1` | App shell: layout, routing (Home, Search, Assistant, About), theme | Frontend | Ruthravarshan | Gopikasri | 3 | 🔵 In progress | 60% | FE-0.1 | Navigable shell | App shell, routes and theme exist; S1 route polish remains. |
-| `FE-1.2` | API client with VITE_API_BASE_URL; health call; 'Waking the server' state after 5 s | Frontend | Ruthravarshan | Gopikasri | 3 | 🔵 In progress | 80% | BE-1.1 | Status widget on Home | PR #2 CI green; status widget not merged yet. |
+| `FE-1.1` | App shell: layout, routing (Home, Search, Assistant, About), theme | Frontend | Ruthravarshan | Gopikasri | 3 | 🟢 Done | 100% | FE-0.1 | Navigable shell | App shell, routing, theme, command palette and 404 merged in S1-S3 core (PR #4). |
+| `FE-1.2` | API client with VITE_API_BASE_URL; health call; 'Waking the server' state after 5 s | Frontend | Ruthravarshan | Gopikasri | 3 | 🟢 Done | 100% | BE-1.1 | Status widget on Home | API client, 5 s cold-start detection and Home health widget merged via PR #4. |
 | `FE-1.3` | Review and sign off OpenAPI draft with backend | Frontend | Ruthravarshan | Gopikasri | 1 | ⚪ Not started | 0% | BE-1.2 | Signed-off contract | — |
 | `BE-1.1` | /api/v1/health and /api/v1/version; pydantic-settings config; CORS | Backend | Gopikasri | Dharshini | 2 | ⚪ Not started | 0% | BE-0.1 | Endpoints live locally | — |
 | `BE-1.2` | OpenAPI draft for literature search and chat endpoints | Backend | Gopikasri | Dharshini | 2 | ⚪ Not started | 0% | — | openapi.yaml shared | — |
@@ -38,9 +38,9 @@
 
 | ID | Task | Repo | Owner | Reviewer | Pts | Status | % | Depends On | Deliverable | Notes |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- | :---: | :--- | :--- | :--- |
-| `FE-2.1` | Literature search page: query, date range, publication type, result list, paging | Frontend | Ruthravarshan | Gopikasri | 5 | ⚪ Not started | 0% | BE-2.1 | Search page on real API | — |
-| `FE-2.2` | Publication detail drawer: abstract, authors, MeSH, PMID/DOI links, 'Not reported' | Frontend | Ruthravarshan | Gopikasri | 3 | ⚪ Not started | 0% | FE-2.1 | Drawer component + tests | — |
-| `FE-2.3` | Mock API (MSW) generated from OpenAPI so UI work is never blocked | Frontend | Ruthravarshan | Gopikasri | 2 | ⚪ Not started | 0% | FE-1.3 | Mocks for all S2 endpoints | — |
+| `FE-2.1` | Literature search page: query, date range, publication type, result list, paging | Frontend | Ruthravarshan | Gopikasri | 5 | 🔵 In progress | 80% | BE-2.1 | Search page on real API | Search page with filters, paging and empty/error states merged against MSW; real API wiring awaits BE-2.1. |
+| `FE-2.2` | Publication detail drawer: abstract, authors, MeSH, PMID/DOI links, 'Not reported' | Frontend | Ruthravarshan | Gopikasri | 3 | 🟢 Done | 100% | FE-2.1 | Drawer component + tests | Publication drawer with provenance, Not reported fallbacks and tests merged. |
+| `FE-2.3` | Mock API (MSW) generated from OpenAPI so UI work is never blocked | Frontend | Ruthravarshan | Gopikasri | 2 | 🔵 In progress | 90% | FE-1.3 | Mocks for all S2 endpoints | MSW handlers cover health, search, publication and assistant endpoints; OpenAPI-generated mocks await FE-1.3. |
 | `MCP-2.1` | Tool search_pubmed (esearch + esummary): filters, paging | MCP | Gopikasri | Dharshini | 5 | ⚪ Not started | 0% | MCP-1.2 | Tool + fixture tests | — |
 | `MCP-2.2` | shared/rate_limit: token bucket from registry (3 req/s anon, 10 with key) | MCP | Gopikasri | Dharshini | 2 | ⚪ Not started | 0% | MCP-1.2 | Unit tests green | — |
 | `BE-2.1` | POST /api/v1/tools/{server}/{tool}/run + GET /api/v1/explore/literature (no LLM) | Backend | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | BE-2.2 | Endpoints + tests | — |
@@ -52,9 +52,9 @@
 
 | ID | Task | Repo | Owner | Reviewer | Pts | Status | % | Depends On | Deliverable | Notes |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- | :---: | :--- | :--- | :--- |
-| `FE-3.1` | Assistant chat page; SSE client for stage, token, citation, done, error events | Frontend | Ruthravarshan | Gopikasri | 5 | ⚪ Not started | 0% | BE-3.3 | Streaming chat UI | — |
-| `FE-3.2` | Citation chips [ref:PMID] open the publication drawer; trace panel of tool calls | Frontend | Ruthravarshan | Gopikasri | 3 | ⚪ Not started | 0% | FE-3.1 | Clickable citations | — |
-| `FE-3.3` | Badges: AI synthesis, Source verbatim, Not reported; partial-source warning banner | Frontend | Ruthravarshan | Gopikasri | 2 | ⚪ Not started | 0% | FE-3.1 | Badge components | — |
+| `FE-3.1` | Assistant chat page; SSE client for stage, token, citation, done, error events | Frontend | Ruthravarshan | Gopikasri | 5 | 🔵 In progress | 85% | BE-3.3 | Streaming chat UI | Assistant SSE page and client merged against MSW; live streaming awaits BE-3.3. |
+| `FE-3.2` | Citation chips [ref:PMID] open the publication drawer; trace panel of tool calls | Frontend | Ruthravarshan | Gopikasri | 3 | 🟢 Done | 100% | FE-3.1 | Clickable citations | Citation chips open the publication drawer; trace panel merged with tests. |
+| `FE-3.3` | Badges: AI synthesis, Source verbatim, Not reported; partial-source warning banner | Frontend | Ruthravarshan | Gopikasri | 2 | 🟢 Done | 100% | FE-3.1 | Badge components | Honesty badges, Not reported fallback and partial-source banner merged with tests. |
 | `BE-3.1` | LLMProvider interface + one provider adapter with pinned model (after Q10) | Backend | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | — | Adapter + tests with fake LLM | — |
 | `BE-3.2` | Planner v1: intent → single-MCP route; picks PubMed tool + args via structured output | Backend | Gopikasri | Dharshini | 4 | ⚪ Not started | 0% | BE-3.1 | Planner + 20 test prompts | — |
 | `MCP-3.1` | Tool get_fulltext (BioC PMC, open-access only) | MCP | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | MCP-2.3 | Tool + fixture tests | — |
@@ -66,9 +66,9 @@
 
 | ID | Task | Repo | Owner | Reviewer | Pts | Status | % | Depends On | Deliverable | Notes |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- | :---: | :--- | :--- | :--- |
-| `FE-4.1` | Deploy to Cloudflare Pages; per-environment config | Frontend | Ruthravarshan | Gopikasri | 2 | ⚪ Not started | 0% | — | Public staging URL | — |
-| `FE-4.2` | Playwright E2E (search, chat) + axe accessibility checks | Frontend | Ruthravarshan | Gopikasri | 3 | ⚪ Not started | 0% | — | Tests in CI | — |
-| `FE-4.3` | Polish loading, empty and error states; write demo script | Frontend | Ruthravarshan | Gopikasri | 2 | ⚪ Not started | 0% | — | Demo-ready UI | — |
+| `FE-4.1` | Deploy to Cloudflare Pages; per-environment config | Frontend | Ruthravarshan | Gopikasri | 2 | 🔵 In progress | 50% | — | Public staging URL | Cloudflare Pages config, redirects, headers script and deploy workflow on feat/fe-4.1-cloudflare-pages; staging URL pending merge. |
+| `FE-4.2` | Playwright E2E (search, chat) + axe accessibility checks | Frontend | Ruthravarshan | Gopikasri | 3 | 🔵 In progress | 80% | — | Tests in CI | Playwright search/assistant specs and axe checks with e2e CI workflow on feat/fe-4.2-playwright-axe; pending merge. |
+| `FE-4.3` | Polish loading, empty and error states; write demo script | Frontend | Ruthravarshan | Gopikasri | 2 | 🔵 In progress | 40% | — | Demo-ready UI | Loading, empty and error states implemented; demo script pending. |
 | `BE-4.1` | Harden Dockerfile; deploy backend to Render Free with MCP in-process | Backend | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | — | Live backend URL | — |
 | `MCP-4.1` | Golden eval set: 30 PubMed questions with expected PMIDs + eval script | MCP | Gopikasri | Dharshini | 3 | ⚪ Not started | 0% | — | Eval report | — |
 | `BE-4.2` | Structured JSON logs + OpenTelemetry span per tool call | Backend | Gopikasri | Dharshini | 1 | ⚪ Not started | 0% | — | Logs show trace_id per call | — |
