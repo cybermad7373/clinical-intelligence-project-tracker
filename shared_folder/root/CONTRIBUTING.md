@@ -36,12 +36,16 @@ artefacts that the build owns.
 4. Describe what changed, why, how to test and the contract impact. Add
    screenshots for UI changes.
 5. Link the tracker task or GitHub issue.
-6. One approval from the owner or designated reviewer. Frontend API changes also
-   need Gopikasri. If the owner wrote the PR, the other engineer approves.
+6. One approving review from the owner or designated reviewer is required before
+   merge. Frontend API changes also need Gopikasri. If the owner wrote the PR,
+   the other engineer approves.
 7. Green CI before merge.
 
-No direct pushes to `dev` or `main` for code. Markdown-only setup files may be
-pushed directly during S0 when the owner explicitly asks.
+Direct pushes to `main` are blocked; everything reaches `main` through a PR with
+one approving review (decision A12). `dev` accepts direct pushes from any team
+member, including markdown-only files, with force-push and branch deletion still
+blocked; open a PR into `dev` when the change needs review (decision A13 in
+`DECISIONS.md`).
 
 ## Review checklist
 

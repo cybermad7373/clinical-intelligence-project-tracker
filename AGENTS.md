@@ -132,8 +132,8 @@ Do not create a commit loop. Generated commits include `[skip ci]`; keep it.
 ## 8. Plan-change rules
 
 - Integrate plan changes on `dev`; link the affected task IDs.
-- Direct pushes to `dev` are allowed only when the stage lead explicitly asks for
-  them. Otherwise use a PR into `dev`.
+- Never push directly to `dev` or `main`. Plan changes integrate through a PR into
+  `dev` with one approving review; only the sync workflows commit generated files.
 - `data/tasks.json` is valid JSON and every task has the required fields.
 - Run `python scripts/build_xlsx.py`, `python scripts/build_docs.py` and
   `python scripts/build_team_guide_plan.py`; commit the generated files.
@@ -165,8 +165,8 @@ Do not create a commit loop. Generated commits include `[skip ci]`; keep it.
 - Read the data, scripts and templates before editing.
 - Do not manually edit generated `README.md`, `wiki/` or `exports/`.
 - Do not bulk-rewrite task IDs, stages or owners without an approved plan change.
-- Do not push directly to `main`; use `dev`. Direct pushes to `dev` only when the
-  stage lead explicitly asks for them.
+- Do not push directly to `dev` or `main`; open a PR into `dev`. The sync
+  workflows are the only direct-commit path.
 - Do not run a sync script with a real token in a shared terminal history.
 - At the end of a session, update `PROGRESS.md` and `HANDOFF.md` in this repo and
   the root copies in `shared_folder/root/`.

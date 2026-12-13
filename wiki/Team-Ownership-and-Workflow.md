@@ -12,29 +12,29 @@
 
 | Team Member | Primary Focus | Tasks | Points | Earned | % Complete |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Ruthravarshan** | Frontend (`React 18 + Vite`), UI kits, E2E/a11y, Cloudflare Pages, cross-reviews | 27 | 89 | 11.3 | 13% |
+| **Ruthravarshan** | Frontend (`React 18 + Vite`), UI kits, E2E/a11y, Cloudflare Pages, cross-reviews | 27 | 89 | 35.4 | 40% |
 | **Gopikasri** | MCP Servers (`s01–s16`), `shared/http_client`, `cip-contracts`, PubMed/Trials/Drug tools | 32 | 133 | 0.8 | 1% |
 | **Dharshini** | Backend (`FastAPI`), SSE streaming, LLM planner, Citation lock, OIDC, Render deploy | 37 | 144 | 1.5 | 1% |
 
-## Ruthravarshan (2 / 27 done · 13%)
+## Ruthravarshan (7 / 27 done · 40%)
 
 | ID | Stage | Repo | Task | Pts | Status | % | Deliverable |
 | :--- | :---: | :---: | :--- | :---: | :--- | :---: | :--- |
 | `FE-0.1` | S0 | Frontend | Scaffold React 18 + TypeScript + Vite repo; ESLint, Prettier, folder structure | 3 | 🟢 Done | 100% | Runnable app on dev branch |
 | `FE-0.2` | S0 | Frontend | Pick UI kit; wireframe Search, Publication detail and Assistant screens | 3 | 🔵 In progress | 70% | Wireframes reviewed by team |
 | `FE-0.3` | S0 | Frontend | Frontend CI: lint, type-check, Vitest on every PR | 2 | 🟢 Done | 100% | Green CI badge |
-| `FE-1.1` | S1 | Frontend | App shell: layout, routing (Home, Search, Assistant, About), theme | 3 | 🔵 In progress | 60% | Navigable shell |
-| `FE-1.2` | S1 | Frontend | API client with VITE_API_BASE_URL; health call; 'Waking the server' state after 5 s | 3 | 🔵 In progress | 80% | Status widget on Home |
+| `FE-1.1` | S1 | Frontend | App shell: layout, routing (Home, Search, Assistant, About), theme | 3 | 🟢 Done | 100% | Navigable shell |
+| `FE-1.2` | S1 | Frontend | API client with VITE_API_BASE_URL; health call; 'Waking the server' state after 5 s | 3 | 🟢 Done | 100% | Status widget on Home |
 | `FE-1.3` | S1 | Frontend | Review and sign off OpenAPI draft with backend | 1 | ⚪ Not started | 0% | Signed-off contract |
-| `FE-2.1` | S2 | Frontend | Literature search page: query, date range, publication type, result list, paging | 5 | ⚪ Not started | 0% | Search page on real API |
-| `FE-2.2` | S2 | Frontend | Publication detail drawer: abstract, authors, MeSH, PMID/DOI links, 'Not reported' | 3 | ⚪ Not started | 0% | Drawer component + tests |
-| `FE-2.3` | S2 | Frontend | Mock API (MSW) generated from OpenAPI so UI work is never blocked | 2 | ⚪ Not started | 0% | Mocks for all S2 endpoints |
-| `FE-3.1` | S3 | Frontend | Assistant chat page; SSE client for stage, token, citation, done, error events | 5 | ⚪ Not started | 0% | Streaming chat UI |
-| `FE-3.2` | S3 | Frontend | Citation chips [ref:PMID] open the publication drawer; trace panel of tool calls | 3 | ⚪ Not started | 0% | Clickable citations |
-| `FE-3.3` | S3 | Frontend | Badges: AI synthesis, Source verbatim, Not reported; partial-source warning banner | 2 | ⚪ Not started | 0% | Badge components |
-| `FE-4.1` | S4 | Frontend | Deploy to Cloudflare Pages; per-environment config | 2 | ⚪ Not started | 0% | Public staging URL |
-| `FE-4.2` | S4 | Frontend | Playwright E2E (search, chat) + axe accessibility checks | 3 | ⚪ Not started | 0% | Tests in CI |
-| `FE-4.3` | S4 | Frontend | Polish loading, empty and error states; write demo script | 2 | ⚪ Not started | 0% | Demo-ready UI |
+| `FE-2.1` | S2 | Frontend | Literature search page: query, date range, publication type, result list, paging | 5 | 🔵 In progress | 80% | Search page on real API |
+| `FE-2.2` | S2 | Frontend | Publication detail drawer: abstract, authors, MeSH, PMID/DOI links, 'Not reported' | 3 | 🟢 Done | 100% | Drawer component + tests |
+| `FE-2.3` | S2 | Frontend | Mock API (MSW) generated from OpenAPI so UI work is never blocked | 2 | 🔵 In progress | 90% | Mocks for all S2 endpoints |
+| `FE-3.1` | S3 | Frontend | Assistant chat page; SSE client for stage, token, citation, done, error events | 5 | 🔵 In progress | 85% | Streaming chat UI |
+| `FE-3.2` | S3 | Frontend | Citation chips [ref:PMID] open the publication drawer; trace panel of tool calls | 3 | 🟢 Done | 100% | Clickable citations |
+| `FE-3.3` | S3 | Frontend | Badges: AI synthesis, Source verbatim, Not reported; partial-source warning banner | 2 | 🟢 Done | 100% | Badge components |
+| `FE-4.1` | S4 | Frontend | Deploy to Cloudflare Pages; per-environment config | 2 | 🔵 In progress | 50% | Public staging URL |
+| `FE-4.2` | S4 | Frontend | Playwright E2E (search, chat) + axe accessibility checks | 3 | 🔵 In progress | 80% | Tests in CI |
+| `FE-4.3` | S4 | Frontend | Polish loading, empty and error states; write demo script | 2 | 🔵 In progress | 40% | Demo-ready UI |
 | `FE-5.1` | S5 | Frontend | Trials explorer page: search, filters, trial card | 5 | ⚪ Not started | 0% | Trials page on real API |
 | `FE-5.2` | S5 | Frontend | Multi-source answer view: sources grouped by server; ConflictBanner | 5 | ⚪ Not started | 0% | Multi-source UI |
 | `FE-5.3` | S5 | Frontend | Server status page from /api/v1/servers | 3 | ⚪ Not started | 0% | Status page |

@@ -49,8 +49,9 @@ writes audit; MCP servers only expose typed tools over source integrations.
   completes the scaffold.
 - The tracker holds 96 tasks / 366 points and integrates on `dev`; `main`
   publishes Pages. See [PROGRESS.md](PROGRESS.md) for the current board.
-- Branch protection and branch naming rules are active on all three code
-  repositories; the live export is in
+- Branch naming rules are active on all three code repositories. `main` needs a
+  PR with one approving review; `dev` accepts direct pushes from any team member,
+  with force-push and branch deletion still blocked. The live export is in
   `clinical-intelligence-project-tracker/shared_folder/root/repo-rulesets.json`.
 
 ## Local data plane

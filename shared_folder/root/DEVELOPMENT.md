@@ -136,7 +136,7 @@ The tracker `README.md` and `wiki/*.md` are generated. Never hand-edit them.
 | Branch | Purpose | Rules |
 |---|---|---|
 | `main` | Released code only | Protected. The owner merges at the end of a stage |
-| `dev` | Integration; always builds | Protected. PR target for normal work |
+| `dev` | Integration; always builds | Direct push allowed; force-push and deletion blocked (decision A13) |
 | `feat/<TASK-ID>-<slug>` | One task | Branch from `dev` |
 
 Allowed branch prefixes: `feat/`, `fix/`, `hotfix/`, `chore/`, `docs/`,
@@ -148,16 +148,19 @@ Rules:
 1. One task, one branch, one PR. PR title starts with the task ID:
    `MCP-2.1: add search_pubmed tool`.
 2. Keep a PR under about 400 changed lines.
-3. One approval from the repo owner or designated reviewer. Frontend PRs that
-   change API calls also need Gopikasri. If the owner wrote the PR, the other
-   engineer approves.
-4. Green CI before merge. No direct pushes to `dev` or `main` for code.
+3. One approving review from the repo owner or designated reviewer is required
+   before merge. Frontend PRs that change API calls also need Gopikasri. If the
+   owner wrote the PR, the other engineer approves.
+4. Green CI and one approving review before merging to `main`. `dev` accepts
+   direct pushes from any team member; a PR is still the norm when review is
+   wanted (decision A13).
 5. No secrets in git. `.env` locally, GitHub Actions secrets in CI.
 6. No documentation inside code repositories beyond the operating files.
 
-Markdown-only setup files may be pushed directly to `dev` during S0 when the
-owner explicitly asks (decision A3 in `DECISIONS.md`). Code still follows the PR
-flow.
+Direct pushes to `dev` are allowed for any team member, markdown-only files
+included, but force-push and branch deletion stay blocked (decision A13 in
+`DECISIONS.md`). `main` remains PR-only (decision A12). The tracker sync workflows
+are the only direct commits to the tracker's published branch.
 
 ## 6. Environment and secrets
 
