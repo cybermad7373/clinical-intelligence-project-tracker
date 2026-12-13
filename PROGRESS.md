@@ -1,6 +1,6 @@
 # PROGRESS.md - clinical-intelligence-project-tracker
 
-Last updated: 2026-12-09
+Last updated: 2026-12-13
 Owner: shared / stage lead
 Branch: `dev` (integration); `main` publishes GitHub Pages
 
@@ -38,6 +38,16 @@ Branch: `dev` (integration); `main` publishes GitHub Pages
 
 The tracker is the source of truth. This table reflects the last known state and
 flags the known drift between code and task status.
+
+## What changed on 2026-12-13
+
+- Branch policy: the three code repositories now allow direct pushes to `dev`
+  from any team member, with force-push and branch deletion still blocked; `main`
+  stays PR-only with one approving review (A13 supersedes the direct-push clause
+  of A12). Tracker plan changes remain PR-only (T15). No task or code changes.
+- Announced the change in GitHub Discussions (Announcements, #98); Discussions is
+  now enabled on the tracker repository. The three code repositories still have
+  Discussions disabled.
 
 ## What changed on 2026-12-09
 

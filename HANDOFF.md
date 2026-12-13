@@ -1,6 +1,6 @@
 # HANDOFF.md - clinical-intelligence-project-tracker
 
-Last updated: 2026-12-09
+Last updated: 2026-12-13
 Owner: shared / stage lead
 Branch: `dev` (integration); `main` publishes GitHub Pages
 Next session: verify the no-date migration in generated views, then continue the
@@ -77,3 +77,4 @@ git diff --stat
 | 2026-12-06 | Complete POC plan migration | Removed all dates, repurposed S6, added 28 POC tasks (96/366), corrected S0 statuses, updated rules and risks |
 | 2026-12-09 | Moderate branch policy | Recorded T15; tracker plan changes are PR-only into `dev`; generated sync commits remain the only direct-commit path |
 | 2026-12-09 | FE progress update | FE-1.1/1.2/2.2/3.2/3.3 Done; FE-2.1/2.3/3.1/4.1/4.2/4.3 In progress; overall 10% (37.6/366) |
+| 2026-12-13 | Git policy (A13) announcement | Enabled Discussions and opened Announcements #98 for the `dev` direct-push change; synced DECISIONS, ruleset export and docs. No task changes |

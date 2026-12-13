@@ -162,9 +162,9 @@
    "pct": 60,
    "depends": "",
    "deliverable": "Rules active on main and dev",
-   "notes": "Moderate rulesets active on all three repos: 1 approving review required, stale approvals dismissed on push, direct pushes to dev/main blocked; CODEOWNERS not verified.",
-   "updated_at": "2026-12-09T12:00:00Z",
-   "updated_by_name": "Branch policy update"
+    "notes": "Rulesets active on all three repos: main needs 1 approving review (stale approvals dismissed on push) and no direct pushes; dev allows direct pushes from any member with force-push/deletion blocked (A13); CODEOWNERS not verified.",
+    "updated_at": "2026-12-13T12:00:00Z",
+    "updated_by_name": "Branch policy update (A13)"
   },
   {
    "id": "FE-1.1",

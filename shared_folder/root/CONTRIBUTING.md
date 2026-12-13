@@ -41,8 +41,11 @@ artefacts that the build owns.
    the other engineer approves.
 7. Green CI before merge.
 
-No direct pushes to `dev` or `main` on any repository. All changes, including
-markdown-only files, go through a PR (decision A12 in `DECISIONS.md`).
+Direct pushes to `main` are blocked; everything reaches `main` through a PR with
+one approving review (decision A12). `dev` accepts direct pushes from any team
+member, including markdown-only files, with force-push and branch deletion still
+blocked; open a PR into `dev` when the change needs review (decision A13 in
+`DECISIONS.md`).
 
 ## Review checklist
 

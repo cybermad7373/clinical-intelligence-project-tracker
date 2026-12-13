@@ -136,7 +136,7 @@ The tracker `README.md` and `wiki/*.md` are generated. Never hand-edit them.
 | Branch | Purpose | Rules |
 |---|---|---|
 | `main` | Released code only | Protected. The owner merges at the end of a stage |
-| `dev` | Integration; always builds | Protected. PR target for normal work |
+| `dev` | Integration; always builds | Direct push allowed; force-push and deletion blocked (decision A13) |
 | `feat/<TASK-ID>-<slug>` | One task | Branch from `dev` |
 
 Allowed branch prefixes: `feat/`, `fix/`, `hotfix/`, `chore/`, `docs/`,
@@ -151,14 +151,16 @@ Rules:
 3. One approving review from the repo owner or designated reviewer is required
    before merge. Frontend PRs that change API calls also need Gopikasri. If the
    owner wrote the PR, the other engineer approves.
-4. Green CI and one approving review before merge. No direct pushes to `dev` or
-   `main` on any repository.
+4. Green CI and one approving review before merging to `main`. `dev` accepts
+   direct pushes from any team member; a PR is still the norm when review is
+   wanted (decision A13).
 5. No secrets in git. `.env` locally, GitHub Actions secrets in CI.
 6. No documentation inside code repositories beyond the operating files.
 
-All changes, including markdown-only setup files, go through a PR into `dev`
-(decision A12 in `DECISIONS.md`). The only direct commits are the tracker sync
-workflows' generated commits.
+Direct pushes to `dev` are allowed for any team member, markdown-only files
+included, but force-push and branch deletion stay blocked (decision A13 in
+`DECISIONS.md`). `main` remains PR-only (decision A12). The tracker sync workflows
+are the only direct commits to the tracker's published branch.
 
 ## 6. Environment and secrets
 

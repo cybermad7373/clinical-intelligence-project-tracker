@@ -22,6 +22,7 @@ Statuses: `Accepted`, `Superseded`, `Proposed`, `Open`.
 | A10 | 2026-12-06 | The tracker has no planned start/end, actual-end, due or needed-by dates. Progress is the points-weighted overall percentage only | Accepted | Removes schedule noise; status is the single measure |
 | A11 | 2026-12-06 | S6 is the complete POC add-on: all 16 servers with 2-3 real tools each, a manifest, a seeded backend path, a UI surface and a side-by-side test | Accepted | A demonstrable POC beats a broad but shallow catalogue |
 | A12 | 2026-12-09 | Moderate branch policy: a PR into `dev` or `main` requires one approving review; stale approvals are dismissed on push; direct pushes are blocked on the three code repositories. Supersedes A3 and the direct-`dev` clause of A9 | Accepted | The lenient profile allowed merges with zero approvals; strict extras (code owners, last-push approval, thread resolution) stay deferred |
+| A13 | 2026-12-13 | Direct pushes are allowed to `dev` on the three code repositories for any team member; `dev` keeps force-push and branch deletion protection. `main` stays PR-only with one approving review. Supersedes the direct-push clause of A12 | Accepted | The review gate blocked routine `dev` integration; opening `dev` while guarding history keeps momentum without risking `main` |
 
 ## Inherited platform decisions (do not reopen without new information)
 

@@ -1,6 +1,6 @@
 # Full Task Backlog
 
-> Total: **96 tasks** · **366 points** · **10% complete** (updated `2026-12-12 19:04 UTC`)
+> Total: **96 tasks** · **366 points** · **10% complete** (updated `2026-12-13 10:29 UTC`)
 
 ## S0 · Foundations and onboarding
 
@@ -16,7 +16,7 @@
 | `MCP-0.2` | Scaffold MCP repo: shared/, servers/, registry/ (merge temp/first into dev) | MCP | Dharshini | Gopikasri | 3 | 🔵 In progress | 30% | — | Repo layout per docs/01 section 6 | Structure merged with placeholders; shared/, registry/ and probe are still missing. |
 | `MCP-0.3` | MCP CI: lint, tests; nightly probe workflow (probe_endpoints.py) | MCP | Dharshini | Gopikasri | 2 | ⚪ Not started | 0% | MCP-0.2 | Green CI + nightly run | — |
 | `BE-0.3` | Spike: hello-world FastMCP server called from a Python client | Backend | Dharshini | Gopikasri | 2 | ⚪ Not started | 0% | — | Demo + short README note | — |
-| `OPS-0.1` | Branch protection, PR template, CODEOWNERS in all 3 repos | MCP | Dharshini | Gopikasri | 1 | 🔵 In progress | 60% | — | Rules active on main and dev | Moderate rulesets active on all three repos: 1 approving review required, stale approvals dismissed on push, direct pushes to dev/main blocked; CODEOWNERS not verified. |
+| `OPS-0.1` | Branch protection, PR template, CODEOWNERS in all 3 repos | MCP | Dharshini | Gopikasri | 1 | 🔵 In progress | 60% | — | Rules active on main and dev | Rulesets active on all three repos: main needs 1 approving review (stale approvals dismissed on push) and no direct pushes; dev allows direct pushes from any member with force-push/deletion blocked (A13); CODEOWNERS not verified. |
 
 ## S1 · Contracts and walking skeleton
 

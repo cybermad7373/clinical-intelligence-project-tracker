@@ -1,7 +1,7 @@
 {
-  "exported_at": "2026-12-09",
-  "source": "GitHub repository rulesets (live export via gh api)",
-  "policy_profile": "poc-moderate",
+  "exported_at": "2026-12-13",
+  "source": "GitHub repository rulesets (reference; dev ruleset added by decision A13, apply via gh api)",
+  "policy_profile": "poc-dev-open",
   "applies_to": [
     "cybermad7373/clinical-intelligence-backend",
     "cybermad7373/clinical-intelligence-frontend",
@@ -26,16 +26,14 @@
   ],
   "rulesets": [
     {
-      "name": "Core Branch Protection (main, master, dev, develop)",
+      "name": "Core Branch Protection (main, master)",
       "target": "branch",
       "enforcement": "active",
       "conditions": {
         "ref_name": {
           "include": [
             "refs/heads/main",
-            "refs/heads/master",
-            "refs/heads/dev",
-            "refs/heads/develop"
+            "refs/heads/master"
           ],
           "exclude": []
         }
@@ -66,6 +64,32 @@
               "rebase"
             ]
           }
+        }
+      ],
+      "bypass_actors": []
+    },
+    {
+      "name": "Dev Branch Protection (dev, develop)",
+      "target": "branch",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "include": [
+            "refs/heads/dev",
+            "refs/heads/develop"
+          ],
+          "exclude": []
+        }
+      },
+      "rules": [
+        {
+          "type": "creation"
+        },
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
         }
       ],
       "bypass_actors": []

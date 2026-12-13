@@ -1,7 +1,7 @@
 # HANDOFF.md - CIP workspace handoff
 
-Last updated: 2026-12-09
-Prepared by: agent session (moderate branch policy, FE progress sync)
+Last updated: 2026-12-13
+Prepared by: agent session (A13 policy announcement, tracker sync)
 Next owner: whoever picks up the S0 critical path
 
 ## Where we are
@@ -34,7 +34,7 @@ Next owner: whoever picks up the S0 critical path
 | 4 | Fill the backend skeleton; make `/docs` and `/health` run | Gopikasri | BE-0.1 | App starts; ruff, mypy, pytest configured |
 | 5 | Confirm Q7 contact email; register the NCBI key | Gopikasri | MCP-0.1 | Key in GitHub secrets; name in `.env.example` |
 | 6 | Record PubMed esearch/efetch fixtures | Gopikasri | MCP-0.4 | `fixtures/` committed with notes |
-| 7 | Confirm CODEOWNERS; moderate rules are active (1 approval, no direct pushes) | Dharshini | OPS-0.1 | CODEOWNERS present and reviewers active on all three repos |
+| 7 | Confirm CODEOWNERS; branch rules active (`main` PR-only with 1 approval; `dev` open to direct pushes; force-push/deletion blocked) | Dharshini | OPS-0.1 | CODEOWNERS present and reviewers active on all three repos |
 
 ## Resume commands
 
@@ -113,3 +113,4 @@ git pull --ff-only
 | 2026-12-06 | Complete POC tracker migration | Removed dates, set points-weighted status, repurposed S6 for 16-server POC (96/366), corrected S0 statuses, updated rules, scripts, UI, workbook and team guide |
 | 2026-12-09 | Moderate branch policy | Required 1 approving review with stale-review dismissal on the three code repos; removed direct-push exceptions from the docs; recorded A12 |
 | 2026-12-09 | FE progress sync | Updated FE rows to the merged S1-S3 core and the FE-4.1/FE-4.2 branches; overall 10% (37.6 / 366) |
+| 2026-12-13 | Git policy (A13) announcement | Opened the tracker Discussions (Announcements #98) so the team sees the `dev` direct-push change; recorded A13 and refreshed docs and the ruleset export. No task changes |

@@ -1,6 +1,6 @@
 # PROGRESS.md - CIP workspace status
 
-Last updated: 2026-12-09
+Last updated: 2026-12-13
 Source of truth for tasks: `clinical-intelligence-project-tracker/data/tasks.json`
 and the GitHub issues synced from it. This file is a snapshot; when it disagrees
 with the tracker, the tracker wins and this file is corrected.
@@ -33,6 +33,16 @@ with the tracker, the tracker wins and this file is corrected.
 
 Overall tracker: 7 of 96 tasks Done (37.6 of 366 points, 10%). S0: 2 of 11 Done.
 S6 is the complete POC add-on: 37 tasks / 191 points across all 16 servers.
+
+## What changed on 2026-12-13
+
+- Branch policy relaxed on the three code repositories: `dev` now accepts direct
+  pushes from any team member, while force-push and branch deletion stay blocked.
+  `main` remains PR-only with one approving review (A13 supersedes the direct-push
+  clause of A12). No code or contract changes.
+- Announced the change to the team in GitHub Discussions on the tracker
+  (Announcements, #98); Discussions is now enabled on the tracker repository.
+  The three code repositories still have Discussions disabled.
 
 ## What changed on 2026-12-09
 
