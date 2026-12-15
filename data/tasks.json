@@ -858,7 +858,10 @@
    "pct": 100,
    "depends": "MCP-5.1",
    "deliverable": "Trials page on real API",
-   "notes": "TrialsPage + MSW mocks + Vitest/axe tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
+   "notes": "TrialsPage + MSW mocks + Vitest/axe tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending.",
+   "actual_end": "2026-12-15",
+   "updated_at": "2026-12-15T13:43:00Z",
+   "updated_by_name": "Excel sync"
   },
   {
    "id": "FE-5.2",
@@ -874,7 +877,10 @@
    "pct": 100,
    "depends": "BE-5.1",
    "deliverable": "Multi-source UI",
-   "notes": "ConflictBanner + MultiSourceCitations + conflict SSE event on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
+   "notes": "ConflictBanner + MultiSourceCitations + conflict SSE event on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending.",
+   "actual_end": "2026-12-15",
+   "updated_at": "2026-12-15T13:43:00Z",
+   "updated_by_name": "Excel sync"
   },
   {
    "id": "FE-5.3",
@@ -890,7 +896,10 @@
    "pct": 100,
    "depends": "BE-5.2",
    "deliverable": "Status page",
-   "notes": "ServersPage (/api/v1/servers) + MSW mocks + tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
+   "notes": "ServersPage (/api/v1/servers) + MSW mocks + tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending.",
+   "actual_end": "2026-12-15",
+   "updated_at": "2026-12-15T13:43:00Z",
+   "updated_by_name": "Excel sync"
   },
   {
    "id": "MCP-5.1",
@@ -1034,7 +1043,10 @@
    "pct": 100,
    "depends": "BE-6.2",
    "deliverable": "History sidebar",
-   "notes": "HistoryPage + Last-Event-ID resume in AssistantPage on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
+   "notes": "HistoryPage + Last-Event-ID resume in AssistantPage on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending.",
+   "actual_end": "2026-12-15",
+   "updated_at": "2026-12-15T13:43:00Z",
+   "updated_by_name": "Excel sync"
   },
   {
    "id": "FE-6.3",
@@ -1050,7 +1062,10 @@
    "pct": 100,
    "depends": "MCP-6.2",
    "deliverable": "Export + drug page",
-   "notes": "Markdown/Print-PDF export + DrugsPage (FAERS PRR + disclaimer) on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
+   "notes": "Markdown/Print-PDF export + DrugsPage (FAERS PRR + disclaimer) on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending.",
+   "actual_end": "2026-12-15",
+   "updated_at": "2026-12-15T13:43:00Z",
+   "updated_by_name": "Excel sync"
   },
   {
    "id": "MCP-6.1",

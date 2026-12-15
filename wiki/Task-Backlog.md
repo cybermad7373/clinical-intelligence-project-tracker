@@ -1,6 +1,6 @@
 # Full Task Backlog
 
-> Total: **68 tasks** · **216 points** · **41% complete** (updated `2026-12-15 13:41 UTC`)
+> Total: **68 tasks** · **216 points** · **41% complete** (updated `2026-12-15 13:43 UTC`)
 
 ## S0 · Foundations & onboarding (`2026-12-01` → `2026-12-12`)
 
@@ -80,9 +80,9 @@
 
 | ID | Task | Repo | Owner | Reviewer | Pts | Planned | Status | % | Actual End | Depends On | Deliverable | Notes |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| `FE-5.1` | Trials explorer page: search, filters, trial card | Frontend | Ruthravarshan | Gopikasri | 5 | `2027-02-22` → `2027-04-02` | 🟢 Done | 100% | `—` | MCP-5.1 | Trials page on real API | TrialsPage + MSW mocks + Vitest/axe tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
-| `FE-5.2` | Multi-source answer view: sources grouped by server; ConflictBanner | Frontend | Ruthravarshan | Gopikasri | 5 | `2027-02-22` → `2027-04-02` | 🟢 Done | 100% | `—` | BE-5.1 | Multi-source UI | ConflictBanner + MultiSourceCitations + conflict SSE event on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
-| `FE-5.3` | Server status page from /api/v1/servers | Frontend | Ruthravarshan | Gopikasri | 3 | `2027-02-22` → `2027-04-02` | 🟢 Done | 100% | `—` | BE-5.2 | Status page | ServersPage (/api/v1/servers) + MSW mocks + tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
+| `FE-5.1` | Trials explorer page: search, filters, trial card | Frontend | Ruthravarshan | Gopikasri | 5 | `2027-02-22` → `2027-04-02` | 🟢 Done | 100% | `2026-12-15` | MCP-5.1 | Trials page on real API | TrialsPage + MSW mocks + Vitest/axe tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
+| `FE-5.2` | Multi-source answer view: sources grouped by server; ConflictBanner | Frontend | Ruthravarshan | Gopikasri | 5 | `2027-02-22` → `2027-04-02` | 🟢 Done | 100% | `2026-12-15` | BE-5.1 | Multi-source UI | ConflictBanner + MultiSourceCitations + conflict SSE event on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
+| `FE-5.3` | Server status page from /api/v1/servers | Frontend | Ruthravarshan | Gopikasri | 3 | `2027-02-22` → `2027-04-02` | 🟢 Done | 100% | `2026-12-15` | BE-5.2 | Status page | ServersPage (/api/v1/servers) + MSW mocks + tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
 | `MCP-5.1` | s01 trial registry server: search_trials, get_trial (ClinicalTrials.gov v2) | MCP | Gopikasri | Dharshini | 8 | `2027-02-22` → `2027-04-02` | ⚪ Not started | 0% | `—` | — | Server + tests | — |
 | `BE-5.1` | Multi-MCP planner: async DAG, parallel calls, per-tool timeout, partial results | Backend | Gopikasri | Dharshini | 6 | `2027-02-22` → `2027-04-02` | ⚪ Not started | 0% | `—` | — | Executor + tests | — |
 | `BE-5.2` | GET /api/v1/servers discovery endpoint | Backend | Gopikasri | Dharshini | 2 | `2027-02-22` → `2027-04-02` | ⚪ Not started | 0% | `—` | — | Endpoint + tests | — |
@@ -96,8 +96,8 @@
 | ID | Task | Repo | Owner | Reviewer | Pts | Planned | Status | % | Actual End | Depends On | Deliverable | Notes |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | `FE-6.1` | OIDC login (PKCE), user menu, protected routes | Frontend | Ruthravarshan | Gopikasri | 5 | `2027-04-05` → `2027-05-14` | 🔵 In progress | 90% | `—` | BE-6.3 | Login flow | OIDC PKCE client, UserMenu, ProtectedRoute on feat/fe-s5-s6-complete-ui (9d1e22a); awaiting IDP config & PR merge. |
-| `FE-6.2` | Conversation history list + resume (Last-Event-ID) | Frontend | Ruthravarshan | Gopikasri | 3 | `2027-04-05` → `2027-05-14` | 🟢 Done | 100% | `—` | BE-6.2 | History sidebar | HistoryPage + Last-Event-ID resume in AssistantPage on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
-| `FE-6.3` | Export answer (Markdown/PDF) + Drug profile page | Frontend | Ruthravarshan | Gopikasri | 5 | `2027-04-05` → `2027-05-14` | 🟢 Done | 100% | `—` | MCP-6.2 | Export + drug page | Markdown/Print-PDF export + DrugsPage (FAERS PRR + disclaimer) on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
+| `FE-6.2` | Conversation history list + resume (Last-Event-ID) | Frontend | Ruthravarshan | Gopikasri | 3 | `2027-04-05` → `2027-05-14` | 🟢 Done | 100% | `2026-12-15` | BE-6.2 | History sidebar | HistoryPage + Last-Event-ID resume in AssistantPage on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
+| `FE-6.3` | Export answer (Markdown/PDF) + Drug profile page | Frontend | Ruthravarshan | Gopikasri | 5 | `2027-04-05` → `2027-05-14` | 🟢 Done | 100% | `2026-12-15` | MCP-6.2 | Export + drug page | Markdown/Print-PDF export + DrugsPage (FAERS PRR + disclaimer) on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending. |
 | `MCP-6.1` | s02 expansion: search_epmc, resolve_doi (Crossref), get_oa_locations (Unpaywall) | MCP | Gopikasri | Dharshini | 6 | `2027-04-05` → `2027-05-14` | ⚪ Not started | 0% | `—` | — | 3 tools + tests | — |
 | `BE-6.1` | Composite workflow trial_publication_linkage (s01 + s02) in backend workflow engine | Backend | Gopikasri | Dharshini | 5 | `2027-04-05` → `2027-05-14` | ⚪ Not started | 0% | `—` | — | Workflow + tests | — |
 | `BE-6.2` | Conversation persistence in Supabase + resume | Backend | Gopikasri | Dharshini | 3 | `2027-04-05` → `2027-05-14` | ⚪ Not started | 0% | `—` | — | Tables + endpoints | — |
