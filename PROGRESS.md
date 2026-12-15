@@ -1,6 +1,6 @@
 # PROGRESS.md - clinical-intelligence-project-tracker
 
-Last updated: 2026-12-04
+Last updated: 2026-12-15
 Owner: shared / stage lead
 
 ## Snapshot
@@ -9,8 +9,8 @@ Owner: shared / stage lead
 |---|---|
 | Branch | `main` |
 | Live tracker | Active (GitHub Pages) |
-| Tasks | 68 total, 0 Done, 216 points |
-| S0 | 11 tasks, 0 Done |
+| Tasks | 68 total, 20 Done, 4 In progress, 63.4 / 216 points (29%) |
+| S0 | 11 tasks, 5 Done, 2 In progress |
 | Excel | Two-way synced |
 | Wiki and README | Generated from `data/*.json` |
 | Docs | Team guide, MCP docs, server pages present |
@@ -21,17 +21,17 @@ Owner: shared / stage lead
 
 | ID | Owner | Task | Status |
 |---|---|---|---|
-| FE-0.1 | Ruthravarshan | Scaffold frontend | Not started (code merged; tracker stale) |
-| FE-0.2 | Ruthravarshan | UI kit and wireframes | Not started (wireframes merged) |
-| FE-0.3 | Ruthravarshan | Frontend CI | Not started (CI merged) |
-| BE-0.1 | Gopikasri | Backend scaffold | Not started (structure merged; files empty) |
+| FE-0.1 | Ruthravarshan | Scaffold frontend | Done (PR #1) |
+| FE-0.2 | Ruthravarshan | UI kit and wireframes | Done (PR #1, PR #4) |
+| FE-0.3 | Ruthravarshan | Frontend CI | Done (active on `dev`) |
+| BE-0.1 | Gopikasri | Backend scaffold | Done (PR #3) |
 | BE-0.2 | Gopikasri | Backend CI | Not started |
 | BE-0.3 | Dharshini | Hello-world FastMCP spike | Not started |
 | MCP-0.1 | Gopikasri | NCBI key and `.env.example` | Not started; Q7 blocks |
-| MCP-0.2 | Dharshini | MCP scaffold and registry | Not started; structure merged with empty files; shared/registry/probe missing; critical path |
-| MCP-0.3 | Dharshini | MCP CI and nightly probe | Not started |
+| MCP-0.2 | Dharshini | MCP scaffold and registry | Done (PR #3) |
+| MCP-0.3 | Dharshini | MCP CI and nightly probe | In progress (CI active; nightly probe pending) |
 | MCP-0.4 | Gopikasri | PubMed fixtures | Not started |
-| OPS-0.1 | Dharshini | Branch protection, PR template, CODEOWNERS | Not started (rules active on all 3 repos; PR templates added; CODEOWNERS not verified) |
+| OPS-0.1 | Dharshini | Branch protection, PR template, CODEOWNERS | In progress (rulesets & PR templates active; CODEOWNERS pending) |
 
 The tracker is the source of truth. This table reflects the last known state and
 flags the known drift between code and task status.

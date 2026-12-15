@@ -1,19 +1,17 @@
 # HANDOFF.md - clinical-intelligence-project-tracker
 
-Last updated: 2026-12-04
+Last updated: 2026-12-15
 Owner: shared / stage lead
-Next session: update task statuses, then rebuild the workbook, README and wiki
+Next session: complete remaining S0/S1 backend & MCP tasks (BE-0.2, BE-0.3, BE-1.1, BE-1.2, MCP-0.3, MCP-0.4) and FE-1.3 OpenAPI sign-off
 
 ## Where we are
 
 - The tracker is live on GitHub Pages and is the task source of truth.
-- 68 tasks, 216 points, 0 Done in the tracker.
-- The frontend and backend scaffolds have merged, but the tracker still shows
-  their S0 tasks as Not started. The dashboard understates progress.
-- Root-level agent setup files are in `shared_folder/root/`; the per-repository
-  files are already on their branches.
-- Generated files (`README.md`, `wiki/`, Excel) are unchanged because
-  `data/*.json` was not edited.
+- 68 tasks, 20 Done, 4 In progress, 63.4 / 216 points (29%).
+- Frontend (`dev` @ `ce8610f`): 13/21 tasks Done (FE-0.1–0.3, FE-1.1–1.2, FE-2.1–2.3, FE-3.1–3.3, FE-4.2–4.3), FE-4.1 In progress (70%).
+- Backend (`dev` @ `3db1c48`): BE-0.1 Done, BE-1.1 In progress (60%).
+- MCP (`dev` @ `26fc353`): MCP-0.2, MCP-1.2, MCP-1.3, MCP-1.4, MCP-2.1, MCP-2.2 Done; MCP-0.3 In progress (50%).
+- Generated files (`README.md`, `wiki/`, `exports/CIP_Project_Tracker.xlsx`) rebuilt from `data/tasks.json`.
 
 ## What to do next
 

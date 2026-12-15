@@ -12,29 +12,29 @@
 
 | Team Member | Primary Focus | Tasks | Points | Earned | % Complete |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Ruthravarshan** | Frontend (`React 18 + Vite`), UI kits, E2E/a11y, Cloudflare Pages, cross-reviews | 21 | 68 | 0.0 | 0% |
-| **Gopikasri** | MCP Servers (`s01–s16`), `shared/http_client`, `cip-contracts`, PubMed/Trials/Drug tools | 23 | 74 | 0.0 | 0% |
-| **Dharshini** | Backend (`FastAPI`), SSE streaming, LLM planner, Citation lock, OIDC, Render deploy | 24 | 74 | 0.0 | 0% |
+| **Ruthravarshan** | Frontend (`React 18 + Vite`), UI kits, E2E/a11y, Cloudflare Pages, cross-reviews | 21 | 68 | 40.4 | 59% |
+| **Gopikasri** | MCP Servers (`s01–s16`), `shared/http_client`, `cip-contracts`, PubMed/Trials/Drug tools | 23 | 74 | 11.2 | 15% |
+| **Dharshini** | Backend (`FastAPI`), SSE streaming, LLM planner, Citation lock, OIDC, Render deploy | 24 | 74 | 11.8 | 16% |
 
-## Ruthravarshan (0 / 21 done · 0%)
+## Ruthravarshan (13 / 21 done · 59%)
 
 | ID | Stage | Repo | Task | Pts | Due | Status | % | Deliverable |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- | :---: | :--- |
-| `FE-0.1` | S0 | Frontend | Scaffold React 18 + TypeScript + Vite repo; ESLint, Prettier, folder structure | 3 | `2026-12-12` | ⚪ Not started | 0% | Runnable app on dev branch |
-| `FE-0.2` | S0 | Frontend | Pick UI kit; wireframe Search, Publication detail and Assistant screens | 3 | `2026-12-12` | ⚪ Not started | 0% | Wireframes reviewed by team |
-| `FE-0.3` | S0 | Frontend | Frontend CI: lint, type-check, Vitest on every PR | 2 | `2026-12-12` | ⚪ Not started | 0% | Green CI badge |
-| `FE-1.1` | S1 | Frontend | App shell: layout, routing (Home, Search, Assistant, About), theme | 3 | `2026-12-26` | ⚪ Not started | 0% | Navigable shell |
-| `FE-1.2` | S1 | Frontend | API client with VITE_API_BASE_URL; health call; 'Waking the server' state after 5 s | 3 | `2026-12-26` | ⚪ Not started | 0% | Status widget on Home |
+| `FE-0.1` | S0 | Frontend | Scaffold React 18 + TypeScript + Vite repo; ESLint, Prettier, folder structure | 3 | `2026-12-12` | 🟢 Done | 100% | Runnable app on dev branch |
+| `FE-0.2` | S0 | Frontend | Pick UI kit; wireframe Search, Publication detail and Assistant screens | 3 | `2026-12-12` | 🟢 Done | 100% | Wireframes reviewed by team |
+| `FE-0.3` | S0 | Frontend | Frontend CI: lint, type-check, Vitest on every PR | 2 | `2026-12-12` | 🟢 Done | 100% | Green CI badge |
+| `FE-1.1` | S1 | Frontend | App shell: layout, routing (Home, Search, Assistant, About), theme | 3 | `2026-12-26` | 🟢 Done | 100% | Navigable shell |
+| `FE-1.2` | S1 | Frontend | API client with VITE_API_BASE_URL; health call; 'Waking the server' state after 5 s | 3 | `2026-12-26` | 🟢 Done | 100% | Status widget on Home |
 | `FE-1.3` | S1 | Frontend | Review and sign off OpenAPI draft with backend | 1 | `2026-12-26` | ⚪ Not started | 0% | Signed-off contract |
-| `FE-2.1` | S2 | Frontend | Literature search page: query, date range, publication type, result list, paging | 5 | `2027-01-15` | ⚪ Not started | 0% | Search page on real API |
-| `FE-2.2` | S2 | Frontend | Publication detail drawer: abstract, authors, MeSH, PMID/DOI links, 'Not reported' | 3 | `2027-01-15` | ⚪ Not started | 0% | Drawer component + tests |
-| `FE-2.3` | S2 | Frontend | Mock API (MSW) generated from OpenAPI so UI work is never blocked | 2 | `2027-01-15` | ⚪ Not started | 0% | Mocks for all S2 endpoints |
-| `FE-3.1` | S3 | Frontend | Assistant chat page; SSE client for stage, token, citation, done, error events | 5 | `2027-02-05` | ⚪ Not started | 0% | Streaming chat UI |
-| `FE-3.2` | S3 | Frontend | Citation chips [ref:PMID] open the publication drawer; trace panel of tool calls | 3 | `2027-02-05` | ⚪ Not started | 0% | Clickable citations |
-| `FE-3.3` | S3 | Frontend | Badges: AI synthesis, Source verbatim, Not reported; partial-source warning banner | 2 | `2027-02-05` | ⚪ Not started | 0% | Badge components |
-| `FE-4.1` | S4 | Frontend | Deploy to Cloudflare Pages; per-environment config | 2 | `2027-02-19` | ⚪ Not started | 0% | Public staging URL |
-| `FE-4.2` | S4 | Frontend | Playwright E2E (search, chat) + axe accessibility checks | 3 | `2027-02-19` | ⚪ Not started | 0% | Tests in CI |
-| `FE-4.3` | S4 | Frontend | Polish loading, empty and error states; write demo script | 2 | `2027-02-19` | ⚪ Not started | 0% | Demo-ready UI |
+| `FE-2.1` | S2 | Frontend | Literature search page: query, date range, publication type, result list, paging | 5 | `2027-01-15` | 🟢 Done | 100% | Search page on real API |
+| `FE-2.2` | S2 | Frontend | Publication detail drawer: abstract, authors, MeSH, PMID/DOI links, 'Not reported' | 3 | `2027-01-15` | 🟢 Done | 100% | Drawer component + tests |
+| `FE-2.3` | S2 | Frontend | Mock API (MSW) generated from OpenAPI so UI work is never blocked | 2 | `2027-01-15` | 🟢 Done | 100% | Mocks for all S2 endpoints |
+| `FE-3.1` | S3 | Frontend | Assistant chat page; SSE client for stage, token, citation, done, error events | 5 | `2027-02-05` | 🟢 Done | 100% | Streaming chat UI |
+| `FE-3.2` | S3 | Frontend | Citation chips [ref:PMID] open the publication drawer; trace panel of tool calls | 3 | `2027-02-05` | 🟢 Done | 100% | Clickable citations |
+| `FE-3.3` | S3 | Frontend | Badges: AI synthesis, Source verbatim, Not reported; partial-source warning banner | 2 | `2027-02-05` | 🟢 Done | 100% | Badge components |
+| `FE-4.1` | S4 | Frontend | Deploy to Cloudflare Pages; per-environment config | 2 | `2027-02-19` | 🔵 In progress | 70% | Public staging URL |
+| `FE-4.2` | S4 | Frontend | Playwright E2E (search, chat) + axe accessibility checks | 3 | `2027-02-19` | 🟢 Done | 100% | Tests in CI |
+| `FE-4.3` | S4 | Frontend | Polish loading, empty and error states; write demo script | 2 | `2027-02-19` | 🟢 Done | 100% | Demo-ready UI |
 | `FE-5.1` | S5 | Frontend | Trials explorer page: search, filters, trial card | 5 | `2027-04-02` | ⚪ Not started | 0% | Trials page on real API |
 | `FE-5.2` | S5 | Frontend | Multi-source answer view: sources grouped by server; ConflictBanner | 5 | `2027-04-02` | ⚪ Not started | 0% | Multi-source UI |
 | `FE-5.3` | S5 | Frontend | Server status page from /api/v1/servers | 3 | `2027-04-02` | ⚪ Not started | 0% | Status page |
@@ -42,20 +42,20 @@
 | `FE-6.2` | S6 | Frontend | Conversation history list + resume (Last-Event-ID) | 3 | `2027-05-14` | ⚪ Not started | 0% | History sidebar |
 | `FE-6.3` | S6 | Frontend | Export answer (Markdown/PDF) + Drug profile page | 5 | `2027-05-14` | ⚪ Not started | 0% | Export + drug page |
 
-## Gopikasri (0 / 23 done · 0%)
+## Gopikasri (3 / 23 done · 15%)
 
 | ID | Stage | Repo | Task | Pts | Due | Status | % | Deliverable |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- | :---: | :--- |
-| `BE-0.1` | S0 | Backend | Scaffold FastAPI repo: pyproject, ruff, mypy, pytest, Dockerfile | 3 | `2026-12-12` | ⚪ Not started | 0% | Runnable /docs page locally |
+| `BE-0.1` | S0 | Backend | Scaffold FastAPI repo: pyproject, ruff, mypy, pytest, Dockerfile | 3 | `2026-12-12` | 🟢 Done | 100% | Runnable /docs page locally |
 | `BE-0.2` | S0 | Backend | Backend CI: lint, tests, Docker build on every PR | 2 | `2026-12-12` | ⚪ Not started | 0% | Green CI badge |
 | `MCP-0.1` | S0 | MCP | Register NCBI API key with shared contact email (Q7); add to .env.example | 1 | `2026-12-12` | ⚪ Not started | 0% | Key stored in GitHub secrets |
 | `MCP-0.4` | S0 | MCP | Spike: call PubMed esearch/efetch with httpx; save sample responses as fixtures | 2 | `2026-12-12` | ⚪ Not started | 0% | fixtures/ folder + notes |
-| `BE-1.1` | S1 | Backend | /api/v1/health and /api/v1/version; pydantic-settings config; CORS | 2 | `2026-12-26` | ⚪ Not started | 0% | Endpoints live locally |
+| `BE-1.1` | S1 | Backend | /api/v1/health and /api/v1/version; pydantic-settings config; CORS | 2 | `2026-12-26` | 🔵 In progress | 60% | Endpoints live locally |
 | `BE-1.2` | S1 | Backend | OpenAPI draft for literature search and chat endpoints | 2 | `2026-12-26` | ⚪ Not started | 0% | openapi.yaml shared |
 | `MCP-1.1` | S1 | MCP | cip-contracts v0.1: Provenance, ToolEnvelope, Publication (Pydantic) | 3 | `2026-12-26` | ⚪ Not started | 0% | Installable package |
 | `BE-1.3` | S1 | Backend | RFC 7807 error handler + trace_id middleware | 2 | `2026-12-26` | ⚪ Not started | 0% | Errors return problem+json |
-| `MCP-2.1` | S2 | MCP | Tool search_pubmed (esearch + esummary): filters, paging | 5 | `2027-01-15` | ⚪ Not started | 0% | Tool + fixture tests |
-| `MCP-2.2` | S2 | MCP | shared/rate_limit: token bucket from registry (3 req/s anon, 10 with key) | 2 | `2027-01-15` | ⚪ Not started | 0% | Unit tests green |
+| `MCP-2.1` | S2 | MCP | Tool search_pubmed (esearch + esummary): filters, paging | 5 | `2027-01-15` | 🟢 Done | 100% | Tool + fixture tests |
+| `MCP-2.2` | S2 | MCP | shared/rate_limit: token bucket from registry (3 req/s anon, 10 with key) | 2 | `2027-01-15` | 🟢 Done | 100% | Unit tests green |
 | `BE-2.1` | S2 | Backend | POST /api/v1/tools/{server}/{tool}/run + GET /api/v1/explore/literature (no LLM) | 3 | `2027-01-15` | ⚪ Not started | 0% | Endpoints + tests |
 | `BE-3.1` | S3 | Backend | LLMProvider interface + one provider adapter with pinned model (after Q10) | 3 | `2027-02-05` | ⚪ Not started | 0% | Adapter + tests with fake LLM |
 | `BE-3.2` | S3 | Backend | Planner v1: intent → single-MCP route; picks PubMed tool + args via structured output | 4 | `2027-02-05` | ⚪ Not started | 0% | Planner + 20 test prompts |
@@ -70,17 +70,17 @@
 | `BE-6.1` | S6 | Backend | Composite workflow trial_publication_linkage (s01 + s02) in backend workflow engine | 5 | `2027-05-14` | ⚪ Not started | 0% | Workflow + tests |
 | `BE-6.2` | S6 | Backend | Conversation persistence in Supabase + resume | 3 | `2027-05-14` | ⚪ Not started | 0% | Tables + endpoints |
 
-## Dharshini (0 / 24 done · 0%)
+## Dharshini (4 / 24 done · 16%)
 
 | ID | Stage | Repo | Task | Pts | Due | Status | % | Deliverable |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- | :---: | :--- |
-| `MCP-0.2` | S0 | MCP | Scaffold MCP repo: shared/, servers/, registry/ (merge temp/first into dev) | 3 | `2026-12-12` | ⚪ Not started | 0% | Repo layout per docs/01 section 6 |
-| `MCP-0.3` | S0 | MCP | MCP CI: lint, tests; nightly probe workflow (probe_endpoints.py) | 2 | `2026-12-12` | ⚪ Not started | 0% | Green CI + nightly run |
+| `MCP-0.2` | S0 | MCP | Scaffold MCP repo: shared/, servers/, registry/ (merge temp/first into dev) | 3 | `2026-12-12` | 🟢 Done | 100% | Repo layout per docs/01 section 6 |
+| `MCP-0.3` | S0 | MCP | MCP CI: lint, tests; nightly probe workflow (probe_endpoints.py) | 2 | `2026-12-12` | 🔵 In progress | 50% | Green CI + nightly run |
 | `BE-0.3` | S0 | Backend | Spike: hello-world FastMCP server called from a Python client | 2 | `2026-12-12` | ⚪ Not started | 0% | Demo + short README note |
-| `OPS-0.1` | S0 | MCP | Branch protection, PR template, CODEOWNERS in all 3 repos | 1 | `2026-12-12` | ⚪ Not started | 0% | Rules active on main and dev |
-| `MCP-1.2` | S1 | MCP | shared/http_client: async httpx, UA with contact, timeouts, retries on 429/5xx | 3 | `2026-12-26` | ⚪ Not started | 0% | Unit tests green |
-| `MCP-1.3` | S1 | MCP | shared/provenance: envelope builder + SHA-256 payload hash | 2 | `2026-12-26` | ⚪ Not started | 0% | Unit tests green |
-| `MCP-1.4` | S1 | MCP | s02_literature skeleton: FastMCP app, health tool, manifest.yaml | 2 | `2026-12-26` | ⚪ Not started | 0% | Server starts; health tool OK |
+| `OPS-0.1` | S0 | MCP | Branch protection, PR template, CODEOWNERS in all 3 repos | 1 | `2026-12-12` | 🔵 In progress | 80% | Rules active on main and dev |
+| `MCP-1.2` | S1 | MCP | shared/http_client: async httpx, UA with contact, timeouts, retries on 429/5xx | 3 | `2026-12-26` | 🟢 Done | 100% | Unit tests green |
+| `MCP-1.3` | S1 | MCP | shared/provenance: envelope builder + SHA-256 payload hash | 2 | `2026-12-26` | 🟢 Done | 100% | Unit tests green |
+| `MCP-1.4` | S1 | MCP | s02_literature skeleton: FastMCP app, health tool, manifest.yaml | 2 | `2026-12-26` | 🟢 Done | 100% | Server starts; health tool OK |
 | `BE-1.4` | S1 | Backend | Backend MCP client, in-process transport: discover s02, call health | 2 | `2026-12-26` | ⚪ Not started | 0% | /api/v1/health shows s02 OK |
 | `MCP-2.3` | S2 | MCP | Tool get_publication (efetch XML parse + PMC ID Converter) | 5 | `2027-01-15` | ⚪ Not started | 0% | Tool + fixture tests |
 | `MCP-2.4` | S2 | MCP | Recorded-fixture (respx) + contract tests for both tools | 3 | `2027-01-15` | ⚪ Not started | 0% | Tests in CI |
