@@ -9,7 +9,7 @@ Owner: shared / stage lead
 |---|---|
 | Branch | `main` |
 | Live tracker | Active (GitHub Pages) |
-| Tasks | 68 total, 20 Done, 4 In progress, 63.4 / 216 points (29%) |
+| Tasks | 68 total, 25 Done, 5 In progress, 88.9 / 216 points (41%) |
 | S0 | 11 tasks, 5 Done, 2 In progress |
 | Excel | Two-way synced |
 | Wiki and README | Generated from `data/*.json` |

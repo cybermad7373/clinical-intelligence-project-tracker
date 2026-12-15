@@ -854,11 +854,11 @@
    "points": 5,
    "start": "2027-02-22",
    "end": "2027-04-02",
-   "status": "Not started",
-   "pct": 0,
+   "status": "Done",
+   "pct": 100,
    "depends": "MCP-5.1",
    "deliverable": "Trials page on real API",
-   "notes": ""
+   "notes": "TrialsPage + MSW mocks + Vitest/axe tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
   },
   {
    "id": "FE-5.2",
@@ -870,11 +870,11 @@
    "points": 5,
    "start": "2027-02-22",
    "end": "2027-04-02",
-   "status": "Not started",
-   "pct": 0,
+   "status": "Done",
+   "pct": 100,
    "depends": "BE-5.1",
    "deliverable": "Multi-source UI",
-   "notes": ""
+   "notes": "ConflictBanner + MultiSourceCitations + conflict SSE event on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
   },
   {
    "id": "FE-5.3",
@@ -886,11 +886,11 @@
    "points": 3,
    "start": "2027-02-22",
    "end": "2027-04-02",
-   "status": "Not started",
-   "pct": 0,
+   "status": "Done",
+   "pct": 100,
    "depends": "BE-5.2",
    "deliverable": "Status page",
-   "notes": ""
+   "notes": "ServersPage (/api/v1/servers) + MSW mocks + tests on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
   },
   {
    "id": "MCP-5.1",
@@ -1014,11 +1014,11 @@
    "points": 5,
    "start": "2027-04-05",
    "end": "2027-05-14",
-   "status": "Not started",
-   "pct": 0,
+   "status": "In progress",
+   "pct": 90,
    "depends": "BE-6.3",
    "deliverable": "Login flow",
-   "notes": ""
+   "notes": "OIDC PKCE client, UserMenu, ProtectedRoute on feat/fe-s5-s6-complete-ui (9d1e22a); awaiting IDP config & PR merge."
   },
   {
    "id": "FE-6.2",
@@ -1030,11 +1030,11 @@
    "points": 3,
    "start": "2027-04-05",
    "end": "2027-05-14",
-   "status": "Not started",
-   "pct": 0,
+   "status": "Done",
+   "pct": 100,
    "depends": "BE-6.2",
    "deliverable": "History sidebar",
-   "notes": ""
+   "notes": "HistoryPage + Last-Event-ID resume in AssistantPage on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
   },
   {
    "id": "FE-6.3",
@@ -1046,11 +1046,11 @@
    "points": 5,
    "start": "2027-04-05",
    "end": "2027-05-14",
-   "status": "Not started",
-   "pct": 0,
+   "status": "Done",
+   "pct": 100,
    "depends": "MCP-6.2",
    "deliverable": "Export + drug page",
-   "notes": ""
+   "notes": "Markdown/Print-PDF export + DrugsPage (FAERS PRR + disclaimer) on feat/fe-s5-s6-complete-ui (9d1e22a); PR to dev pending."
   },
   {
    "id": "MCP-6.1",

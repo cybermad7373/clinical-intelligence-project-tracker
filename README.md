@@ -16,19 +16,19 @@
 ## Live Project Dashboard
 
 <!-- DASHBOARD:START -->
-> **Last synced:** `2026-12-15 13:27 UTC` (as of `2026-12-15`) · **Active Stage:** `S1` — Contracts & walking skeleton (`2026-12-14` → `2026-12-26`) · Gate: _Open_
+> **Last synced:** `2026-12-15 13:41 UTC` (as of `2026-12-15`) · **Active Stage:** `S1` — Contracts & walking skeleton (`2026-12-14` → `2026-12-26`) · Gate: _Open_
 
 ### Overall Progress
 
 | Overall % | Points Earned | Tasks Done | In Progress | Blocked | Overdue |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **29%** `████░░░░░░░░░░` | **63.4 / 216** | **20 / 68** | 4 | 0 | 6 |
+| **41%** `██████░░░░░░░░` | **88.9 / 216** | **25 / 68** | 5 | 0 | 6 |
 
 ### Progress by Team Member
 
 | Owner | Progress | % | Points (Earned / Total) | Done | In Progress | Blocked |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Ruthravarshan** | `███████░░░░░` | 59% | 40.4 / 68 | 13 / 21 | 1 | 0 |
+| **Ruthravarshan** | `████████████` | 97% | 65.9 / 68 | 18 / 21 | 2 | 0 |
 | **Gopikasri** | `██░░░░░░░░░░` | 15% | 11.2 / 74 | 3 / 23 | 1 | 0 |
 | **Dharshini** | `██░░░░░░░░░░` | 16% | 11.8 / 74 | 4 / 24 | 2 | 0 |
 
@@ -41,8 +41,8 @@
 | **S2** | [PubMed MCP server v1](wiki/Stages-and-Exit-Gates.md#s2) | `2026-12-28` → `2027-01-15` | `██████░░░░` | 57% | 17.0 / 30 | 5 / 9 | Open |
 | **S3** | [AI assistant on PubMed](wiki/Stages-and-Exit-Gates.md#s3) | `2027-01-18` → `2027-02-05` | `███░░░░░░░` | 33% | 10.0 / 30 | 3 / 9 | Open |
 | **S4** | [MVP hardening & deploy (v0.1)](wiki/Stages-and-Exit-Gates.md#s4) | `2027-02-08` → `2027-02-19` | `███░░░░░░░` | 30% | 6.4 / 21 | 2 / 9 | Open |
-| **S5** | [Multiple MCP servers](wiki/Stages-and-Exit-Gates.md#s5) | `2027-02-22` → `2027-04-02` | `░░░░░░░░░░` | 0% | 0.0 / 45 | 0 / 10 | Open |
-| **S6** | [Multiple tools & integrations](wiki/Stages-and-Exit-Gates.md#s6) | `2027-04-05` → `2027-05-14` | `░░░░░░░░░░` | 0% | 0.0 / 41 | 0 / 9 | Open |
+| **S5** | [Multiple MCP servers](wiki/Stages-and-Exit-Gates.md#s5) | `2027-02-22` → `2027-04-02` | `███░░░░░░░` | 29% | 13.0 / 45 | 3 / 10 | Open |
+| **S6** | [Multiple tools & integrations](wiki/Stages-and-Exit-Gates.md#s6) | `2027-04-05` → `2027-05-14` | `███░░░░░░░` | 30% | 12.5 / 41 | 2 / 9 | Open |
 
 ### Needs Attention (Blocked / Overdue)
 

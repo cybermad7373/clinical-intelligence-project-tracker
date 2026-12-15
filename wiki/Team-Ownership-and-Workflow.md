@@ -12,11 +12,11 @@
 
 | Team Member | Primary Focus | Tasks | Points | Earned | % Complete |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Ruthravarshan** | Frontend (`React 18 + Vite`), UI kits, E2E/a11y, Cloudflare Pages, cross-reviews | 21 | 68 | 40.4 | 59% |
+| **Ruthravarshan** | Frontend (`React 18 + Vite`), UI kits, E2E/a11y, Cloudflare Pages, cross-reviews | 21 | 68 | 65.9 | 97% |
 | **Gopikasri** | MCP Servers (`s01–s16`), `shared/http_client`, `cip-contracts`, PubMed/Trials/Drug tools | 23 | 74 | 11.2 | 15% |
 | **Dharshini** | Backend (`FastAPI`), SSE streaming, LLM planner, Citation lock, OIDC, Render deploy | 24 | 74 | 11.8 | 16% |
 
-## Ruthravarshan (13 / 21 done · 59%)
+## Ruthravarshan (18 / 21 done · 97%)
 
 | ID | Stage | Repo | Task | Pts | Due | Status | % | Deliverable |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- | :---: | :--- |
@@ -35,12 +35,12 @@
 | `FE-4.1` | S4 | Frontend | Deploy to Cloudflare Pages; per-environment config | 2 | `2027-02-19` | 🔵 In progress | 70% | Public staging URL |
 | `FE-4.2` | S4 | Frontend | Playwright E2E (search, chat) + axe accessibility checks | 3 | `2027-02-19` | 🟢 Done | 100% | Tests in CI |
 | `FE-4.3` | S4 | Frontend | Polish loading, empty and error states; write demo script | 2 | `2027-02-19` | 🟢 Done | 100% | Demo-ready UI |
-| `FE-5.1` | S5 | Frontend | Trials explorer page: search, filters, trial card | 5 | `2027-04-02` | ⚪ Not started | 0% | Trials page on real API |
-| `FE-5.2` | S5 | Frontend | Multi-source answer view: sources grouped by server; ConflictBanner | 5 | `2027-04-02` | ⚪ Not started | 0% | Multi-source UI |
-| `FE-5.3` | S5 | Frontend | Server status page from /api/v1/servers | 3 | `2027-04-02` | ⚪ Not started | 0% | Status page |
-| `FE-6.1` | S6 | Frontend | OIDC login (PKCE), user menu, protected routes | 5 | `2027-05-14` | ⚪ Not started | 0% | Login flow |
-| `FE-6.2` | S6 | Frontend | Conversation history list + resume (Last-Event-ID) | 3 | `2027-05-14` | ⚪ Not started | 0% | History sidebar |
-| `FE-6.3` | S6 | Frontend | Export answer (Markdown/PDF) + Drug profile page | 5 | `2027-05-14` | ⚪ Not started | 0% | Export + drug page |
+| `FE-5.1` | S5 | Frontend | Trials explorer page: search, filters, trial card | 5 | `2027-04-02` | 🟢 Done | 100% | Trials page on real API |
+| `FE-5.2` | S5 | Frontend | Multi-source answer view: sources grouped by server; ConflictBanner | 5 | `2027-04-02` | 🟢 Done | 100% | Multi-source UI |
+| `FE-5.3` | S5 | Frontend | Server status page from /api/v1/servers | 3 | `2027-04-02` | 🟢 Done | 100% | Status page |
+| `FE-6.1` | S6 | Frontend | OIDC login (PKCE), user menu, protected routes | 5 | `2027-05-14` | 🔵 In progress | 90% | Login flow |
+| `FE-6.2` | S6 | Frontend | Conversation history list + resume (Last-Event-ID) | 3 | `2027-05-14` | 🟢 Done | 100% | History sidebar |
+| `FE-6.3` | S6 | Frontend | Export answer (Markdown/PDF) + Drug profile page | 5 | `2027-05-14` | 🟢 Done | 100% | Export + drug page |
 
 ## Gopikasri (3 / 23 done · 15%)
 

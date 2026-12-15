@@ -7,8 +7,8 @@ Next session: complete remaining S0/S1 backend & MCP tasks (BE-0.2, BE-0.3, BE-1
 ## Where we are
 
 - The tracker is live on GitHub Pages and is the task source of truth.
-- 68 tasks, 20 Done, 4 In progress, 63.4 / 216 points (29%).
-- Frontend (`dev` @ `ce8610f`): 13/21 tasks Done (FE-0.1–0.3, FE-1.1–1.2, FE-2.1–2.3, FE-3.1–3.3, FE-4.2–4.3), FE-4.1 In progress (70%).
+- 68 tasks, 25 Done, 5 In progress, 88.9 / 216 points (41%).
+- Frontend (`dev` @ `ce8610f` + `feat/fe-s5-s6-complete-ui` @ `9d1e22a`): 18/21 tasks Done (95% points), FE-4.1 In progress (70%), FE-6.1 In progress (90%); only FE-1.3 awaits BE-1.2 OpenAPI draft.
 - Backend (`dev` @ `3db1c48`): BE-0.1 Done, BE-1.1 In progress (60%).
 - MCP (`dev` @ `26fc353`): MCP-0.2, MCP-1.2, MCP-1.3, MCP-1.4, MCP-2.1, MCP-2.2 Done; MCP-0.3 In progress (50%).
 - Generated files (`README.md`, `wiki/`, `exports/CIP_Project_Tracker.xlsx`) rebuilt from `data/tasks.json`.

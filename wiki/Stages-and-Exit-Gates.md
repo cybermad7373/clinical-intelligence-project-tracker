@@ -1,6 +1,6 @@
 # Stages & Exit Gates (`S0`–`S6`)
 
-> Generated `2026-12-15 13:27 UTC` from `data/stages.json` and `data/tasks.json`.
+> Generated `2026-12-15 13:41 UTC` from `data/stages.json` and `data/tasks.json`.
 
 | Stage | Name | Window | Progress | Points | Tasks Done | Gate Status | Sign-off |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -9,8 +9,8 @@
 | **S2** | PubMed MCP server v1 | `2026-12-28` → `2027-01-15` | `██████░░░░` 57% | 17.0 / 30 | 5 / 9 | Open | `—` |
 | **S3** | AI assistant on PubMed | `2027-01-18` → `2027-02-05` | `███░░░░░░░` 33% | 10.0 / 30 | 3 / 9 | Open | `—` |
 | **S4** | MVP hardening & deploy (v0.1) | `2027-02-08` → `2027-02-19` | `███░░░░░░░` 30% | 6.4 / 21 | 2 / 9 | Open | `—` |
-| **S5** | Multiple MCP servers | `2027-02-22` → `2027-04-02` | `░░░░░░░░░░` 0% | 0.0 / 45 | 0 / 10 | Open | `—` |
-| **S6** | Multiple tools & integrations | `2027-04-05` → `2027-05-14` | `░░░░░░░░░░` 0% | 0.0 / 41 | 0 / 9 | Open | `—` |
+| **S5** | Multiple MCP servers | `2027-02-22` → `2027-04-02` | `███░░░░░░░` 29% | 13.0 / 45 | 3 / 10 | Open | `—` |
+| **S6** | Multiple tools & integrations | `2027-04-05` → `2027-05-14` | `███░░░░░░░` 30% | 12.5 / 41 | 2 / 9 | Open | `—` |
 
 ## S0 — Foundations & onboarding
 
@@ -122,13 +122,13 @@
 - **Goal:** Add s01 trials and s08 terminology; backend plans across several servers in parallel.
 - **Exit Gate:** Question needing trials + literature answered with sources from both; one server down → partial answer with warning.
 - **Gate Status:** `Open`
-- **Progress:** **0%** (0.0 / 45 pts · 0 / 10 tasks done)
+- **Progress:** **29%** (13.0 / 45 pts · 3 / 10 tasks done)
 
 | ID | Repo | Task | Owner | Reviewer | Pts | Due | Status | % | Deliverable |
 | :--- | :---: | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :--- |
-| `FE-5.1` | Frontend | Trials explorer page: search, filters, trial card | Ruthravarshan | Gopikasri | 5 | `2027-04-02` | ⚪ Not started | 0% | Trials page on real API |
-| `FE-5.2` | Frontend | Multi-source answer view: sources grouped by server; ConflictBanner | Ruthravarshan | Gopikasri | 5 | `2027-04-02` | ⚪ Not started | 0% | Multi-source UI |
-| `FE-5.3` | Frontend | Server status page from /api/v1/servers | Ruthravarshan | Gopikasri | 3 | `2027-04-02` | ⚪ Not started | 0% | Status page |
+| `FE-5.1` | Frontend | Trials explorer page: search, filters, trial card | Ruthravarshan | Gopikasri | 5 | `2027-04-02` | 🟢 Done | 100% | Trials page on real API |
+| `FE-5.2` | Frontend | Multi-source answer view: sources grouped by server; ConflictBanner | Ruthravarshan | Gopikasri | 5 | `2027-04-02` | 🟢 Done | 100% | Multi-source UI |
+| `FE-5.3` | Frontend | Server status page from /api/v1/servers | Ruthravarshan | Gopikasri | 3 | `2027-04-02` | 🟢 Done | 100% | Status page |
 | `MCP-5.1` | MCP | s01 trial registry server: search_trials, get_trial (ClinicalTrials.gov v2) | Gopikasri | Dharshini | 8 | `2027-04-02` | ⚪ Not started | 0% | Server + tests |
 | `BE-5.1` | Backend | Multi-MCP planner: async DAG, parallel calls, per-tool timeout, partial results | Gopikasri | Dharshini | 6 | `2027-04-02` | ⚪ Not started | 0% | Executor + tests |
 | `BE-5.2` | Backend | GET /api/v1/servers discovery endpoint | Gopikasri | Dharshini | 2 | `2027-04-02` | ⚪ Not started | 0% | Endpoint + tests |
@@ -143,13 +143,13 @@
 - **Goal:** More literature tools, s04 drug server, a composite workflow, login and saved conversations.
 - **Exit Gate:** trial_publication_linkage workflow live; s04 with server-side disclaimer; OIDC login; conversation resume works.
 - **Gate Status:** `Open`
-- **Progress:** **0%** (0.0 / 41 pts · 0 / 9 tasks done)
+- **Progress:** **30%** (12.5 / 41 pts · 2 / 9 tasks done)
 
 | ID | Repo | Task | Owner | Reviewer | Pts | Due | Status | % | Deliverable |
 | :--- | :---: | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :--- |
-| `FE-6.1` | Frontend | OIDC login (PKCE), user menu, protected routes | Ruthravarshan | Gopikasri | 5 | `2027-05-14` | ⚪ Not started | 0% | Login flow |
-| `FE-6.2` | Frontend | Conversation history list + resume (Last-Event-ID) | Ruthravarshan | Gopikasri | 3 | `2027-05-14` | ⚪ Not started | 0% | History sidebar |
-| `FE-6.3` | Frontend | Export answer (Markdown/PDF) + Drug profile page | Ruthravarshan | Gopikasri | 5 | `2027-05-14` | ⚪ Not started | 0% | Export + drug page |
+| `FE-6.1` | Frontend | OIDC login (PKCE), user menu, protected routes | Ruthravarshan | Gopikasri | 5 | `2027-05-14` | 🔵 In progress | 90% | Login flow |
+| `FE-6.2` | Frontend | Conversation history list + resume (Last-Event-ID) | Ruthravarshan | Gopikasri | 3 | `2027-05-14` | 🟢 Done | 100% | History sidebar |
+| `FE-6.3` | Frontend | Export answer (Markdown/PDF) + Drug profile page | Ruthravarshan | Gopikasri | 5 | `2027-05-14` | 🟢 Done | 100% | Export + drug page |
 | `MCP-6.1` | MCP | s02 expansion: search_epmc, resolve_doi (Crossref), get_oa_locations (Unpaywall) | Gopikasri | Dharshini | 6 | `2027-05-14` | ⚪ Not started | 0% | 3 tools + tests |
 | `BE-6.1` | Backend | Composite workflow trial_publication_linkage (s01 + s02) in backend workflow engine | Gopikasri | Dharshini | 5 | `2027-05-14` | ⚪ Not started | 0% | Workflow + tests |
 | `BE-6.2` | Backend | Conversation persistence in Supabase + resume | Gopikasri | Dharshini | 3 | `2027-05-14` | ⚪ Not started | 0% | Tables + endpoints |
