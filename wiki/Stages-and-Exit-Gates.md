@@ -1,6 +1,6 @@
 # Stages & Exit Gates (`S0`–`S6`)
 
-> Generated `2026-12-15 13:24 UTC` from `data/stages.json` and `data/tasks.json`.
+> Generated `2026-12-15 13:27 UTC` from `data/stages.json` and `data/tasks.json`.
 
 | Stage | Name | Window | Progress | Points | Tasks Done | Gate Status | Sign-off |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
